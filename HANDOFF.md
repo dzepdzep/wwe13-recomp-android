@@ -52,6 +52,16 @@ device yet. How it was built (Linux; on the PC this needs WSL, which is not set 
 - **Speed:** the headless mirror costs ~15 fps. SurfaceFlinger present intervals in the match: mirror on ~25 fps (gaps 16-67 ms, the
   owner sees choppy slow motion), mirror off 32-47 (~41). The launcher's FPS counter (`WWE13_SHOW_FPS`, `mods_hint.cpp`) counts game
   frames, not presents: it said ~40 with the mirror on. Measure with `dumpsys SurfaceFlinger --latency '<SurfaceView ... (BLAST) layer>'`.
+- **Smoothness (mirror off, "60 FPS everywhere"):** the Flip 2 makes 42-48 game frames a second, ~49 of 50 late (`[wwe13-flip]`), and
+  in a 4-man tag only ~22 reached the screen (every second frame dropped by the paint mailbox: 2K14's Session 95 finding). 2K14's
+  present stack, which WWE '13 applies only in its unused owned mode (`src/k14/d3d_owned.h`), fixes that as plain options:
+  `--present_keep_paint_pipeline=true --present_guest_frames_once=true --present_ui_idle_wait=true --present_every_frame=true`:
+  same tag demo 22 -> 38 fps on screen, steady (max gap 50 ms); menus and match pictures unchanged (checked one option at a time).
+  Set in the Flip 2's `launch_options_user.txt` since 2026-11-29 (not yet a launcher default). Left: ~42 frames on a 60 target
+  judder and run at ~70% speed; "Lock matches to 30" (game's own 30 mode) should give steady full-speed 30 but latches only at the
+  first entrance, and the Flip 2 cannot reach a match: no save there and the "no storage device" dialogs loop (open item below).
+  Test tools: inject buttons with `sendevent /dev/input/event9` (the built-in pad; `input keyevent` does not reach SDL);
+  `--mnk_mode=true` drew the menus zoomed: don't use it for checks.
 
 ## Getting this branch
 
