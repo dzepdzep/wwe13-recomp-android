@@ -19,6 +19,7 @@ sdk/thirdparty/xxHash/
 sdk/thirdparty/spdlog/
 sdk/thirdparty/fmt/
 sdk/thirdparty/catch2/
+sdk/thirdparty/volk/
 sdk/thirdparty/utfcpp/
 sdk/thirdparty/vulkan-headers/
 sdk/thirdparty/vulkan-loader/

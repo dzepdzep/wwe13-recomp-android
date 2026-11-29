@@ -561,3 +561,18 @@ REXCVAR_DEFINE_BOOL(wwe2k14_vsync, true, "wwe2k14",
                     "Settings parity S13 (Jarrod 2026-11-11 08:1x: an explicit V-SYNC toggle; read at start): the launcher's V-SYNC. Only how "
                     "pictures reach the screen, never the game's pace (the SDK's vsync, which fast-forwards when false). New renderer: true "
                     "= FIFO, false = mailbox / immediate. Old renderer: gfx_settings.h maps it to its present modes");
+
+// WWE '13 port: six cvars the texture-registry step (bdb8f9d) made the link need. 2K14's own shards are not in this tree, so these are
+// written here (not generated): the switches default off, and the numbers only matter with wwe2k14_rdr_readback_async on.
+//# wwe2k14_rdr_debug_pack_png
+REXCVAR_DEFINE_BOOL(wwe2k14_rdr_debug_pack_png, false, "wwe2k14", "Reader dev: write the attire atlas pack's pictures as PNGs (live mode)");
+//# wwe2k14_rdr_pack_on_gpu
+REXCVAR_DEFINE_BOOL(wwe2k14_rdr_pack_on_gpu, false, "wwe2k14", "Reader: the attire atlas pack is done on the renderer's GPU instead of read back");
+//# wwe2k14_rdr_readback_async_lag
+REXCVAR_DEFINE_INT32(wwe2k14_rdr_readback_async_lag, 2, "wwe2k14", "Async readback: frames a read-back part may lag (with wwe2k14_rdr_readback_async)");
+//# wwe2k14_rdr_readback_async_age
+REXCVAR_DEFINE_INT32(wwe2k14_rdr_readback_async_age, 8, "wwe2k14", "Async readback: frames a watched part is kept before it is dropped");
+//# wwe2k14_rdr_readback_async_every
+REXCVAR_DEFINE_INT32(wwe2k14_rdr_readback_async_every, 1, "wwe2k14", "Async readback: a watched part is refreshed every N frames");
+//# wwe2k14_rdr_readback_async_lag_thumb
+REXCVAR_DEFINE_INT32(wwe2k14_rdr_readback_async_lag_thumb, 2, "wwe2k14", "Async readback: frames a replay-thumbnail part may lag");
