@@ -41,13 +41,16 @@ def parse_registry(path):
         consts = arrays.get(f[5], []) if f[5] != "nullptr" else []
         attrs = arrays.get(f[9], []) if f[9] != "nullptr" else []
         samplers = arrays.get(f[11], []) if f[11] != "nullptr" else []
-        regs = set()
+        regs, arrays_ = set(), []
         for reg, count, _off, _blend in consts:
             regs.update(range(reg, reg + count) if count <= 4 else [reg])  # a long range is an indexed array: the microcode names its base
+            if count > 4:
+                arrays_.append((reg, count))  # ... or an element of it (an offset read): score() folds those onto the base
         variants.append({
             "name": name,
             "pixel": name.endswith("_fragment"),
             "consts": regs,
+            "arrays": arrays_,
             "attrs": len(attrs),
             "samplers": frozenset(s[0] for s in samplers),
         })
@@ -117,16 +120,45 @@ def signature(code, pixel):
     return {"consts": consts, "attrs": vfetch, "samplers": frozenset(tslots)}
 
 
-def score(sig, var):
-    a, b = sig["consts"], var["consts"]
-    jac = len(a & b) / len(a | b) if (a or b) else 1.0
+def jaccard(a, b):
+    return len(a & b) / len(a | b) if (a or b) else 1.0
+
+
+def fold(regs, var, noise):
+    """The decoded registers as the registry would name them: noise dropped, an element of an indexed array named by its base."""
+    out = set()
+    for r in regs:
+        if r in noise:
+            continue
+        out.add(next((base for base, count in var["arrays"] if base <= r < base + count), r))
+    return out
+
+
+def score(sig, var, noise=frozenset()):
+    jac = jaccard(fold(sig["consts"], var, noise), var["consts"])
+    samp = jaccard(sig["samplers"], var["samplers"])
     if var["pixel"]:
-        return 0.7 * jac + 0.3 * (sig["samplers"] == var["samplers"])
-    return 0.7 * jac + 0.15 * (sig["attrs"] == var["attrs"]) + 0.15 * (sig["samplers"] == var["samplers"])
+        return 0.7 * jac + 0.3 * samp
+    return 0.7 * jac + 0.15 * (sig["attrs"] == var["attrs"]) + 0.15 * samp
 
 
-def ranked(sig, pixel, variants):
-    rows = [(score(sig, v), i) for i, v in enumerate(variants) if v["pixel"] == pixel]
+def learn_noise(known, variants):
+    """Registers the decoder reports in known programs (same bytes as 2K14's) that no variant of that stage lists: literal or
+    sentinel constants (c252-c255 mostly), not inputs. Learned per stage from the dumps whose variant kHashes names."""
+    noise = {}
+    for pixel in (False, True):
+        listed = set().union(*(v["consts"] for v in variants if v["pixel"] == pixel))
+        seen = [sig["consts"] - variants[vi]["consts"] for p, sig, vi in known if p == pixel]
+        counts = {}
+        for extra in seen:
+            for r in extra:
+                counts[r] = counts.get(r, 0) + 1
+        noise[pixel] = frozenset(r for r, c in counts.items() if r not in listed and c * 10 >= len(seen))
+    return noise
+
+
+def ranked(sig, pixel, variants, noise=frozenset()):
+    rows = [(score(sig, v, noise), i) for i, v in enumerate(variants) if v["pixel"] == pixel]
     rows.sort(key=lambda r: (-r[0], variants[r[1]]["name"]))
     return rows
 
@@ -141,15 +173,21 @@ def main():
     args = ap.parse_args()
 
     variants, hashes = parse_registry(args.registry)
-    known_ok = known_n = 0
-    unknown = []
+    dumps = []
     for fn in sorted(os.listdir(args.dumps)):
         m = re.fullmatch(r"([0-9A-Fa-f]{16})\.(vs|ps)", fn)
         if not m:
             continue
         h, pixel = int(m.group(1), 16), m.group(2) == "ps"
-        sig = signature(open(os.path.join(args.dumps, fn), "rb").read(), pixel)
-        rk = ranked(sig, pixel, variants)
+        dumps.append((h, pixel, signature(open(os.path.join(args.dumps, fn), "rb").read(), pixel)))
+    # Registers no variant lists can't favour one variant over another, so learning them from the known dumps keeps the check fair.
+    noise = learn_noise([(p, s, hashes[h]) for h, p, s in dumps if h in hashes], variants)
+    for pixel in (False, True):
+        print(f"ignored as {'PS' if pixel else 'VS'} literals: {sorted(noise[pixel]) or 'none'}")
+    known_ok = known_n = 0
+    unknown = []
+    for h, pixel, sig in dumps:
+        rk = ranked(sig, pixel, variants, noise[pixel])
         if h in hashes:
             known_n += 1
             want = variants[hashes[h]]["name"]

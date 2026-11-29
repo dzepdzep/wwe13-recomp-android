@@ -34,6 +34,25 @@ device yet. How it was built (Linux; on the PC this needs WSL, which is not set 
 - Next: install on the Flip 2, demo run with the 3.5 options plus `--wwe13_k14_shader_dump_dir=/sdcard/WWE13/w13_shaders`,
   compare the census lines (4.1), run `tools/k14port/shader_match.py` on the dumps (4.2), then step 3 (needs the local data tar).
 
+**Update 2026-11-29, evening (Claude Code on the owner's PC):** built in WSL and tested on the Flip 2; step 4.2 DONE for the demo.
+- **PC build (WSL Ubuntu-24.04, clone `~/wwe13`; no sudo there, so no apt):** the UFC3 setup installed Java 17, SDK platform 35,
+  build-tools 35 in `~/Android/Sdk`; NDK r27c (27.2.12479018) added with sdkmanager (the toolchain file needs NDK 27's clang 18 headers;
+  NDK 28 is clang 19). Differences from the recipe above: delete the game's `v1.*` tags in the build clone (the SDK's rex_version
+  refuses "floor 0.10 behind tag 1.0"); host rexglue with `-DREXGLUE_HOST_TOOLS_ONLY=ON -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-shlib-undefined`
+  (no X11/Wayland dev libs; libxstub.so covers the 3 xcb calls at run time); pass the toolchain file and REXSDK_DIR as absolute paths;
+  EXTRA_LIBS must be `sdk/out/android-arm64-v8a/*.so` (the host build also makes a linux-amd64 librexruntime.so); build_apk.sh calls
+  `llvm-strip-18`: symlink it to the NDK's llvm-strip. Windows has no python: run the tools/k14port scripts in WSL.
+- **Results (demo match, frame 5400):** run 1 without aliases: 580k draws, 449k bound, 132k missing; only 3 programs missing (2 VS + 1 PS;
+  more skin PS in other demos). Wrestlers now draw textured (4.1's texture registry), skin missing. `texture_unregistered_at_use` never
+  shows; `slot_without_object` always equals `slot_invalid_type_read_as_texture` (18,600 a 600-frame window): the nulled-stage reads the
+  reader handles from the slot's words, not a registry gap. With `tools/k14port/w13_shader_alias.tsv`: **missing a shader 0** of 589k;
+  skin, crowd and referee draw (the walls behind the crowd still dark). No crash in any run.
+- **shader_match.py fixed:** registry long ranges (indexed arrays) now match an offset read inside them, and decoded registers no
+  variant lists (c253-c255 literals) are learned from the known dumps and ignored; samplers scored by overlap. Self-check 84% -> 90%.
+- **Speed:** the headless mirror costs ~15 fps. SurfaceFlinger present intervals in the match: mirror on ~25 fps (gaps 16-67 ms, the
+  owner sees choppy slow motion), mirror off 32-47 (~41). The launcher's FPS counter (`WWE13_SHOW_FPS`, `mods_hint.cpp`) counts game
+  frames, not presents: it said ~40 with the mirror on. Measure with `dumpsys SurfaceFlinger --latency '<SurfaceView ... (BLAST) layer>'`.
+
 ## Getting this branch
 
 The owner's PC folder `E:\ROMs\microsoft_xbox360_w\microsoft_xbox360_w\wwe13_tl\mvx\` has:
@@ -149,7 +168,8 @@ The owner's PC folder `E:\ROMs\microsoft_xbox360_w\microsoft_xbox360_w\wwe13_tl\
      knows, writes `shader_alias.tsv` (weak or tied rows commented out).
    - `--wwe13_k14_shader_alias=<tsv>`: FindVariant falls back to it for hashes kHashes lacks.
    Run: dump during the demo, pull the folder, run the script, check its "check:" percentage, push the tsv, rerun with
-   the alias option, compare "missing a shader" and the live PNG. If an aliased program's math differs from 2K14's
+   the alias option, compare "missing a shader" and the live PNG. (2026-11-29 evening: DONE for the demo, see the update at the top;
+   other wrestlers / arenas will bring new skin programs: dump, rerun the script, add its rows to `w13_shader_alias.tsv`.) If an aliased program's math differs from 2K14's
    (same constants, other code), the picture is wrong though bound: then that effect needs its own SPIR-V.
 3. Fix `viewport_z_inverted` if it matters (WWE '13 may set depth differently).
 4. **Owner mode** (`--wwe2k14_rdr_owner`: their renderer presents, the SDK's presentation detached). Not wired in
