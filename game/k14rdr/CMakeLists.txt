@@ -116,3 +116,6 @@ add_library(k14live STATIC
 target_compile_options(k14live PRIVATE "-iquote${K14RDR_SRC}" -ferror-limit=0 -ffp-contract=off)
 target_include_directories(k14live PRIVATE ${REXSDK_DIR}/thirdparty/vulkan-headers/include ${REXSDK_DIR}/thirdparty)
 target_link_libraries(k14live PRIVATE rex::runtime)
+# Both libraries are linked into libmain.so (a shared library): their thread-locals and globals need PIC code (else ld.lld refuses
+# the local-exec TLS relocations).
+set_target_properties(k14rdr k14live PROPERTIES POSITION_INDEPENDENT_CODE ON)
