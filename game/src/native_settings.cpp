@@ -120,6 +120,16 @@ void ApplyNativeRendererSettings() {
       {"vulkan_upload_hoist", "2"},
       {"vulkan_texture_load_eager", "true"},
       {"vulkan_texture_load_direct_depth", "true"},
+#if defined(__ANDROID__)
+      // WWE 2K14's Session 95 present stack (their src/k14/d3d_owned.h list, which WWE '13 applies only in owned mode). Under GPU
+      // load the paint fell behind and the mailbox dropped every second frame: Flip 2, 4-man tag demo, 43 game frames a second,
+      // 22 on screen (SurfaceFlinger present times); with these 38, steady (max gap 50 ms). Menus and matches checked unchanged
+      // one switch at a time (2026-11-29, HANDOFF.md). Presentation only: nothing the game draws changes.
+      {"present_keep_paint_pipeline", "true"},
+      {"present_guest_frames_once", "true"},
+      {"present_ui_idle_wait", "true"},
+      {"present_every_frame", "true"},
+#endif
   };
   int set = 0;
   for (auto& kv : kFlags) {

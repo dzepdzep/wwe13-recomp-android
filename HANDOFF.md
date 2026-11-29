@@ -57,7 +57,8 @@ device yet. How it was built (Linux; on the PC this needs WSL, which is not set 
   present stack, which WWE '13 applies only in its unused owned mode (`src/k14/d3d_owned.h`), fixes that as plain options:
   `--present_keep_paint_pipeline=true --present_guest_frames_once=true --present_ui_idle_wait=true --present_every_frame=true`:
   same tag demo 22 -> 38 fps on screen, steady (max gap 50 ms); menus and match pictures unchanged (checked one option at a time).
-  Set in the Flip 2's `launch_options_user.txt` since 2026-11-29 (not yet a launcher default). Left: ~42 frames on a 60 target
+  Android default since 2026-11-29 (`game/src/native_settings.cpp`, only where left at default; the Flip 2's own options file is
+  empty again): 1-on-1 demo 49 game frames, 48.5-49.8 on screen (max gap 25 ms; was 36-46). Left: ~42-49 frames on a 60 target
   judder and run at ~70% speed; "Lock matches to 30" (game's own 30 mode) should give steady full-speed 30 but latches only at the
   first entrance, and the Flip 2 cannot reach a match: no save there and the "no storage device" dialogs loop (open item below).
   Test tools: inject buttons with `sendevent /dev/input/event9` (the built-in pad; `input keyevent` does not reach SDL);
