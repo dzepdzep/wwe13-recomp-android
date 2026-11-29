@@ -9,6 +9,31 @@ v1.0.6 (commit 7e1b7a3 of github.com/dzepdzep/wwe13-recomp-android). Nothing in 
 reach the PC (Remote Control lists the folder but does not offer it to cloud sessions), so the build and device test
 are open. The owner's shell is Windows PowerShell 5.1: no `&&`, give one command per block.
 
+**Update 2026-11-29, later (Claude Code cloud session 2):** step 1 DONE: the APK builds with both switches (commit
+`d108cfd`); the six texture hooks link as mapped. Step 4.2 cause found and tooling added (`e86f2e5`, see 4.2). Not run on a
+device yet. How it was built (Linux; on the PC this needs WSL, which is not set up there yet):
+- `tools/fetch_thirdparty.sh` (now also fetches volk). Host codegen tool: `cmake --preset linux-amd64
+  -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20` in `sdk/` (clang 18 + libstdc++ 13 lacks `std::expected`),
+  `cmake --build --preset linux-amd64-release --target rexglue`, then link `sdk/out/linux-amd64/rexglue -> Release/rexglue`
+  (the game build reruns codegen from that path); `cc -shared -fPIC -o game/tools/hostfix/libxstub.so game/tools/hostfix/xstub.c`.
+- Codegen: `game/game/default.xex` = the disc's 21,708,800-byte one (`E:\...\WWE13-Android\default.xex`; the 15 MB one in
+  `D:\Games\wwe decomp` does NOT take the TU), `game/game/default.xexp` = `E:\...\WWE13-Android\tu_x\default.xexp`; run
+  `game/tools/host_rexglue.sh codegen wwe13_manifest.toml` in `game/` (not wwe13_config.toml). Log: "XEX patch applied ... 0.0.1.2".
+- Android: NDK r27c, SDK platform 35 / build-tools 35.0.0. `cmake -S game -B out/android -G Ninja -DCMAKE_BUILD_TYPE=Release
+  -DCMAKE_TOOLCHAIN_FILE=android/android-arm64-j.cmake -DREXSDK_DIR=sdk -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+  -DWWE13_K14RDR=ON -DWWE13_K14_READER=ON` (ANDROID_NDK, ANDROID_NDK_HOST=linux-x86_64 set); `ninja -C out/android`.
+  PIC is required (the SDK sets it only for its own targets). Launcher: same toolchain on `android/launcher-native` into
+  `android/launcher-native/build`, after writing `android/launcher-native/gen/launcher_version.h` (from
+  `game/launcher2/launcher_version.h.in`, version 1.0.6). APK: `ANDROID_SDK=... EXTRA_LIBS="sdk/out/android-arm64-v8a/librexruntime.so
+  sdk/out/android-arm64-v8a/librexgpu-xenos.so" android/apk/build_apk.sh out/android/libmain.so <out.apk>`.
+- **Signing key:** `android/apk/debug.keystore` (gitignored), alias `wwe13`, password `android`, SHA-256
+  `EA:39:33:35:58:F9:64:E8:...:F9:EF`. Owner's copy: `E:\...\wwe13_tl\mvx\debug.keystore`. Without it the build script makes a
+  new key and the APK cannot update the installed game (uninstalling would delete its data, saves included). Never commit it.
+- The release bundled a Turnip driver (`ASSETS=<dir>` with `drivers/libvulkan_freedreno.so`); this test build has none (fine on
+  the Flip 2, which defaults to the phone's driver).
+- Next: install on the Flip 2, demo run with the 3.5 options plus `--wwe13_k14_shader_dump_dir=/sdcard/WWE13/w13_shaders`,
+  compare the census lines (4.1), run `tools/k14port/shader_match.py` on the dumps (4.2), then step 3 (needs the local data tar).
+
 ## Getting this branch
 
 The owner's PC folder `E:\ROMs\microsoft_xbox360_w\microsoft_xbox360_w\wwe13_tl\mvx\` has:
