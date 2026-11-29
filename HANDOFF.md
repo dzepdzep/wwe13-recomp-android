@@ -61,8 +61,14 @@ device yet. How it was built (Linux; on the PC this needs WSL, which is not set 
   empty again): 1-on-1 demo 49 game frames, 48.5-49.8 on screen (max gap 25 ms; was 36-46). Left: ~42-49 frames on a 60 target
   judder and run at ~70% speed; "Lock matches to 30" (game's own 30 mode) should give steady full-speed 30 but latches only at the
   first entrance, and the Flip 2 cannot reach a match: no save there and the "no storage device" dialogs loop (open item below).
-  Test tools: inject buttons with `sendevent /dev/input/event9` (the built-in pad; `input keyevent` does not reach SDL);
-  `--mnk_mode=true` drew the menus zoomed: don't use it for checks.
+  Test tools: inject buttons with `sendevent /dev/input/event9` (the built-in pad; `input keyevent` does not reach SDL).
+- **Zoomed menus after a match = the launcher's 480p / 576p "Resolution" (WWE13_INTERNAL_RES):** after the first match the title,
+  loading screens and menus draw x2.0 / x1.5 zoomed from the top-left (2D laid out for the 640x480 scene). `scene_resolution.cpp`
+  sets `wwe13_ui_c0_remap` to correct that, but no SDK code reads that cvar (never did in this repo, not even v1.0.0): the remap was
+  lost from the PC project's SDK. On the Flip 2, 480 buys nothing (CPU-bound: 1-on-1 demo 48.5-49.8 fps at 480, 47.7-48.1 at 720),
+  so the owner's Flip 2 is now on "720p (original)". To fix 480/576 for everyone: implement the remap (UI VS c0 == 2/640, 2/480 ->
+  1/640, 1/360; the 2D VS hashes include 2AD35AE2F91E8376 / D7B13A1DE5C5BE76, several constant upload paths in the Vulkan command
+  processor) or drop those choices on CPU-bound devices.
 
 ## Getting this branch
 
