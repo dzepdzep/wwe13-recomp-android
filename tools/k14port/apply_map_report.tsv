@@ -93,3 +93,6 @@ renderer_adapter/reader.h	6908	0x8315a670	UNMAPPED
 renderer_adapter/reader.h	6909	0x8315A7BC	UNMAPPED
 renderer_adapter/async_readback.h	23	0x8274FADC	mapped
 renderer_adapter/d3_arena.h	77	0x82C04634,0x82BF4D38,0x82BFBD58	mapped
+d3d_textures.h	72	sub_827FB540	UNMAPPED
+d3d_textures.h	718	sub_827FB540	UNMAPPED
+d3d_textures.h	727	sub_827FB540	UNMAPPED

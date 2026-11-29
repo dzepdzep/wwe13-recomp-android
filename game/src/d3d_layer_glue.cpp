@@ -20,7 +20,19 @@ int AbPhase(const char* what);
 #include <rex/kernel/xboxkrnl/video.h>
 
 REXCVAR_DEFINE_BOOL(wwe2k14_rdr_readback_defer, false, "wwe2k14", "(2K14 adapter reader; not in the WWE '13 port)");
+#if defined(WWE13_K14_READER) && WWE13_K14_READER
+// 2K14's texture registry (k14/d3d_textures.h -> k14rdr/src/d3d_textures.h); their cvars_0.cpp text.
+REXCVAR_DEFINE_INT32(wwe2k14_d3d_textures, 0, "wwe2k14",
+                     "Session 87 (D3D layer stage 4, textures): 0 = off; 1 = registry + trace logging only; 2 = the cut: texture "
+                     "objects registered from the create / destroy hooks, a slot's object id carried to the SDK, whose texture "
+                     "cache binds by the object's identity (needs the layer, no-ring level 3 and gpu_d3d_tex_abi)")
+    .range(0, 2);
+REXCVAR_DEFINE_INT32(wwe2k14_d3d_textures_log_max, 6000, "wwe2k14",
+                     "Session 87 (D3D layer stage 4, textures): at most N create / destroy / flush lines in the trace mode (the rest "
+                     "are counted in the census)");
+#else
 REXCVAR_DEFINE_INT32(wwe2k14_d3d_textures, 0, "wwe2k14", "(2K14 stage 4 texture objects; not in the WWE '13 port)");
+#endif
 REXCVAR_DEFINE_BOOL(wwe2k14_rdr_owner, false, "wwe2k14", "(2K14 owner mode; not in the WWE '13 port)");
 
 #include "k14/half2_hooks.h"

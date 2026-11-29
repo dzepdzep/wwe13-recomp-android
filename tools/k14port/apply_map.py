@@ -5,7 +5,7 @@
 # A changed line gets the old addresses in a comment: " /* k14:... */" before a trailing backslash, else "  // k14:...".
 # Report: apply_map_report.tsv (file, line, text, mapped / UNMAPPED).
 import re, os, sys
-T = '/home/claude/wwe13/tools13/k14port/'
+T = os.environ.get('K14PORT_T', os.path.dirname(os.path.abspath(__file__))) + '/'  # the maps' folder (and where the report goes)
 M = {}
 for fn, ok in (('rest_map_v2.tsv', ('sure', 'shared', 'likely')), ('addr_map_v4.tsv', ('sure', 'shared', 'likely')), ('extra.tsv', None)):
     if not os.path.exists(T + fn): continue

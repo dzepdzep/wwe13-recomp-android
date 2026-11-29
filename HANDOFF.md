@@ -96,7 +96,13 @@ The owner's PC folder `E:\ROMs\microsoft_xbox360_w\microsoft_xbox360_w\wwe13_tl\
 
 ## 4. Next steps (in order)
 
-1. **Texture registry**: our `game/src/k14/d3d_textures.h` is still a 7-line stub; port 2K14's `src/d3d_textures.h`
+1. **Texture registry** (2026-11-29, Claude Code: PORTED, NOT YET BUILT ON ANDROID OR RUN): `k14rdr/src/d3d_textures.h` = 2K14's
+   file, addresses via `apply_map.py` (D3D library rows added to `extra.tsv`); `src/k14/d3d_textures.h` forwards to it under
+   `WWE13_K14_READER` (stub otherwise); its two cvars are defined in `d3d_layer_glue.cpp`. Hooks: create 82B902E0, destroy
+   82B95280, lock 82B8F9D8, unlock flush 82B8E700, unmap 82ABE540, D3DX load 82BB4A50. The movie-plane flush (2K14 0x827FB540)
+   is unmapped: its hook is behind `WWE13_K14_PLANE_FLUSH` (0). Checked only by a host `clang -fsyntax-only` with a stand-in
+   pch. To do: build with both switches (a link error on a hook = that address is not a function in our codegen), run the demo,
+   compare the census lines below; find 0x827FB540's WWE '13 address. Original note: our `game/src/k14/d3d_textures.h` was a 7-line stub; port 2K14's `src/d3d_textures.h`
    (D3D library addresses: 2K14's minus 0x1184E0 inside 0x82CA3000-0x82CD2000; data via `tools/k14port/port.py` /
    `dmap.py`). The census lines `slot_without_object`, `slot_invalid_type_read_as_texture`,
    `texture_unregistered_at_use` should drop.

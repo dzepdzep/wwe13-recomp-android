@@ -4,3 +4,11 @@ k14	kind	w13	conf	note
 83418054	mid	8315A670	sure	bl site
 834181A0	mid	8315A7BC	sure	bl site
 825BB0E0	func	82541420	sure	brute 1.00 stage-page pass
+82CA6BE0	func	82B8E700	sure	D3D library: 2K14 minus 0x1184E0 (same library code, the rule our D3D layer uses)
+82CA7EB8	func	82B8F9D8	sure	D3D library: 2K14 minus 0x1184E0 (same library code, the rule our D3D layer uses)
+82CA8628	func	82B90148	sure	D3D library: 2K14 minus 0x1184E0 (same library code, the rule our D3D layer uses)
+82CA87C0	func	82B902E0	sure	D3D library: 2K14 minus 0x1184E0 (same library code, the rule our D3D layer uses)
+82CA8AB0	func	82B905D0	sure	D3D library: 2K14 minus 0x1184E0 (same library code, the rule our D3D layer uses)
+82CA8B40	func	82B90660	sure	D3D library: 2K14 minus 0x1184E0 (same library code, the rule our D3D layer uses)
+82CAD760	func	82B95280	sure	D3D library: 2K14 minus 0x1184E0 (same library code, the rule our D3D layer uses)
+82CCD708	func	82BB5228	sure	D3D library: 2K14 minus 0x1184E0 (same library code, the rule our D3D layer uses)
