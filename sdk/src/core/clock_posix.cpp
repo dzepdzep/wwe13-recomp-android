@@ -20,6 +20,17 @@ static_assert(REX_PLATFORM_LINUX || REX_PLATFORM_MAC, "This file is POSIX-only")
 
 namespace rex::chrono {
 
+// WWE '13 Android port: the host clock the guest timebase (mftb), QueryGuestTickCount and the waits read. CLOCK_MONOTONIC_RAW has no vDSO
+// fast path on older arm64 kernels (the Retroid Flip 2's Snapdragon 865 kernel): every read was a real system call, and the game reads
+// mftb all the time on its render thread (simpleperf, owner-mode match: __kernel_clock_gettime + the kernel entry under it ~9% of all
+// samples, ~30% of that thread). CLOCK_MONOTONIC is served in user space everywhere, runs at the same rate (it differs only by NTP's
+// slewing) and is what std::chrono::steady_clock reads. Other POSIX hosts keep MONOTONIC_RAW.
+#if defined(__ANDROID__)
+constexpr clockid_t kHostClock = CLOCK_MONOTONIC;
+#else
+constexpr clockid_t kHostClock = CLOCK_MONOTONIC_RAW;
+#endif
+
 uint64_t Clock::host_tick_frequency_platform() {
 #ifdef __APPLE__
   mach_timebase_info_data_t info;
@@ -27,7 +38,7 @@ uint64_t Clock::host_tick_frequency_platform() {
   return (uint64_t)((1000000000ull * (uint64_t)info.denom) / (uint64_t)info.numer);
 #else
   timespec res;
-  int error = clock_getres(CLOCK_MONOTONIC_RAW, &res);
+  int error = clock_getres(kHostClock, &res);
   assert_zero(error);
   assert_zero(res.tv_sec);  // Sub second resolution is required.
 
@@ -45,7 +56,7 @@ uint64_t Clock::host_tick_count_platform() {
   return mach_absolute_time();
 #else
   timespec tp;
-  int error = clock_gettime(CLOCK_MONOTONIC_RAW, &tp);
+  int error = clock_gettime(kHostClock, &tp);
   assert_zero(error);
 
   return tp.tv_nsec + tp.tv_sec * 1000000000ull;

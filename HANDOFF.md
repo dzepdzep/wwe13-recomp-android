@@ -108,6 +108,14 @@ device yet. How it was built (Linux; on the PC this needs WSL, which is not set 
   refuses createSession (4 tries, then off); `--wwe2k14_android_big_cores=true` moved 1 thread, within noise. Left for 60: cut the
   reader's render-thread cost (or move it to workers), port 2K14's owner_timing (~1,500 lines), and the "ours" scene pieces (S101
   promotions list in 2K14's wwe2k14_app.h: their own scene drawing, needs WWE '13 struct offsets checked one by one).
+- **Profile (simpleperf works: the APK is debuggable; `run-as com.toni.wwe13 simpleperf record -p <pid> --call-graph fp`):** the
+  Flip 2's kernel has NO cheap clock: clock_gettime is a real system call (166 ns, MONOTONIC and MONOTONIC_RAW alike) and reads of
+  cntvct_el0 trap (132 ns; test program in the session notes). 2K14's reader timed every draw with steady_clock (ReaderTicks off x64):
+  ~30% of the game's render thread in a match. Now `--wwe13_k14_reader_times` (default off on Android, on elsewhere; on with the fine
+  timers) makes ReaderTicks read no clock ([rdr][time] / census times read 0 on phones). The game's render thread went from 61-69% to
+  <=31% of a core; owner mode 52-55 fps (no thread above ~46%). The SDK host clock now uses CLOCK_MONOTONIC on Android
+  (clock_posix.cpp; RAW had no gain on this kernel but none is lost). What paces at ~55 now is not CPU: the old SDK command processor
+  still answers the game's fences and flips in owner mode -> next: port 2K14's owner_timing (+ owner_no_ring, guest_gpu_only).
 
 ## Getting this branch
 

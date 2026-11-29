@@ -37,6 +37,14 @@ REXCVAR_DEFINE_STRING(wwe13_k14_shader_dump_dir, "", "wwe2k14",
 REXCVAR_DEFINE_STRING(wwe13_k14_shader_alias, "", "wwe2k14",
                       "WWE '13 port: a TSV of <hash hex><TAB><2K14 variant name> rows (tools/k14port/shader_match.py) for the "
                       "programs 2K14's shader table does not know. Empty = off");
+#if defined(__ANDROID__)
+#define WWE13_K14_READER_TIMES_DEFAULT false
+#else
+#define WWE13_K14_READER_TIMES_DEFAULT true
+#endif
+REXCVAR_DEFINE_BOOL(wwe13_k14_reader_times, WWE13_K14_READER_TIMES_DEFAULT, "wwe2k14",
+                    "WWE '13 port: the reader's per-draw timers ([rdr][time] / census statistics). Off on Android: a phone without a cheap "
+                    "clock paid a system call per timer (Flip 2: ~30% of the game's render thread in a match)");
 #else
 REXCVAR_DEFINE_INT32(wwe2k14_d3d_textures, 0, "wwe2k14", "(2K14 stage 4 texture objects; not in the WWE '13 port)");
 #endif

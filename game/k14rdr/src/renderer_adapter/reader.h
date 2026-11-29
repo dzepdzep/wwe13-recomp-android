@@ -118,6 +118,7 @@
 #include "../renderer_scene/live_sinks.h"   // S101 lane 26: the capture folder's scene\ sink
 
 REXCVAR_DECLARE(bool, wwe2k14_cost_counters);
+REXCVAR_DECLARE(bool, wwe13_k14_reader_times);   // WWE '13 port: the reader's per-draw timers (ReaderTicks), d3d_layer_glue.cpp
 REXCVAR_DECLARE(bool, wwe2k14_rdr_provenance);
 REXCVAR_DECLARE(std::string, wwe2k14_low_ram);   // lane 126 (src\low_ram.h)
 REXCVAR_DECLARE(std::string, wwe2k14_gpu);       // S102 U1 (src\gpu_pick.h): the launcher's graphics card choice, now also read by the new renderer's device pick
@@ -482,11 +483,17 @@ inline ReaderTimes g_frame_times;  // this frame only: a frame over kSlowFrameMs
 inline constexpr double kSlowFrameMs = 15.0;
 // S100 speed: the reader's timers count CPU ticks (x64: the time-stamp counter, 7.5 ns a read on the 5950X against 18.6 for
 // steady_clock::now, and every draw passes ~7 timers); TicksPerNs converts at print time, calibrated once against steady_clock.
+// WWE '13 port: off ARM there is no cheap clock on every phone. The Retroid Flip 2's kernel serves clock_gettime with a real system call
+// (166 ns) and traps reads of the counter register (cntvct_el0, 132 ns): the reader's per-draw timers were ~30% of the game's render
+// thread in a match (simpleperf). Its timers only feed the [rdr][time] / census statistics (g_times; the frame split is off), so with
+// wwe13_k14_reader_times off (the Android default) ReaderTicks reads no clock and every timer adds 0. Set once a frame (OnPresent).
+inline bool g_reader_times_on = true;
 inline uint64_t ReaderTicks() {
 #if defined(_M_X64) || defined(__x86_64__)
   // render-clock: perf - the reader cost counter reads the TSC
   return __rdtsc();
 #else
+  if (!g_reader_times_on) return 0;
   return uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
 #endif
 }
@@ -6620,6 +6627,7 @@ inline void PresentControl(uint64_t guest_frame) {
                                       std::memory_order_relaxed);
   rdr_adapter::origin::g_on.store(Recording(), std::memory_order_relaxed);  // S101 names: tags only while someone reads them
   g_fine_on = REXCVAR_GET(wwe2k14_rdr_debug_fine_times);
+  g_reader_times_on = REXCVAR_GET(wwe13_k14_reader_times) || g_fine_on;   // WWE '13 port (ReaderTicks): the fine timers need the clock too
   rdr_adapter::g_store_timing.store(g_fine_on, std::memory_order_relaxed);  // lane 273: the live store's clock reads
   // The bind trace: whole frames, present to present.
   if (const uint32_t left = g_trace_left.load(std::memory_order_relaxed)) {
