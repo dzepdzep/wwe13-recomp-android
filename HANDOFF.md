@@ -3,6 +3,12 @@
 Written 2026-11-29 at the end of a Cowork session. Branch `k14-renderer-port`, based on the public release
 v1.0.6 (commit 7e1b7a3 of github.com/dzepdzep/wwe13-recomp-android). Nothing in this branch is pushed or released.
 
+**Update 2026-11-29 (Claude Code cloud session):** step 4.1 (texture registry) is ported in commit `bdb8f9d` on top of
+`1dff6d6`, NOT built for Android or run yet (see 4.1). On the owner's PC the repo is now cloned at
+`D:\Ports Work\WWE 13\wwe13-recomp-android`, branch `k14-texreg` = bdb8f9d (symlinks OK). The cloud session could not
+reach the PC (Remote Control lists the folder but does not offer it to cloud sessions), so the build and device test
+are open. The owner's shell is Windows PowerShell 5.1: no `&&`, give one command per block.
+
 ## Getting this branch
 
 The owner's PC folder `E:\ROMs\microsoft_xbox360_w\microsoft_xbox360_w\wwe13_tl\mvx\` has:
