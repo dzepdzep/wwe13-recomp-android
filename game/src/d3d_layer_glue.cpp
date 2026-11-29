@@ -42,6 +42,25 @@ REXCVAR_DEFINE_STRING(wwe13_k14_shader_alias, "", "wwe2k14",
 #else
 #define WWE13_K14_READER_TIMES_DEFAULT true
 #endif
+// 2K14's owner timing (k14rdr/src/owner_timing.h; their texts). WWE '13: every switch OFF by default (2K14 ships owner_timing and
+// owner_no_ring on in owner mode); turned on by launch option while it is being verified on the device.
+REXCVAR_DEFINE_BOOL(wwe2k14_owner_timing, false, "wwe2k14",
+                    "Session 100 (strip-360 B4/B5): in owner mode the game's fences, interrupts and flips are answered by our own guest thread "
+                    "(no packets for the old command processor); false: the old path's packets as before");
+REXCVAR_DEFINE_BOOL(wwe2k14_owner_no_ring, false, "wwe2k14",
+                    "Session 100 (strip-360 B6): in owner mode (with --wwe2k14_owner_timing) the library's ring submit is skipped: the old command "
+                    "processor gets no work and idles; false: segments still submitted (and parsed, drawing nothing)");
+REXCVAR_DEFINE_BOOL(wwe2k14_owner_boot_submit_ours, false, "wwe2k14",
+                    "Session 101 lane 231 (owner mode with --wwe2k14_owner_no_ring): the boot's one ring submit is answered by us (owner_boot_submit.h)");
+REXCVAR_DEFINE_BOOL(wwe2k14_owner_guest_gpu_only, false, "wwe2k14",
+                    "Session 101 lane 241: no SDK graphics provider / command processor / presenter (needs owner timing, no_ring, boot_submit_ours). "
+                    "Not wired in WWE '13's app yet");
+REXCVAR_DEFINE_BOOL(wwe2k14_owner_vblank_ours, false, "wwe2k14",
+                    "Session 101 lane 260: the guest vblank from the owner timing thread (needs guest_gpu_only). Not wired in WWE '13's app yet");
+REXCVAR_DEFINE_BOOL(wwe2k14_owner_load_batch, false, "wwe2k14",
+                    "S102 H2: with our vblank, the load windows' vblank burst is dispatched in batches (WWE '13: no load turbo, stays inert)");
+REXCVAR_DEFINE_DOUBLE(wwe2k14_owner_scene_timing_fixed_ms, 0.0, "wwe2k14",
+                      "Session 101 lane 260: > 0 reports a fixed scene time. WWE '13: keep 0 (its scale word address is 2K14's, unmapped)");
 REXCVAR_DEFINE_BOOL(wwe13_k14_reader_times, WWE13_K14_READER_TIMES_DEFAULT, "wwe2k14",
                     "WWE '13 port: the reader's per-draw timers ([rdr][time] / census statistics). Off on Android: a phone without a cheap "
                     "clock paid a system call per timer (Flip 2: ~30% of the game's render thread in a match)");

@@ -116,6 +116,17 @@ device yet. How it was built (Linux; on the PC this needs WSL, which is not set 
   <=31% of a core; owner mode 52-55 fps (no thread above ~46%). The SDK host clock now uses CLOCK_MONOTONIC on Android
   (clock_posix.cpp; RAW had no gain on this kernel but none is lost). What paces at ~55 now is not CPU: the old SDK command processor
   still answers the game's fences and flips in owner mode -> next: port 2K14's owner_timing (+ owner_no_ring, guest_gpu_only).
+- **owner_timing PORTED (2026-11-29 late):** 2K14's owner_timing.h / _core / _det / owner_boot_submit.h / owner_hires_wait.h copied
+  unchanged into k14rdr/src, addresses by apply_map.py (16 refs, 0 unmapped; kSceneTimingScaleAddr 0x8392E974 is 2K14 data, unmapped,
+  read only with scene_timing_fixed_ms / our vblank, both off); k14rdr/src/d3d_noring.h forwards to src/k14/d3d_noring.h; load_turbo.h
+  is a stub (its in-game window flag stays false); src/k14/owner_timing.h includes the port in reader builds. The 7 cvars are defined
+  in d3d_layer_glue.cpp, ALL OFF by default (2K14 ships owner_timing + owner_no_ring on). Flip 2 demo, owner mode + bundle 3:
+  `--wwe2k14_owner_timing=true` answers every fence / interrupt / flip on our thread (0 left to the original, 0 waits for a dispatch);
+  `+ --wwe2k14_owner_no_ring=true` skips every ring submit; picture clean, no crash; but 52-54 fps either way (no gain). Not wired:
+  guest_gpu_only / vblank_ours (need the app's OnPreSetup block, 2K14 wwe2k14_app.h ~364-397) and the boot submit.
+  Ruled out as the 60 fps limit: GPU (~11 ms), CPU saturation (no thread above ~50%), clock calls, the old processor, the flip
+  handshake, core placement. Next: a Perfetto system trace (sched + thread states) over a few match frames to find where the game's
+  threads wait inside a frame (the critical path).
 
 ## Getting this branch
 
