@@ -1285,6 +1285,7 @@ struct LiveSink::Impl {
           Log(ff);
         }
         if (d3::AnyD3Chain()) LogD3(binder);   // lane 204 (O); lane 228: the caster block too; lane 246: the ring block
+        if (!binder.missing().empty()) Log(binder.MissingReport().c_str());   // WWE '13 port: which programs the "missing a shader" draws lack
         std::string live_line = "[rdr][live] " + Report();   // lane 307: a std::string (the census made this line longer than the old 512 byte buffer)
         {  // S102 T8 review F1: how many frames left the reader as tables (0 with the switch on = the case ring forced bytes; ab_verdict refuses a verdict then)
           char h[120];

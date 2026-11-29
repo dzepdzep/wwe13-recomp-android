@@ -24,6 +24,7 @@
 #include "../renderer/problem.h"
 #include "../renderer/renderer.h"
 #include "../renderer/shaders/spv/fx_registry.h"
+#include "w13_shader_alias.h"  // WWE '13 port: hashes 2K14's table does not know (wwe13_k14_shader_alias)
 #include "../renderer_host/pipeline_catalog.h"   // S110 RDRPREP: the one catalog registrar (RegisterShaderCatalogFrom)
 #include "../renderer/dlss_jitter.h"
 #include "../cost_counters.h"  // S101 lane 83: NoteObject (no game or SDK includes)
@@ -1269,6 +1270,18 @@ class Binder {
     return out;
   }
   const std::unordered_map<uint64_t, uint32_t>& missing() const { return missing_; }
+  // WWE '13 port: the programs the draws missed most (hash, VS / PS, draws), for the live census.
+  std::string MissingReport(size_t top = 12) const {
+    std::vector<std::pair<uint64_t, uint32_t>> rows(missing_.begin(), missing_.end());
+    std::sort(rows.begin(), rows.end(), [](const auto& a, const auto& b) { return a.second != b.second ? a.second > b.second : a.first < b.first; });
+    std::string out = "[rdr][live] missing programs " + std::to_string(rows.size()) + " (" + std::to_string(missing_ps_.size()) + " PS); most draws:";
+    char item[48];
+    for (size_t i = 0; i < rows.size() && i < top; ++i) {
+      std::snprintf(item, sizeof(item), " %016llX %s %u", static_cast<unsigned long long>(rows[i].first), missing_ps_.count(rows[i].first) ? "PS" : "VS", rows[i].second);
+      out += item;
+    }
+    return out;
+  }
   rdr::PresentOp last_present() const { return last_present_; }
   // lane 201: draws kept after DLSS's input was copied this frame. Photo mode saves DLSS's bare output only when this is 0 (the present shows
   // dlss_out + (final - before_hud); with such draws the bare output would miss them, e.g. the 30 Years filter).
@@ -1349,7 +1362,8 @@ class Binder {
     const auto* first = std::begin(rdr::fx::kHashes);
     const auto* last = std::end(rdr::fx::kHashes);
     const auto* it = std::lower_bound(first, last, hash, [](const rdr::fx::HashEntry& entry, uint64_t value) { return entry.hash < value; });
-    return it != last && it->hash == hash ? int(it->variant) : -1;
+    if (it != last && it->hash == hash) return int(it->variant);
+    return rdr_adapter::w13_shader_alias::Lookup(hash);   // WWE '13 port: -1 without an alias table
   }
 
   // Geometry lifetime (docs\renderer\LIVE_ADAPTER.md piece 3). Inline draws (vertices the CPU wrote for that draw) go into this frame's own
@@ -3807,8 +3821,8 @@ class Binder {
       after_post_ = true;
     }
     if (!velocity_mode_) draw_trace_.vs = vs, draw_trace_.ps = ps;  // S101 lane 2 (fview): the final choice (film grain / depth of field swaps applied)
-    if (vs < 0) ++missing_[draw.vs_hash];
-    if (draw.ps_hash && ps < 0) ++missing_[draw.ps_hash];
+    if (vs < 0) ++missing_[draw.vs_hash], missing_ps_.erase(draw.vs_hash);
+    if (draw.ps_hash && ps < 0) ++missing_[draw.ps_hash], missing_ps_.insert(draw.ps_hash);
     if (vs < 0 || (draw.ps_hash && ps < 0)) {
       ++stats.no_shader;
       if (!velocity_mode_) draw_trace_.outcome = BindOutcome::NoShader;  // S101 lane 2 (fview)
@@ -5975,6 +5989,7 @@ class Binder {
   std::unordered_map<uint64_t, int> layouts_;
   std::unordered_map<uint64_t, uint32_t> occurrences_;
   std::unordered_map<uint64_t, uint32_t> missing_;
+  std::unordered_set<uint64_t> missing_ps_;   // WWE '13 port: which of missing_ are pixel programs (MissingReport)
   uint32_t wanted_[rdr::kMaxTextures] = {};
   uint32_t stamp_ = 0;
   uint32_t listed_target_ = 0;

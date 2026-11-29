@@ -112,8 +112,20 @@ The owner's PC folder `E:\ROMs\microsoft_xbox360_w\microsoft_xbox360_w\wwe13_tl\
    (D3D library addresses: 2K14's minus 0x1184E0 inside 0x82CA3000-0x82CD2000; data via `tools/k14port/port.py` /
    `dmap.py`). The census lines `slot_without_object`, `slot_invalid_type_read_as_texture`,
    `texture_unregistered_at_use` should drop.
-2. **Missing shaders** (wrestlers, crowd): find why `[rdr][live] ... missing a shader` (the shader registry in
-   `d3d_shader_bind.h` / the reader's shader path); compare with the old renderer's skinned / crowd draws.
+2. **Missing shaders** (wrestlers, crowd). Cause (2026-11-29, Claude Code, code reading): the binder finds a draw's
+   programs by the XXH3 of the guest microcode (`binder.h` FindVariant -> `fx_registry.h` kHashes, made from 2K14's
+   shaders; reader.h `original_hash` / PixelShaderInfo `hash`). The ring / background / shadow programs are the same bytes
+   in both games; WWE '13's `yCh_*` (wrestlers) and `yAudience*` / `yAudDefault*` (crowd) are not, so they miss.
+   Added (NOT BUILT OR RUN YET; host syntax check of the new headers only):
+   - census line `[rdr][live] missing programs N (M PS); most draws: <hash> VS|PS <draws> ...` every 600 frames.
+   - `--wwe13_k14_shader_dump_dir=<dir>`: each guest program written once as `<hash>.vs/.ps` (game data: local only).
+   - `tools/k14port/shader_match.py <dir>`: decodes each dump (float constants read, vfetch count, tfetch slots), scores
+     it against every 2K14 variant's constants / attributes / samplers, prints a self-check on the dumps kHashes already
+     knows, writes `shader_alias.tsv` (weak or tied rows commented out).
+   - `--wwe13_k14_shader_alias=<tsv>`: FindVariant falls back to it for hashes kHashes lacks.
+   Run: dump during the demo, pull the folder, run the script, check its "check:" percentage, push the tsv, rerun with
+   the alias option, compare "missing a shader" and the live PNG. If an aliased program's math differs from 2K14's
+   (same constants, other code), the picture is wrong though bound: then that effect needs its own SPIR-V.
 3. Fix `viewport_z_inverted` if it matters (WWE '13 may set depth differently).
 4. **Owner mode** (`--wwe2k14_rdr_owner`: their renderer presents, the SDK's presentation detached). Not wired in
    WWE '13 yet; read 2K14's `wwe2k14_app.h` / `owner_timing.h` / `renderer_host`.

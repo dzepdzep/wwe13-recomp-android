@@ -30,6 +30,13 @@ REXCVAR_DEFINE_INT32(wwe2k14_d3d_textures, 0, "wwe2k14",
 REXCVAR_DEFINE_INT32(wwe2k14_d3d_textures_log_max, 6000, "wwe2k14",
                      "Session 87 (D3D layer stage 4, textures): at most N create / destroy / flush lines in the trace mode (the rest "
                      "are counted in the census)");
+// WWE '13 port: the reader's programs 2K14's shader table does not know (k14rdr/src/renderer_adapter/w13_shader_alias.h).
+REXCVAR_DEFINE_STRING(wwe13_k14_shader_dump_dir, "", "wwe2k14",
+                      "WWE '13 port (dev): a folder; each guest program the adapter reader meets is written there once as <hash>.vs / "
+                      "<hash>.ps (game data: keep it local). Empty = off");
+REXCVAR_DEFINE_STRING(wwe13_k14_shader_alias, "", "wwe2k14",
+                      "WWE '13 port: a TSV of <hash hex><TAB><2K14 variant name> rows (tools/k14port/shader_match.py) for the "
+                      "programs 2K14's shader table does not know. Empty = off");
 #else
 REXCVAR_DEFINE_INT32(wwe2k14_d3d_textures, 0, "wwe2k14", "(2K14 stage 4 texture objects; not in the WWE '13 port)");
 #endif

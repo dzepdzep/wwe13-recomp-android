@@ -12,6 +12,7 @@
 #pragma once
 
 #include "../thread_name.h"  // S102 H1
+#include "w13_shader_dump.h"  // WWE '13 port: wwe13_k14_shader_dump_dir
 #include "../dev_build.h"    // S103 P4F: wwe2k14::IsDevBuild()
 #include "../start_settings.h"   // S103 SPB: ApplyStartSettings / PlayerQuality (both start paths)
 #include "../renderer_game/scene_frame.h"   // S103 SPB review L2: scene_frame::g_mode_cvar (cleared when the start fails)
@@ -1587,6 +1588,7 @@ inline const VertexShaderInfo* GetVertexShader(PPCContext& ctx, uint8_t* base, u
     Note("vs_too_many_fetches_to_restore");
   }
   info.original_hash = cap::Xxh3(original.data(), bytes);
+  rdr_adapter::w13_shader_alias::Dump(info.original_hash, false, original.data(), bytes);   // WWE '13 port: wwe13_k14_shader_dump_dir
 
   const bool no_patch = !key.seven_c && (!key.decl || (db::Ld32(base, vs + 872) & 0x40));
   if (!no_patch && !key.decl) Note("vs_needs_patch_without_declaration");
@@ -1694,6 +1696,7 @@ inline const PixelShaderInfo* GetPixelShader(uint8_t* base, uint32_t ps) {
   PixelShaderInfo info;
   info.hash = code;
   info.writes_depth = info.hash == kDepthExportPs;
+  rdr_adapter::w13_shader_alias::Dump(info.hash, true, source, bytes);   // WWE '13 port: wwe13_k14_shader_dump_dir
   ParseMicrocode(source, bytes / 4, false, info.facts);
   auto [it, inserted] = g_ps.emplace(key, std::move(info));
   return remember(&it->second, memo_on && cap::Xxh3(source, bytes) == code);   // S102 T14 F5 (see GetVertexShader)
