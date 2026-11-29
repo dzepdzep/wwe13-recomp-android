@@ -127,6 +127,16 @@ device yet. How it was built (Linux; on the PC this needs WSL, which is not set 
   Ruled out as the 60 fps limit: GPU (~11 ms), CPU saturation (no thread above ~50%), clock calls, the old processor, the flip
   handshake, core placement. Next: a Perfetto system trace (sched + thread states) over a few match frames to find where the game's
   threads wait inside a frame (the critical path).
+- **60 FPS FOUND (2026-11-29 night):** `simpleperf record --trace-offcpu --call-graph fp` (off-CPU stacks) put the game thread's
+  waits in `XmpApp::DispatchMessageSync`: Xenia's poll throttles in sdk/src/kernel/xam/apps/xmp_app.cpp (XMPGetStatus sleeps 1 ms,
+  XMPGetPlaybackController 10 ms, on any non-main thread) ran on WWE '13's once-a-frame music query, so EVERY frame slept. Now they
+  sleep only when the same thread repeats the query within 2 ms (a real tight loop). Owner mode on the Flip 2 demo: **60.0 fps shown,
+  60-61 flips, 0 late** (was 52-55). With it the old processor spun a whole core ("GPU Commands" 96%); with
+  `--wwe2k14_owner_timing=true --wwe2k14_owner_no_ring=true` it idles: 60 fps, busiest thread rdr_render ~61%, clean picture, no crash.
+  Best owner-mode launch options today: `--wwe2k14_rdr_owner=true --wwe13_k14_shader_alias=<device path of w13_shader_alias.tsv>
+  --wwe2k14_owner_timing=true --wwe2k14_owner_no_ring=true` + 2K14's bundle 3 (45 non-nf levers). Our own renderer stays ~42 in the
+  same demo (GPU-bound). Before owner mode can be the default: movies (black), ImGui overlays (FPS counter, dialogs), menus past the
+  title (blocked by the save loop), more skin aliases as other wrestlers appear.
 
 ## Getting this branch
 

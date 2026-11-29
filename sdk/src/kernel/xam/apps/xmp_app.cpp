@@ -72,6 +72,20 @@ bool XmpStateProbeNotifyLog() {
   return count <= 64 || count % 100 == 0;
 }
 
+// WWE '13 Android port: Xenia's poll throttles (XMPGetStatus 1 ms, XMPGetPlaybackController 10 ms, off the main thread) were taken
+// by every call. WWE '13's game thread asks the music player once a frame, so every frame slept: an off-CPU profile (simpleperf
+// --trace-offcpu, owner-mode match on the Flip 2) put the game thread's sleeps in XmpApp::DispatchMessageSync, frames ~18 ms with no
+// thread more than half busy. The throttle is for a thread calling in a tight loop (the comments name Atrain), so it now applies only
+// when the same thread calls the same query again within 2 ms; a once-a-frame caller never sleeps.
+enum ThrottleSite : uint32_t { kThrottleGetStatus = 0, kThrottleGetController = 1, kThrottleSites = 2 };
+bool CallingInTightLoop(ThrottleSite site) {
+  thread_local std::chrono::steady_clock::time_point last[kThrottleSites]{};
+  const auto now = std::chrono::steady_clock::now();
+  const bool tight = last[site] != std::chrono::steady_clock::time_point{} && now - last[site] < std::chrono::milliseconds(2);
+  last[site] = now;
+  return tight;
+}
+
 }  // namespace
 
 XmpApp::XmpApp(KernelState* kernel_state)
@@ -88,9 +102,9 @@ XmpApp::XmpApp(KernelState* kernel_state)
       next_song_handle_(1) {}
 
 X_HRESULT XmpApp::XMPGetStatus(uint32_t state_ptr) {
-  if (!XThread::GetCurrentThread()->main_thread()) {
+  if (!XThread::GetCurrentThread()->main_thread() && CallingInTightLoop(kThrottleGetStatus)) {
     // Some stupid games will hammer this on a thread - induce a delay
-    // here to keep from starving real threads.
+    // here to keep from starving real threads. (WWE '13 port: only when it is hammered: CallingInTightLoop.)
     rex::thread::Sleep(std::chrono::milliseconds(1));
   }
 
@@ -692,8 +706,8 @@ X_HRESULT XmpApp::DispatchMessageSync(uint32_t message, uint32_t buffer_ptr,
         }
       }
 
-      if (!XThread::GetCurrentThread()->main_thread()) {
-        // Atrain spawns a thread 82437FD0 to call this in a tight loop forever.
+      if (!XThread::GetCurrentThread()->main_thread() && CallingInTightLoop(kThrottleGetController)) {
+        // Atrain spawns a thread 82437FD0 to call this in a tight loop forever. (WWE '13 port: only that loop sleeps now.)
         rex::thread::Sleep(std::chrono::milliseconds(10));
       }
 
