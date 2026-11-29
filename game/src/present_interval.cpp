@@ -15,9 +15,23 @@
 #include <cstdlib>
 #include <cstring>
 
+#include <rex/cvar.h>
 #include <rex/logging.h>
 #include <rex/ppc/context.h>
 #include "rex_compat.h"
+
+// 2K14's Android performance hint (k14rdr/src/android_perf_hint.h, Session 64/73/95): one ADPF session tells the CPU governor each
+// frame's length against the frame time the game aims for, over the busy threads it finds; --wwe2k14_android_big_cores=true also keeps
+// those threads off the slowest cluster. 2K14's defaults (hint on, big cores off). Fed once per flip below.
+REXCVAR_DEFINE_BOOL(wwe2k14_android_perf_hint, true, "wwe2k14",
+                    "Android: report each frame's length to the CPU governor (APerformanceHint session over the busy threads)");
+REXCVAR_DEFINE_INT32(wwe2k14_android_perf_hint_target_us, 0, "wwe2k14",
+                     "Android: the performance hint's target frame time in us (0 = the game's own rate: 16.7 ms, 33.3 ms at 30 fps)");
+REXCVAR_DEFINE_BOOL(wwe2k14_android_big_cores, false, "wwe2k14",
+                    "Android: keep the busy threads off the slowest CPU cluster (sched_setaffinity to every faster core)");
+#if defined(__ANDROID__)
+#include "../k14rdr/src/android_perf_hint.h"
+#endif
 
 namespace {
 bool ForceInterval1() {
@@ -196,6 +210,17 @@ extern "C" PPC_FUNC(sub_82B9A548) {
       stats.window_start_ns = now;
     }
   }
+#if defined(__ANDROID__)
+  {
+    // The performance hint: the game's own frame-rate word (60, or 30 in entrances / with lock 30) as its target, the time since
+    // the last flip as the frame's length.
+    static uint64_t last_flip_ns = 0;
+    const uint64_t now = SteadyNs();
+    wwe2k14::g_frame_word.store(PPC_LOAD_U32(0x835B2DF0), std::memory_order_relaxed);
+    if (last_flip_ns) wwe2k14::perf_hint::g_perf_hint.OnFrame(double(now - last_flip_ns) / 1e6);
+    last_flip_ns = now;
+  }
+#endif
   if (LateFlipImmediate()) {
     ctx.r3.u32 = (ctx.r3.u32 & ~0xFFu) | 100;
   }

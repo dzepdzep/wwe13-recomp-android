@@ -99,6 +99,15 @@ device yet. How it was built (Linux; on the PC this needs WSL, which is not set 
   untested (save loop), owner_timing still the 8-line stub (2K14's is ~1,500 lines), and frame time beyond the GPU (51-55, not 60).
   New skins in other matches: dump (`--wwe13_k14_shader_dump_dir`), run shader_match.py, add rows. Not the default: the owner's
   Flip 2 plays with our renderer (empty options).
+- **Owner mode toward 60 (cheap levers, all measured on the Flip 2 demo, 2026-11-29):** no thread is saturated (`top -H`: the game's
+  render XThread ~61%, rdr_render ~35-46%, two game threads 27-31%); flips 50-59 a second, nearly all a little late. The reader costs
+  ~7 ms a frame ON THE GAME'S RENDER THREAD (`[rdr][time]`: texture slots 1.6, geometry 0.8-1.0, banks 0.8, shaders / state 0.6 each).
+  2K14's bundle 3 (src/bundle3.h, its 45 non-`nf_` levers as launch options): 53-55 fps (+1-2), reader 6.9 ms. SDK pace gate
+  (`--gpu_d3d_sync_direct --gpu_d3d_sync_events --gpu_d3d_pace_gate`): handshake waits 0 but no gain. Android performance hint (2K14's
+  android_perf_hint.h, now fed once per flip from present_interval.cpp, 2K14 defaults: hint on, big cores off): the Flip 2's Android
+  refuses createSession (4 tries, then off); `--wwe2k14_android_big_cores=true` moved 1 thread, within noise. Left for 60: cut the
+  reader's render-thread cost (or move it to workers), port 2K14's owner_timing (~1,500 lines), and the "ours" scene pieces (S101
+  promotions list in 2K14's wwe2k14_app.h: their own scene drawing, needs WWE '13 struct offsets checked one by one).
 
 ## Getting this branch
 
