@@ -1,0 +1,824 @@
+k14	kind	w13	how	used_in_code
+82254E30	func	821F4BF0	callees 1.00 of 6	0
+8228F2F8	func	822381C8	exact	1
+8228FF80	func	82238B08	exact	0
+82294F20	func	8222BEC8	callers 31/31 (agrees with nearest-of-4)	0
+822959C0	func	82242E28	exact	1
+82295B50	func	82242FB8	callers 1/1 (agrees with nearest-of-3)	0
+82296630	func	82228E30	exact	0
+822A61C8	func	82264658	exact	1
+822A7240	func	82265698	callers 16/16	0
+822A7400	func	82265848	callers 2/2	0
+822BC3C0	func	82287498	callers 17/18 (agrees with nearest-of-4)	0
+822C3440	func	8228A4D0	exact	0
+822E6CC8	func	822AEFD8	exact	0
+822F9B88	func	822BD5A0	exact	1
+82314640	func	822D97E8	exact	0
+8231C538	func	822DAAC0	callees 1.00 of 5	0
+8231CAF0	func	-	weak0.51 (no mapped callers) no-callee-info	0
+8231FCC0	func	822E5E50	exact	0
+82327B78	func	822EA3B0	callees 1.00 of 3	0
+8232CFD8	func	822EC4B8	nearest-of-60 (no mapped callers) no-callee-info	0
+8232D1A0	func	822EC680	nearest-of-85 (no mapped callers) no-callee-info	0
+8232D250	func	822EC730	exact	0
+8232E1E8	func	822EB730	nearest-of-5 (no mapped callers) no-callee-info	0
+8232E630	func	822EB4F0	exact	0
+8232E728	func	822EB5E8	exact	0
+8232E828	func	822EB7C0	nearest-of-85 (no mapped callers) callees 1.00/1	0
+8232E8A0	func	822EB838	callees 1.00 of 8	0
+82330340	func	822EE050	callees 1.00 of 3	0
+82331940	func	822EF848	callees 1.00 of 4	0
+82331BC0	func	827B6268	nearest-of-48 (no mapped callers) callees 0.00/5	0
+82331DD8	func	822ED890	nearest-of-5 (no mapped callers) callees 0.50/2	0
+82337190	func	-	weak0.52 (no mapped callers) no-callee-info	0
+8233AF98	func	822F81D8	exact	0
+823B27F0	func	8235E280	exact	0
+823C8548	func	82372960	exact	0
+823C8B30	func	82372EC0	exact	0
+823C8CE8	func	82373078	exact	0
+823CBC50	func	82375A60	exact	0
+823F9930	func	823A64F8	callees 1.00 of 6 (was 823A33F8 nearest-of-2 (no mapped callers))	0
+82417248	func	823BE248	exact	0
+82417810	func	823BE810	exact	0
+824E44A8	func	82505F68	callers 12/12 (agrees with fuzzy0.98)	0
+824E47C8	func	82506260	exact	0
+824E7190	func	82508B50	exact	1
+824E7668	func	825088A8	callers 23/23 (agrees with fuzzy1.00)	0
+824E82A0	func	82509B48	callers 1/1 (agrees with nearest-of-21)	0
+824E9E10	func	8250B680	exact	0
+824EA8B8	func	-	weak0.51 (no mapped callers) no-callee-info	0
+824EB648	func	8250CEF0	exact	0
+824EBF48	func	8250BD98	callers 2/2 (agrees with nearest-of-2)	0
+824ED698	func	8250E920	exact	0
+824EDDB0	func	8250F040	callees 1.00 of 11	0
+82507F68	func	8248F1C0	exact	0
+8250B1E8	func	-	weak0.41 (no mapped callers) no-callee-info	0
+82512A58	func	82498C60	exact	0
+82512F70	func	82499190	exact	1
+825130E0	func	82499300	exact	1
+82513D78	func	82499C28	exact	0
+82518340	func	8249E108	exact	1
+825185B0	func	8249E378	callees 1.00 of 9	1
+82518950	func	8249E708	callees 0.86 of 7	1
+82518EB8	func	8249E708	callees 0.89 of 9	1
+82519508	func	8249EBB8	callees 1.00 of 4	1
+8251E510	func	824A0ED0	exact	0
+82576768	func	824EF610	exact	0
+82576DD8	func	824EFBE8	callers 1/1 (agrees with nearest-of-3)	0
+82577D30	func	824F0AD8	exact	0
+8258CB58	func	8250F8C8	exact	0
+8258E270	func	82511110	exact	0
+8258FF90	func	82512DD8	exact	0
+82590ED8	func	82513CE8	exact	0
+825910D8	func	82513EE8	exact	0
+82592608	func	82515478	exact	0
+8259E488	func	82525ED0	exact	1
+8259F0E0	func	826809E8	exact	0
+8259F630	func	82526F78	nearest-of-5 (no mapped callers) callees 1.00/1	0
+8259FAE8	func	825274E0	exact	1
+825A20A0	func	82529C58	callers 2/2 (agrees with nearest-of-2)	0
+825A2A88	func	8252A5E0	exact	0
+825A3908	func	8252B0D8	exact	0
+825B7A38	func	82541FE8	exact	0
+825B9970	func	8253FD10	exact	0
+825B9F10	func	825402B0	nearest-of-5 (no mapped callers) callees 1.00/1	0
+825BA530	func	82540878	exact	0
+825BAA28	func	82540D68	exact	0
+825BACE0	func	82541020	exact	0
+825BB0E0	func	82541420	exact	0
+825BB398	func	825416D8	callers 1/1 (agrees with nearest-of-3)	1
+825C0718	func	8253E8C8	exact	0
+825C77E0	func	82546BA8	fuzzy0.67 (no mapped callers) no-callee-info	0
+825CCFE0	func	82502A40	exact	0
+825CD8D0	func	82504E50	exact	0
+825CE668	func	825033D0	callers 1/1 (agrees with fuzzy0.94)	0
+825CECE0	func	82503A38	exact	1
+825CF2F8	func	82504050	exact	0
+825D01F0	func	82504D00	exact	0
+825D0340	func	825057C0	exact	0
+825D0438	func	825058A0	exact	1
+825DB710	func	825616B8	nearest-of-3 (no mapped callers) callees 1.00/1	0
+825DB7B8	func	82561760	exact	0
+825DC218	func	825621C0	exact	0
+825DDAB0	func	825938F8	callers 3/3 (agrees with nearest-of-4)	0
+825DDC70	func	82593AB8	callers 1/1 (agrees with nearest-of-19)	0
+825DDE38	func	82593C80	exact	0
+825DFA78	func	-	weak0.26 (no mapped callers) no-callee-info	0
+825E0F60	func	82595838	exact	0
+825E59F0	func	825584A8	exact	0
+82608CB0	func	825649A0	callers 1/1 (was 825C95D0 nearest-of-4)	0
+82609290	func	82564D18	callers 1/1 (was 825C95D0 nearest-of-4)	0
+826094A0	func	82564578	exact	0
+8261FAE8	func	8257D6E0	exact	0
+8261FE90	func	8257DA88	exact	0
+826203E8	func	8257DE68	callers 17/17 (was 8257DF08 nearest-of-2)	1
+82620488	func	8257DF08	callers 3/3 (agrees with nearest-of-2)	1
+8265B470	func	825BA910	exact	0
+82660628	func	825C07B8	exact	0
+82698770	func	826226E8	exact	0
+82699B50	func	826620A8	exact	0
+82699C60	func	826621B8	callers 2/2 (agrees with nearest-of-2)	0
+826DF8E0	func	82615DF8	exact	0
+826E0030	func	82616540	callees 1.00 of 2 (was 82618B18 nearest-of-11 (no mapped callers))	0
+826F9C40	func	-	weak0.14 (no mapped callers) no-callee-info	0
+826FA0B8	func	825C00C0	callees 1.00 of 22 (was 8263F658 nearest-of-3 (no mapped callers))	1
+826FA7C8	func	825C00C0	callees 1.00 of 11 (was 8263F658 nearest-of-3 (no mapped callers))	1
+82725E08	func	826856A8	exact	0
+82725E28	func	826856C8	nearest-of-4 (no mapped callers) no-callee-info	0
+82725E38	func	826856D8	nearest-of-4 (no mapped callers) no-callee-info	0
+82725E58	func	826856F8	exact	0
+82725E80	func	82685720	exact	0
+82726170	func	82685A48	exact	0
+82727F30	func	826876C8	exact	0
+8272BCD0	func	82595838	exact	0
+8272D378	func	8268C8B8	nearest-of-2 (no mapped callers) callees 1.00/1	0
+8272D670	func	8268CB00	callees 1.00 of 2 (was 8268CBB0 nearest-of-3 (no mapped callers))	0
+8272D710	func	-	none (no mapped callers) no-callee-info	0
+8273D0C0	func	826905A8	exact	0
+827403E8	func	82661478	nearest-of-3 (no mapped callers) no-callee-info	0
+82740550	func	826615E0	nearest-of-2 (no mapped callers) no-callee-info	0
+8274FA70	func	826A55D0	callees 1.00 of 3	1
+8274FC60	func	826A5808	nearest-of-2 (no mapped callers) no-callee-info	1
+8274FF48	func	826A59B0	exact	1
+82750580	func	826A5FE8	nearest-of-39 (no mapped callers) callees 1.00/1	1
+827568E0	func	826AF960	exact	1
+82756FA0	func	826B0090	exact	1
+82769820	func	826C8AB8	exact	0
+82769B98	func	826C8E30	exact	0
+8276A808	func	826C91B8	exact	0
+8276A928	func	826C92D8	exact	0
+8276AEF8	func	826C9938	callees 1.00 of 2	0
+8276E2C0	func	826BF860	exact	1
+8276E7B0	func	826BFD50	exact	0
+8276EAA0	func	826C0040	callees 1.00 of 4	1
+82798748	func	826EA998	exact	0
+82798EE0	func	826EB130	exact	0
+82799890	func	826EBAE0	exact	1
+82799A70	func	826EBD18	exact	1
+82799B60	func	82516C58	exact	1
+8279A328	func	82516C58	exact	1
+8279ABE8	func	826ECC48	callees 1.00 of 3	1
+8279AC78	func	826ECCD8	exact	0
+8279ACD8	func	826ECD38	exact	1
+827B1ED8	func	826FD380	exact	0
+827BD2A8	func	82705880	exact	0
+827C8130	func	827106C8	exact	0
+827D5E98	func	8271E0F8	callees 1.00 of 8	0
+827D7578	func	8271F3B8	exact	0
+827DFEB8	func	82725DF0	callers 2/2	0
+827DFEF8	func	82726E60	fuzzy0.80 (no mapped callers) no-callee-info	0
+827E0018	func	82726370	callees 1.00 of 3	0
+827E3520	func	827298F8	exact	0
+827E5740	func	8272BB68	exact	0
+827E62A8	func	8272C670	exact	0
+827E67C0	func	8272CC28	nearest-of-30 (no mapped callers) callees 1.00/1	0
+827E74F8	func	8272E258	exact	0
+827E7838	func	8272E598	exact	0
+827E7DF0	func	8272EB50	exact	0
+827E7F00	func	8272EC60	exact	0
+827E8080	func	8272EDE0	exact	0
+827E8158	func	8272EEB8	exact	0
+827E89C0	func	8272F720	exact	1
+827E8CC8	func	8272FA28	callees 1.00 of 12	1
+827E95D8	func	82730330	callees 1.00 of 8	1
+827E9740	func	82730498	exact	0
+827EA098	func	82730DF0	exact	1
+827EA4F0	func	82731248	callees 1.00 of 10	1
+827EA7B8	func	82731510	exact	1
+827EBA00	func	827324D8	exact	1
+827EBE78	func	827328E8	callees 0.75 of 4	0
+827EC600	func	82733140	exact	0
+827ECB60	func	82733698	exact	0
+827ECD10	func	82733848	exact	0
+827ED6D0	func	82734208	exact	1
+827ED960	func	82734498	exact	0
+827EE480	func	82734FB8	exact	1
+827EE5C0	func	827350F8	callees 1.00 of 14	1
+827EE860	func	82735388	exact	0
+827EEAE0	func	82735608	callers 2/2 (agrees with nearest-of-3)	1
+827EED58	func	82735880	exact	1
+827EF070	func	82735B98	exact	0
+827F19C0	func	82738710	callers 7/7 (agrees with fuzzy0.78)	0
+827F22C8	func	82738FB0	exact	0
+827F6368	func	8273E320	exact	0
+827F6508	func	8273E4B0	exact	0
+827F65B8	func	8273E560	exact	0
+827F65C8	func	8273E570	exact	0
+827F65D8	func	8273E580	exact	0
+827F6828	func	8273E7D0	callers 21/22 (agrees with nearest-of-10)	1
+827F6A40	func	8273E9E8	exact	1
+827F70D0	func	8273EF48	exact	0
+827F8730	func	82740220	exact	0
+827F8808	func	827402F8	exact	0
+827F8E08	func	82740220	callers 1/1 (was 825DE470 nearest-of-4)	0
+827F8F48	func	827408F8	exact	0
+827F9D88	func	8273BDD0	callers 28/28	0
+827FB540	func	8274C250	exact	0
+827FBFE0	func	827414D0	nearest-of-2 (no mapped callers) callees 1.00/1	1
+827FD3C8	func	827427E0	exact	1
+827FD698	func	82742AB0	exact	0
+82812E90	func	82757F68	callers 1/1 (agrees with nearest-of-2)	1
+82813BD0	func	82758BC0	exact	1
+82813EB0	func	82758EA0	exact	1
+82814760	func	82759790	exact	1
+828148C0	func	827598F0	exact	1
+82815840	func	8275A900	exact	1
+82815BE8	func	8275ACA8	nearest-of-3 (no mapped callers) callees 1.00/1	1
+82A0D0E0	func	82926F00	callees 1.00 of 6	1
+82A0DAC8	func	82926F00	callees 1.00 of 4	1
+82A0E3D8	func	82926F00	callees 1.00 of 6	1
+82BA7238	func	82A96F50	exact	0
+82BA7488	func	82A97178	exact	0
+82BA74D8	func	82A96E20	exact	0
+82BA7718	func	82A973C0	exact	0
+82BA7748	func	82A973F0	callers 26/27 (agrees with nearest-of-5)	0
+82BA77A8	func	82A97450	callers 21/21 (agrees with nearest-of-5)	0
+82BA7808	func	82A974B0	callers 2/2 (agrees with nearest-of-5)	0
+82BA7B40	func	82A977E8	exact	0
+82BA84E8	func	82A98190	exact	0
+82BA86B8	func	82A98360	exact	1
+82BA8780	func	82A98428	nearest-of-2 (no mapped callers) callees 1.00/1	0
+82BAADA0	func	82A9A568	callers 1/1 (agrees with fuzzy1.00)	0
+82BAAEE8	func	82A9A6A0	exact	0
+82BAE370	func	82A9DB28	exact	0
+82BAF4D0	func	82A9EE40	callers 27/28 (agrees with nearest-of-3)	0
+82BB10C0	func	82AA0B28	callers 7/7 (was 82AA0998 nearest-of-2)	0
+82BB1CF8	func	82AA1760	callers 40/40 (was 82AA1688 nearest-of-4)	0
+82BB23C0	func	82AA1E28	callers 1/1 (agrees with nearest-of-8)	0
+82BB2460	func	82AA1EC8	callers 1/1 (was 82AA1E28 nearest-of-8)	0
+82BB27D8	func	82AA2240	callers 37/37 (agrees with nearest-of-2)	0
+82BB3910	func	82AA31C8	exact	0
+82BB3978	func	82AA3230	callers 33/33 (agrees with nearest-of-5)	0
+82BB3A40	func	82AA32F8	callers 19/19 (agrees with nearest-of-5)	0
+82BB3B08	func	82AA33C0	callers 21/21 (agrees with nearest-of-6)	0
+82BB3C98	func	82AA3550	callers 22/22 (agrees with nearest-of-6)	0
+82BB3FC0	func	82AA3878	callers 1/1 (agrees with nearest-of-6)	0
+82BB41E8	func	82AA3AA0	exact	0
+82BB4348	func	82AA3C00	exact	0
+82BB43C8	func	82AA3C80	exact	0
+82BB4AE0	func	82AA4380	exact	0
+82BB4B98	func	82AA4438	exact	0
+82BB53D0	func	82AA4C70	exact	0
+82BB5BE8	func	82AA5458	callers 1/1 (agrees with nearest-of-4)	1
+82BB5CC0	func	82AA5530	exact	0
+82BB6FC8	func	82AA6760	callers 3/3 (was 82AA6810 nearest-of-6)	0
+82BB7078	func	82AA6810	callers 2/2 (was 82AA6988 nearest-of-6)	0
+82BB7678	func	82AA6B80	callers 21/21 (was 82AA6F08 nearest-of-20)	0
+82BB78E0	func	82AA6DE8	callers 12/12 (was 82AA7130 nearest-of-20)	0
+82BB7928	func	82AA6E30	callers 20/20 (was 82AA7178 nearest-of-20)	0
+82BB7AD8	func	82AA6FE0	callers 17/17 (was 82AA7208 nearest-of-20)	0
+82BB7B20	func	82AA7028	callers 36/36 (was 82AA70D8 nearest-of-6)	0
+82BB7D00	func	82AA7208	callers 1/1 (agrees with nearest-of-20)	0
+82BB7D48	func	82AA7250	exact	0
+82BC2A30	func	82AA2240	callers 1/1	0
+82BC3098	func	82AAF370	nearest-of-3 (no mapped callers) callees 1.00/1	1
+82BC3518	func	-	weak0.55 (no mapped callers) no-callee-info	1
+82BC3790	func	82AAFC20	callers 2/3 (was 82AAFCF8 nearest-of-4)	1
+82BC39E0	func	82AAF890	exact	1
+82BC3C18	func	82AAFE20	exact	1
+82BC3F30	func	82AB0130	exact	1
+82BC4450	func	82AAFE20	callees 1.00 of 6	1
+82BC4890	func	82AB0648	callers 4/4 (agrees with nearest-of-2)	1
+82BC56D0	func	82AB13C8	exact	1
+82BC59D0	func	82AB0648	callees 1.00 of 13 (was 82AB1658 nearest-of-2 (no mapped callers))	1
+82BC6A18	func	-	weak0.16 (no mapped callers) no-callee-info	1
+82BC7250	func	82AB2660	callees 1.00 of 2 (was 82AB13C8 fuzzy0.68 (no mapped callers))	1
+82BC75B0	func	82AB2660	callees 1.00 of 3 (was 82AB2AB8 nearest-of-2 (no mapped callers))	1
+82BC7A10	func	82AB2660	callees 1.00 of 3 (was 82AB2AB8 nearest-of-2 (no mapped callers))	1
+82BC8180	func	-	weak0.10 (no mapped callers) no-callee-info	1
+82BCBB68	func	82ABDD88	exact	0
+82BCBDD8	func	82ABDE60	exact	0
+82BCC7F8	func	82AB6238	exact	0
+82BCC888	func	82AB62C8	exact	0
+82BCCDD8	func	82AB6818	callers 2/2 (was 82AB68D8 nearest-of-3)	0
+82BCD138	func	82AB6B78	callers 1/1 (agrees with nearest-of-13)	0
+82BD06B8	func	82AB9CF8	callees 0.83 of 6	0
+82BD3AB8	func	82ABB658	exact	0
+82BD4BE0	func	82ABE920	callees 1.00 of 4	0
+82BD4F88	func	82ABECC8	exact	0
+82BD5A98	func	82ABF7D8	exact	0
+82BD5EE0	func	82ABFC18	exact	0
+82BD7B50	func	82AC1D28	exact	0
+82BD8680	func	82AC2858	exact	0
+82BD8958	func	82AC2B30	exact	0
+82BD8A60	func	82AC2C38	exact	0
+82BDA038	func	82AC3D70	exact	0
+82BDADA0	func	82AC4AD8	exact	0
+82BDB460	func	82AC5198	exact	0
+82BDED40	func	82AC8A00	exact	1
+82BE06B8	func	82ACA378	exact	1
+82BE6350	func	82AD0010	exact	0
+82BE7AC0	func	82AD1780	exact	0
+82BEF748	func	82AD9408	exact	1
+82BF22C8	func	82ADBF88	exact	1
+82BF4DF8	func	82ADEAB8	exact	1
+82BF5C58	func	82ADF918	exact	1
+82BF8118	func	82AE1DD8	exact	1
+82BF9878	func	82AE3538	exact	1
+82BFBE30	func	82AE5A88	exact	1
+82BFE998	func	82AE85F0	exact	1
+82C01FE0	func	82AEBC38	exact	1
+82C04DF0	func	82AEEA48	exact	1
+82C0CA08	func	82AF6660	exact	1
+82C0F528	func	82AF9180	exact	1
+82C13A80	func	82AFD6D8	exact	0
+82C13C88	func	82AFD8E0	exact	0
+82C13DA8	func	82AFDA00	exact	0
+82C13EC8	func	82AFDAB8	exact	0
+82C148F8	func	82AFE4E0	exact	0
+82C14928	func	82AFE510	exact	0
+82C14BC0	func	82AFE7A8	exact	0
+82C1B350	func	82B03F20	exact	0
+82C1C278	func	82B04E48	exact	1
+82C1C768	func	82B05338	exact	0
+82C1CA70	func	82B05640	exact	1
+82C1CC30	func	82B05800	exact	1
+82C1CE08	func	82B059D8	exact	1
+82C1D280	func	82B05E50	exact	1
+82C1D9C0	func	82B06590	callees 1.00 of 2	1
+82C1DC70	func	82B06840	exact	1
+82C1E398	func	82B06F68	exact	0
+82C1E840	func	82B073C0	nearest-of-2 (no mapped callers) callees 1.00/1	0
+82C1F420	func	82B07EC8	exact	1
+82C1F48C	func	-	weak0.49 (no mapped callers) no-callee-info	1
+82C1F4C0	func	82B07F68	exact	1
+82C1F528	func	82B07FD0	exact	1
+82C1F5E8	func	82B08090	exact	1
+82C1F608	func	82B080B0	exact	1
+82C1F610	func	82B080B8	exact	1
+82C1F688	func	82B08588	exact	1
+82C1F728	func	82B08260	callers 4/4 (agrees with nearest-of-13)	1
+82C1FA50	func	82B08628	exact	1
+82C1FBE0	func	82B087B8	callees 1.00 of 5	0
+82C202D0	func	82B08EA8	exact	1
+82C20AB8	func	82B09690	exact	1
+82C20BC8	func	82B097A0	callers 2/2 (agrees with nearest-of-3)	1
+82C224A0	func	82B0A840	exact	0
+82C22650	func	82B0A9B8	exact	0
+82C22AF8	func	82B0AD40	callers 2/2 (agrees with nearest-of-11)	1
+82C22C70	func	82B0AE80	exact	1
+82C22DD0	func	82B0AFE0	exact	0
+82C22E08	func	82B0B018	nearest-of-2 (no mapped callers) no-callee-info	0
+82C230A8	func	82B0B2B0	nearest-of-5 (no mapped callers) no-callee-info	0
+82C23120	func	82B0B328	exact	0
+82C23168	func	82B0B370	nearest-of-5 (no mapped callers) no-callee-info	0
+82C233B8	func	82B0B5C0	nearest-of-5 (no mapped callers) no-callee-info	0
+82C23778	func	82B0B980	nearest-of-5 (no mapped callers) no-callee-info	0
+82C238B0	func	82B0BAB8	exact	0
+82C23980	func	82B0BB88	nearest-of-4 (no mapped callers) no-callee-info	0
+82C23A20	func	82B0BC28	nearest-of-4 (no mapped callers) no-callee-info	0
+82C23AC0	func	82B0BCC8	nearest-of-4 (no mapped callers) no-callee-info	0
+82C23C00	func	82B0BE08	nearest-of-5 (no mapped callers) no-callee-info	0
+82C23C60	func	82B0BE68	exact	0
+82C23D78	func	82B0BF80	nearest-of-2 (no mapped callers) no-callee-info	0
+82C23E98	func	82B0C0A0	exact	0
+82C23FE0	func	82B0C1E8	nearest-of-2 (no mapped callers) no-callee-info	0
+82C24128	func	82B0C3B0	nearest-of-5 (no mapped callers) no-callee-info	0
+82C24500	func	82B0C708	callers 4/4 (agrees with nearest-of-6)	0
+82C26E00	func	82B0FC68	callers 15/15 (agrees with nearest-of-3)	0
+82C27F88	func	82B10DE0	exact	0
+82C28798	func	82B115F0	callers 13/13 (agrees with nearest-of-2)	0
+82C288B0	func	82B11708	exact	0
+82C28A70	func	82B118C8	callees 1.00 of 3	1
+82C28E40	func	82B12140	callees 1.00 of 2 (was 82B11C98 nearest-of-8 (no mapped callers))	1
+82C28F68	func	82B11DC0	callees 1.00 of 2	1
+82C29248	func	82B133A8	callers 3/3 (agrees with nearest-of-2)	1
+82C292D0	func	82B120A0	exact	0
+82C29478	func	82B12248	exact	1
+82C29648	func	82B12140	callees 1.00 of 2 (was 82B12418 nearest-of-2 (no mapped callers))	1
+82C296C0	func	82B12490	callees 1.00 of 6	1
+82C29818	func	82B125E8	callees 1.00 of 13	1
+82C2A408	func	82B131D8	exact	1
+82C2A540	func	82B13310	exact	0
+82C2A6E0	func	82B13538	exact	1
+82C2B128	func	82B13F80	callees 1.00 of 5	1
+82C2B258	func	82B140B0	exact	1
+82C2B8A8	func	82B14700	exact	1
+82C2BE68	func	82B11800	callees 1.00 of 2 (was 82B14CC0 nearest-of-5 (no mapped callers))	0
+82C2BF00	func	82B14D58	exact	1
+82C2C4B8	func	82B15310	exact	0
+82C2FA10	func	82B18930	exact	0
+82C302A0	func	82B191C0	exact	0
+82C35118	func	82B1DCE0	exact	0
+82C3B200	func	82B23D30	exact	0
+82C3B218	func	82B23D48	exact	0
+82C3BAE0	func	82B24600	exact	0
+82C3BB38	func	82B24658	exact	0
+82C3C078	func	82B24B98	callers 6/6 (agrees with nearest-of-11)	0
+82C7A628	func	82B62DD0	exact	0
+82C7C5C8	func	82B64220	exact	0
+82CA6BE0	func	82B8E700	exact	0
+82CA7EB8	func	82B8F9D8	exact	0
+82CA82F0	func	82B8FE10	callers 3/3 (agrees with nearest-of-2)	0
+82CA8628	func	82B90148	exact	0
+82CA87C0	func	82B902E0	exact	0
+82CA88E0	func	82B90400	exact	0
+82CA8AB0	func	82B905D0	exact	0
+82CA8B40	func	82B90660	exact	0
+82CAAA00	func	82B92520	callers 2/2 (agrees with nearest-of-2)	0
+82CAABA0	func	82B926C0	nearest-of-5 (no mapped callers) no-callee-info	0
+82CAAFD0	func	82B92AF0	nearest-of-3 (no mapped callers) no-callee-info	0
+82CAB280	func	82B92DA0	exact	0
+82CAB6C8	func	82B931E8	callers 2/2 (agrees with nearest-of-2)	0
+82CABBC8	func	82B936E8	exact	0
+82CABC68	func	82B93788	exact	0
+82CABCF8	func	82B93818	exact	0
+82CAC088	func	82B93BA8	exact	0
+82CAC9A8	func	82B944C8	exact	0
+82CAD760	func	82B95280	callers 1/1 (agrees with nearest-of-42)	0
+82CAEA30	func	82B96550	exact	0
+82CAFB88	func	82B976A8	exact	0
+82CB0658	func	82B98178	callers 2/2 (agrees with nearest-of-2)	0
+82CB0730	func	82B98250	callers 2/2 (agrees with nearest-of-2)	0
+82CB19E0	func	82B99500	exact	0
+82CB37C0	func	82B9B2E0	exact	0
+82CB52B8	func	82B9CDD8	exact	0
+82CBAA90	func	82BA25B0	callers 2/2 (agrees with nearest-of-3)	0
+82CBABB0	func	82BA26D0	exact	0
+82CBD7C0	func	82BA52E0	exact	0
+82CBD910	func	82BA5430	exact	0
+82CFA318	func	82BE1DC0	exact	1
+82CFD8F0	func	82BE5398	exact	0
+82D04608	func	82BEC478	exact	0
+82254E3C	mid	821F4BFC	mid(nearest-of-3,1.00)	0
+82254E4C	mid	821F4C0C	mid(nearest-of-3,1.00)	0
+82254E68	mid	821F4C28	mid(nearest-of-3,1.00)	0
+8228F3FC	mid	822382C8	mid(exact,1.00)	1
+82295A2C	mid	82242E90	mid(exact,0.99)	1
+82295CC4	mid	8224312C	mid(nearest-of-3,1.00)	0
+82295D00	mid	82243168	mid(nearest-of-3,1.00)	0
+822A635C	mid	822647E8	mid(exact,0.99)	1
+822E6D60	mid	822AF070	mid(exact,1.00)	0
+822E6D70	mid	822AF080	mid(exact,1.00)	0
+822E6DCC	mid	822AF0DC	mid(exact,1.00)	0
+822E6DDC	mid	822AF0EC	mid(exact,1.00)	0
+823C8CDC	mid	8237306C	mid(exact,1.00)	0
+82489288	mid	82427534	mid(exact,0.97)	0
+824E71AC	mid	82508B6C	mid(exact,0.84)	0
+824E71C8	mid	82508B88	mid(exact,0.84)	0
+824E71D8	mid	82508B98	mid-approx(exact,0.84)	0
+824E71F0	mid	82508BC0	mid(exact,0.84)	0
+824E72A4	mid	82508C74	mid(exact,0.84)	0
+824E72A8	mid	82508C78	mid(exact,0.84)	0
+824E72F8	mid	82508CC0	mid(exact,0.84)	0
+824E7354	mid	82508D1C	mid(exact,0.84)	0
+824E7358	mid	82508D20	mid-approx(exact,0.84)	0
+824E73FC	mid	82508D6C	mid-approx(exact,0.84)	0
+824E7400	mid	82508D70	mid-approx(exact,0.84)	0
+824E7468	mid	82508DA8	mid(exact,0.84)	0
+824E74F0	mid	82508DBC	mid(exact,0.84)	0
+824E7500	mid	82508DCC	mid(exact,0.84)	0
+824E7558	mid	82508E24	mid(exact,0.84)	0
+824E75E8	mid	82508EB4	mid(exact,0.84)	0
+824E75F4	mid	82508EC0	mid(exact,0.84)	0
+824E7640	mid	82508F0C	mid(exact,0.84)	0
+824E765C	mid	82508F28	mid(exact,0.84)	0
+824E8344	mid	82509BE8	mid(nearest-of-21,1.00)	0
+824E8554	mid	82509DF8	mid(nearest-of-21,1.00)	0
+824E8578	mid	82509E1C	mid(nearest-of-21,1.00)	0
+824E85FC	mid	82509E9C	mid(nearest-of-21,1.00)	0
+824EA038	mid	8250B8B8	mid(exact,0.96)	0
+824EA050	mid	8250B8D0	mid(exact,0.96)	0
+824EA080	mid	8250B900	mid(exact,0.96)	0
+824ED6F4	mid	8250E97C	mid(exact,0.98)	0
+824ED724	mid	8250E9AC	mid(exact,0.98)	0
+8250B394	mid	-	func weak0.41	0
+825130C4	mid	824992E4	mid(exact,1.00)	1
+825180C8	mid	8249DE98	mid(exact,0.90)	0
+825180D4	mid	8249DEA4	mid(exact,0.90)	0
+82518574	mid	8249E33C	mid(exact,1.00)	1
+82518A20	mid	8249E7D4	mid(fuzzy0.93,0.93)	0
+82518D60	mid	8249EA64	mid(fuzzy0.93,0.93)	1
+82518E68	mid	8249EB6C	mid(fuzzy0.93,0.93)	1
+82518EF0	mid	8249E7D4	mid(fuzzy0.70,0.70)	0
+825192D0	mid	8249EA64	mid(fuzzy0.70,0.70)	1
+825194B4	mid	8249EB6C	mid(fuzzy0.70,0.70)	1
+82519680	mid	8249ED14	mid(fuzzy0.95,0.95)	0
+82519734	mid	8249EDBC	mid(fuzzy0.95,0.95)	0
+8251975C	mid	8249EDE4	mid(fuzzy0.95,0.95)	0
+82590094	mid	82512EB8	mid(exact,0.98)	0
+825900D8	mid	82512EFC	mid(exact,0.98)	0
+8259E520	mid	82525F68	mid(exact,0.98)	0
+8259E5A4	mid	82525FDC	mid(exact,0.98)	0
+8259F654	mid	82526F9C	mid(nearest-of-5,1.00)	0
+8259F680	mid	82526FC8	mid(nearest-of-5,1.00)	0
+8259FBE0	mid	825275D8	mid(exact,0.98)	0
+8259FBE8	mid	825275E0	mid(exact,0.98)	0
+8259FCE4	mid	825276D4	mid(exact,0.98)	0
+825A2684	mid	8252A268	mid(nearest-of-2,0.92)	0
+825A2690	mid	8252A274	mid(nearest-of-2,0.92)	0
+825A3020	mid	8252AB74	mid(exact,0.91)	0
+825A302C	mid	8252AB80	mid(exact,0.91)	0
+825A3A68	mid	8252B238	mid(exact,0.97)	0
+825B9AB4	mid	8253FE54	mid(exact,1.00)	0
+825BAD18	mid	82541058	mid(exact,1.00)	0
+825BAE68	mid	825411A8	mid(exact,1.00)	0
+825BAE88	mid	825411C8	mid(exact,1.00)	0
+825BAECC	mid	8254120C	mid(exact,1.00)	0
+825CE050	mid	825055C8	mid(exact,1.00)	0
+825CE060	mid	825055D8	mid(exact,1.00)	0
+825CE064	mid	825055DC	mid(exact,1.00)	0
+825CE070	mid	825055E8	mid(exact,1.00)	0
+825CF50C	mid	82504248	mid(exact,0.93)	0
+825E1090	mid	82595968	mid(exact,0.99)	0
+825E10AC	mid	82595984	mid(exact,0.99)	0
+8260959C	mid	82564668	mid(exact,0.90)	0
+826095A8	mid	82564674	mid(exact,0.90)	0
+826095AC	mid	82564678	mid(exact,0.90)	0
+826095B8	mid	82564684	mid(exact,0.90)	0
+82620410	mid	8257DF30	mid(nearest-of-2,0.76)	0
+82620424	mid	8257DF68	mid(nearest-of-2,0.76)	0
+82620428	mid	8257DF6C	mid(nearest-of-2,0.76)	0
+8262043C	mid	8257DF80	mid-approx(nearest-of-2,0.76)	0
+82620520	mid	8257DFA0	mid(nearest-of-2,1.00)	1
+82620528	mid	8257DFA8	mid(nearest-of-2,1.00)	0
+8266118C	mid	825C12E0	mid(exact,0.98)	1
+82661460	mid	825C15B0	mid(exact,0.98)	1
+82661774	mid	825C18CC	mid(exact,0.98)	1
+82698898	mid	82622810	mid(exact,1.00)	0
+826988E0	mid	82622858	mid(exact,1.00)	0
+826F9F08	mid	-	func weak0.14	1
+8272DEAC	mid	-	func none	0
+8272EA58	mid	-	func none	0
+8274FADC	mid	826A563C	mid(nearest-of-3,1.00)	1
+82750340	mid	826A5DA8	mid(exact,1.00)	0
+82756E98	mid	826AFF18	mid(exact,1.00)	1
+82756EB0	mid	826AFF30	mid(exact,1.00)	1
+82756EC8	mid	826AFF48	mid(exact,1.00)	1
+82756EE0	mid	826AFF60	mid(exact,1.00)	1
+82756EF8	mid	826AFF78	mid(exact,1.00)	1
+82756F10	mid	826AFF90	mid(exact,1.00)	1
+82756F28	mid	826AFFA8	mid(exact,1.00)	1
+82756F40	mid	826AFFC0	mid(exact,1.00)	1
+8276ED60	mid	826C02D0	mid(fuzzy0.90,0.90)	1
+82799CB4	mid	82516D8C	mid-approx(exact,0.17)	1
+82799DC8	mid	82516EA0	mid-approx(exact,0.17)	1
+8279A19C	mid	82516D7C	mid-approx(exact,0.17)	1
+8279A42C	mid	82516D5C	mid-approx(exact,0.14)	0
+8279A4D8	mid	82516E08	mid-approx(exact,0.14)	1
+8279A500	mid	82516E30	mid-approx(exact,0.14)	0
+8279A56C	mid	82516E9C	mid-approx(exact,0.14)	0
+8279A58C	mid	82516EBC	mid-approx(exact,0.14)	0
+8279A70C	mid	82516DDC	mid-approx(exact,0.14)	0
+8279A764	mid	82516E34	mid-approx(exact,0.14)	0
+8279A768	mid	82516E38	mid-approx(exact,0.14)	0
+8279A7AC	mid	82516E7C	mid-approx(exact,0.14)	0
+8279A824	mid	82516D00	mid(exact,0.14)	0
+8279A868	mid	82516D48	mid-approx(exact,0.14)	0
+8279AB04	mid	82516D8C	mid-approx(exact,0.14)	1
+827E7574	mid	8272E2D4	mid(exact,1.00)	0
+827E76F8	mid	8272E458	mid(exact,1.00)	0
+827E774C	mid	8272E4AC	mid(exact,1.00)	0
+827E7820	mid	8272E580	mid(exact,1.00)	0
+827ECDA8	mid	827338E0	mid(exact,1.00)	0
+827ECDAC	mid	827338E4	mid(exact,1.00)	0
+827ECDB0	mid	827338E8	mid(exact,1.00)	0
+827ECDB4	mid	827338EC	mid(exact,1.00)	0
+827ECDCC	mid	82733904	mid(exact,1.00)	0
+827ECDD0	mid	82733908	mid(exact,1.00)	0
+827ECDD4	mid	8273390C	mid(exact,1.00)	0
+827ECDE8	mid	82733920	mid(exact,1.00)	0
+827EE0E4	mid	82734C1C	mid(exact,1.00)	0
+827EEC84	mid	827357AC	mid(nearest-of-3,1.00)	1
+827F23B8	mid	827390A0	mid(exact,1.00)	0
+827F6AC0	mid	8273EA68	mid(exact,1.00)	0
+827F717C	mid	8273EFF4	mid(exact,1.00)	0
+827F7184	mid	8273EFFC	mid(exact,1.00)	0
+827F895C	mid	8274044C	mid(exact,1.00)	0
+827F8960	mid	82740450	mid(exact,1.00)	0
+828131E4	mid	827581D8	mid(nearest-of-2,0.77)	1
+82814080	mid	82759070	mid(exact,1.00)	1
+828159FC	mid	8275AABC	mid(exact,1.00)	1
+82A0DA58	mid	82927854	mid(nearest-of-3,0.82)	1
+82A0E338	mid	82927854	mid(nearest-of-3,0.81)	1
+82A0ED2C	mid	82927854	mid(nearest-of-3,1.00)	1
+82BA7254	mid	82A96F6C	mid(exact,1.00)	0
+82BA7744	mid	82A973EC	mid(exact,1.00)	0
+82BAC0C8	mid	82A9B880	mid(exact,1.00)	0
+82BAC170	mid	82A9B928	mid(exact,1.00)	0
+82BAD42C	mid	82A9CBE4	mid(exact,1.00)	0
+82BAD5A0	mid	82A9CD58	mid(exact,1.00)	0
+82BAE5B0	mid	82A9DD68	mid(exact,1.00)	0
+82BAE6D4	mid	82A9DE8C	mid(exact,1.00)	0
+82BB3924	mid	82AA31DC	mid(exact,1.00)	0
+82BB398C	mid	82AA3244	mid(nearest-of-5,1.00)	0
+82BB436C	mid	82AA3C24	mid(exact,1.00)	0
+82BB4378	mid	82AA3C30	mid(exact,1.00)	0
+82BB4388	mid	82AA3C40	mid(exact,1.00)	0
+82BB43AC	mid	82AA3C64	mid(exact,1.00)	0
+82BB4B04	mid	82AA43A4	mid(exact,1.00)	0
+82BB4B40	mid	82AA43E0	mid(exact,1.00)	0
+82BB4B8C	mid	82AA442C	mid(exact,1.00)	0
+82BB4C34	mid	82AA44D4	mid(exact,1.00)	0
+82BB5DE4	mid	82AA5654	mid(exact,1.00)	0
+82BB5F60	mid	82AA57D0	mid(exact,1.00)	0
+82BC2B1C	mid	-	func weak0.29	0
+82BC2B34	mid	-	func weak0.29	0
+82BC32B8	mid	82AAF544	mid(nearest-of-3,0.92)	1
+82BC3528	mid	-	func weak0.55	0
+82BC3618	mid	-	func weak0.55	0
+82BC3664	mid	-	func weak0.55	0
+82BC3758	mid	-	func weak0.55	1
+82BC3784	mid	-	func weak0.55	1
+82BC3EE8	mid	82AB00E8	mid(exact,0.96)	1
+82BC4404	mid	82AB05FC	mid(exact,0.91)	1
+82BC4538	mid	82AAFEE0	mid(fuzzy0.60,0.60)	0
+82BC4568	mid	82AAFF10	mid-approx(fuzzy0.60,0.60)	0
+82BC46A8	mid	82AB0020	mid-approx(fuzzy0.60,0.60)	0
+82BC46D0	mid	82AB0048	mid-approx(fuzzy0.60,0.60)	0
+82BC47C8	mid	82AB010C	mid-approx(fuzzy0.60,0.60)	1
+82BC4848	mid	82AB018C	mid-approx(fuzzy0.60,0.60)	0
+82BC484C	mid	82AB00E8	mid(fuzzy0.60,0.60)	1
+82BC4B08	mid	82AB0898	mid(nearest-of-2,0.95)	0
+82BC4C8C	mid	82AB0A1C	mid(nearest-of-2,0.95)	0
+82BC4E30	mid	82AB0BC0	mid(nearest-of-2,0.95)	0
+82BC5408	mid	82AB1108	mid(nearest-of-2,0.95)	1
+82BC5688	mid	82AB1380	mid(nearest-of-2,0.95)	1
+82BC6748	mid	82AB2398	mid(nearest-of-2,0.97)	1
+82BC69D0	mid	82AB2618	mid(nearest-of-2,0.97)	1
+82BC6E78	mid	-	func weak0.16	1
+82BC6EFC	mid	-	func weak0.16	1
+82BC7208	mid	-	func weak0.16	1
+82BC723C	mid	-	func weak0.16	1
+82BC799C	mid	82AB2EF0	mid(nearest-of-2,0.95)	1
+82BC7E50	mid	82AB2EF0	mid(nearest-of-2,1.00)	1
+82BC8B68	mid	-	func weak0.10	1
+82BC8BEC	mid	-	func weak0.10	1
+82BD0974	mid	82AB9F98	mid(fuzzy0.88,0.88)	0
+82BD098C	mid	82AB9FB0	mid(fuzzy0.88,0.88)	0
+82BD5AF4	mid	82ABF834	mid(exact,1.00)	0
+82BD5B04	mid	82ABF844	mid(exact,1.00)	0
+82BD7B6C	mid	82AC1D44	mid(exact,1.00)	0
+82BD7C44	mid	82AC1E1C	mid(exact,1.00)	0
+82BD8698	mid	82AC2870	mid(exact,1.00)	0
+82BD8710	mid	82AC28E8	mid(exact,1.00)	0
+82BD8720	mid	82AC28F8	mid(exact,1.00)	0
+82BD8758	mid	82AC2930	mid(exact,1.00)	0
+82BD8964	mid	82AC2B3C	mid(exact,1.00)	0
+82BD89FC	mid	82AC2BD4	mid(exact,1.00)	0
+82BD8A6C	mid	82AC2C44	mid(exact,1.00)	0
+82BD8B08	mid	82AC2CE0	mid(exact,1.00)	0
+82BD8B14	mid	82AC2CEC	mid(exact,1.00)	0
+82BD8B88	mid	82AC2D60	mid(exact,1.00)	0
+82BD8C08	mid	82AC2DE0	mid(exact,1.00)	0
+82BD8C24	mid	82AC2DFC	mid(exact,1.00)	0
+82BD8C64	mid	82AC2E3C	mid(exact,1.00)	0
+82BDA678	mid	82AC43B0	mid(exact,1.00)	0
+82BDA7A0	mid	82AC44D8	mid(exact,1.00)	0
+82BDA7E8	mid	82AC4520	mid(exact,1.00)	0
+82BDAAB4	mid	82AC47EC	mid(exact,1.00)	0
+82BDAB18	mid	82AC4850	mid(exact,1.00)	0
+82BDAB1C	mid	82AC4854	mid(exact,1.00)	0
+82BDACC4	mid	82AC49FC	mid(exact,1.00)	0
+82BDAD10	mid	82AC4A48	mid(exact,1.00)	0
+82BDAD48	mid	82AC4A80	mid(exact,1.00)	0
+82BDAD88	mid	82AC4AC0	mid(exact,1.00)	0
+82BDBFA0	mid	82AC5C6C	mid(exact,0.96)	0
+82BE226C	mid	82ACBF2C	mid(exact,1.00)	0
+82BE4BE0	mid	82ACE8A0	mid(exact,1.00)	0
+82BE4C20	mid	82ACE8E0	mid(exact,1.00)	0
+82BEEF74	mid	82AD8C34	mid(exact,1.00)	0
+82BF2500	mid	82ADC1C0	mid(exact,1.00)	1
+82BF4D2C	mid	82ADE9EC	mid(exact,1.00)	0
+82BF4D38	mid	82ADE9F8	mid(exact,1.00)	1
+82BF4D3C	mid	82ADE9FC	mid(exact,1.00)	0
+82BF80A4	mid	82AE1D64	mid(exact,1.00)	1
+82BF9A88	mid	82AE3744	mid(exact,0.99)	0
+82BFBD58	mid	82AE59B4	mid(exact,0.99)	1
+82C01F60	mid	82AEBBB8	mid(exact,1.00)	1
+82C01FF4	mid	82AEBC4C	mid(exact,1.00)	0
+82C02008	mid	82AEBC60	mid(exact,1.00)	0
+82C020A0	mid	82AEBCF8	mid(exact,1.00)	0
+82C03CE8	mid	82AED940	mid(exact,1.00)	0
+82C03D7C	mid	82AED9D4	mid(exact,1.00)	0
+82C03D94	mid	82AED9EC	mid(exact,1.00)	0
+82C03DA8	mid	82AEDA00	mid(exact,1.00)	0
+82C03DDC	mid	82AEDA34	mid(exact,1.00)	0
+82C03DEC	mid	82AEDA44	mid(exact,1.00)	0
+82C03E7C	mid	82AEDAD4	mid(exact,1.00)	0
+82C03EB0	mid	82AEDB08	mid(exact,1.00)	0
+82C04634	mid	82AEE28C	mid(exact,1.00)	1
+82C04E1C	mid	82AEEA74	mid(exact,1.00)	0
+82C057B8	mid	82AEF410	mid(exact,1.00)	0
+82C0585C	mid	82AEF4B4	mid(exact,1.00)	0
+82C058AC	mid	82AEF504	mid(exact,1.00)	0
+82C05A70	mid	82AEF6C8	mid(exact,1.00)	0
+82C05AF4	mid	82AEF74C	mid(exact,1.00)	0
+82C05AF8	mid	82AEF750	mid(exact,1.00)	0
+82C05B3C	mid	82AEF794	mid(exact,1.00)	0
+82C05B4C	mid	82AEF7A4	mid(exact,1.00)	0
+82C07A94	mid	82AF16EC	mid(exact,1.00)	0
+82C07AF4	mid	82AF174C	mid(exact,1.00)	0
+82C081F0	mid	82AF1E48	mid(exact,1.00)	0
+82C08218	mid	82AF1E70	mid(exact,1.00)	0
+82C096F8	mid	82AF3350	mid(exact,1.00)	0
+82C0971C	mid	82AF3374	mid(exact,1.00)	0
+82C09810	mid	82AF3468	mid(exact,1.00)	0
+82C0A00C	mid	82AF3C64	mid(exact,1.00)	0
+82C0A038	mid	82AF3C90	mid(exact,1.00)	0
+82C0A04C	mid	82AF3CA4	mid(exact,1.00)	0
+82C0A090	mid	82AF3CE8	mid(exact,1.00)	0
+82C0A098	mid	82AF3CF0	mid(exact,1.00)	0
+82C0A880	mid	82AF44D8	mid(exact,1.00)	1
+82C0A8BC	mid	82AF4514	mid(exact,1.00)	0
+82C0A8DC	mid	82AF4534	mid(exact,1.00)	0
+82C0A914	mid	82AF456C	mid(exact,1.00)	0
+82C0A950	mid	82AF45A8	mid(exact,1.00)	1
+82C0B920	mid	82AF5578	mid(exact,1.00)	1
+82C0B94C	mid	82AF55A4	mid(exact,1.00)	1
+82C0B968	mid	82AF55C0	mid(exact,1.00)	0
+82C0F4BC	mid	82AF9114	mid(exact,1.00)	1
+82C139FC	mid	82AFD654	mid(exact,1.00)	1
+82C13C14	mid	82AFD86C	mid(exact,1.00)	0
+82C13D7C	mid	82AFD9D4	mid(exact,1.00)	0
+82C13D80	mid	82AFD9D8	mid(exact,1.00)	0
+82C13EA0	mid	82AFDA98	mid(exact,0.75)	0
+82C1F48C	mid	82B07F34	mid(exact,1.00)	1
+82C1F514	mid	82B07FBC	mid(exact,1.00)	1
+82C1F674	mid	82B0811C	mid(exact,1.00)	1
+82C20B90	mid	82B09768	mid(exact,1.00)	1
+82C230F0	mid	82B0B2F8	mid(nearest-of-5,1.00)	0
+82C23148	mid	82B0B350	mid(exact,1.00)	0
+82C231B0	mid	82B0B3B8	mid(nearest-of-5,1.00)	0
+82C23400	mid	82B0B608	mid(nearest-of-5,1.00)	0
+82C23410	mid	82B0B618	mid(nearest-of-5,1.00)	0
+82C23468	mid	82B0B670	mid(nearest-of-5,1.00)	0
+82C237BC	mid	82B0B9C4	mid(nearest-of-5,1.00)	0
+82C238F4	mid	82B0BAFC	mid(exact,1.00)	0
+82C23C44	mid	82B0BE4C	mid(nearest-of-5,1.00)	0
+82C23DB8	mid	82B0BFC0	mid(nearest-of-2,1.00)	0
+82CA8B6C	mid	82B9068C	mid(exact,1.00)	0
+82CA8BEC	mid	82B9070C	mid(exact,1.00)	0
+82CA8C48	mid	82B90768	mid(exact,1.00)	0
+82CB1570	mid	82B99090	mid(exact,1.00)	0
+82CB1B30	mid	82B99650	mid(exact,1.00)	0
+82CB1B7C	mid	82B9969C	mid(exact,1.00)	0
+82CB357C	mid	82B9B09C	mid(exact,1.00)	0
+82D04F00	mid	82BECD70	mid(exact,1.00)	0
+82001B78	data	820013D8	data 2/2 refs	0
+820034FC	data	82002488	data 3/3 refs	0
+82004F4C	data	82003510	data 2/2 refs	0
+8200A3C0	data	8200D178	data 1/2 refs	0
+8200A410	data	8200D1C0	data 1/2 refs	1
+8200A4BC	data	8200D104	data 3/3 refs	0
+8200A550	data	8200D390	data 5/6 refs	0
+8200B0EC	data	8200E9A8	data 6/6 refs	0
+8201D5EC	data	820196BC	data 1/1 refs	0
+8201D61C	data	820196E0	data 1/1 refs	0
+82029628	data	8202A000	data 1/2 refs	1
+8202A2A0	data	-	data no-refs(0)	0
+8202B710	data	820039E0	data 6/6 refs	0
+8206AA0C	data	-	data no-refs(4)	0
+8206AF90	data	82066958	data 1/1 refs	1
+8206C6D0	data	820680D8	data 2/3 refs	0
+8206C740	data	-	data no-refs(0)	0
+8206C748	data	-	data no-refs(0)	0
+8206D76C	data	82068264	data 1/1 refs	0
+82082448	data	8207CC98	data 1/1 refs	1
+82082454	data	-	data no-refs(0)	0
+8218B8C0	data	8215EDD4	data 5/5 refs	0
+8218B8CC	data	820F8FB0	data 1/1 refs	0
+821C2668	data	-	data no-refs(1)	1
+821C2670	data	-	data no-refs(1)	1
+821C2678	data	-	data no-refs(1)	1
+822F9BDC	data	822BD5F4	range-end mid(exact,1.00)	1
+82519504	data	8249EBB8	range-end mid(fuzzy0.70,0.70)	1
+825BB5AC	data	825418EC	range-end mid(nearest-of-3,1.00)	1
+8276EDB4	data	826C0320	range-end mid(fuzzy0.90,0.90)	1
+827E8CC4	data	8272FA24	range-end mid(exact,1.00)	1
+827E917C	data	8272FED8	range-end mid(nearest-of-2,1.00)	1
+827EA4EC	data	82731244	range-end mid(exact,1.00)	1
+827EE84C	data	82735378	range-end mid(nearest-of-3,0.99)	1
+827FC1A4	data	82741694	range-end mid(nearest-of-2,1.00)	1
+827FD4C4	data	827428DC	range-end mid(exact,1.00)	1
+82813224	data	82758218	range-end mid(nearest-of-2,0.77)	1
+82813EAC	data	82758E9C	range-end mid(exact,1.00)	1
+8281408C	data	8275907C	range-end mid(exact,1.00)	1
+82A0DAC4	data	829278C4	range-end mid(nearest-of-3,0.82)	1
+82A0E3D4	data	829278C4	range-end mid(nearest-of-3,0.81)	1
+82A0ED9C	data	829278C4	range-end mid(nearest-of-3,1.00)	1
+82BC32C4	data	82AAF550	range-end mid(nearest-of-3,0.92)	1
+82BC3AD4	data	82AAF984	range-end mid(exact,1.00)	1
+82BC3F2C	data	82AB012C	range-end mid(exact,0.96)	1
+82BC444C	data	82AB0644	range-end mid(exact,0.91)	1
+82BC488C	data	82AB012C	range-end mid(fuzzy0.60,0.60)	1
+82BC59CC	data	82AB1654	range-end mid(exact,0.78)	1
+82BC75AC	data	82AB1654	range-end mid(fuzzy0.68,0.68)	1
+82BC7ED4	data	82AB2F74	range-end mid(nearest-of-2,1.00)	1
+82BC8C4C	data	-	data no-refs(0)	1
+82BF22C4	data	82ADBF84	range-end mid(exact,1.00)	1
+82BF5C54	data	82ADF914	range-end mid(exact,1.00)	1
+82C01FDC	data	82AEBC34	range-end mid(exact,1.00)	1
+82C0470C	data	82AEE364	range-end mid(exact,1.00)	1
+82C05772	data	-	data no-refs(0)	0
+82C13A7C	data	82AFD6D4	range-end mid(exact,1.00)	1
+82C1C764	data	82B05334	range-end mid(exact,1.00)	1
+82C1DA6C	data	82B0663C	range-end mid(nearest-of-2,1.00)	1
+82C1E1CC	data	82B06D9C	range-end mid(exact,1.00)	1
+82C1F4BC	data	82B07F64	range-end mid(exact,1.00)	1
+82C2043C	data	82B09014	range-end mid(exact,1.00)	1
+82C2A864	data	82B136BC	range-end mid(exact,1.00)	1
+82C2B254	data	82B140AC	range-end mid(nearest-of-2,1.00)	1
+82C2B8A4	data	82B146FC	range-end mid(exact,1.00)	1
+82C2BBE4	data	82B14A3C	range-end mid(exact,1.00)	1
+82C2C1EC	data	82B15044	range-end mid(exact,1.00)	1

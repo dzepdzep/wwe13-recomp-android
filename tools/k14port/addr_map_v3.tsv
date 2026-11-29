@@ -1,0 +1,248 @@
+k14	kind	w13	status	note
+8228F2F8	func	822381C8	no-strings	exact
+822959C0	func	82242E28	no-strings	exact
+822A61C8	func	82264658	no-strings	exact
+822F9B88	func	822BD5A0	no-strings	exact
+824E7190	func	82508B50	no-strings	exact
+82512F70	func	82499190	no-strings	exact
+825130E0	func	82499300	no-strings	exact
+82518340	func	8249E108	no-strings	exact
+825185B0	func	8249E378	str-ok	callees 1.00 of 9
+82518950	func	8249E708	str-tie-ok	callees 0.86 of 7
+82518EB8	func	8249E708	str-tie-ok	callees 0.89 of 9
+82519508	func	8249EBB8	no-strings	callees 1.00 of 4
+8259E488	func	82525ED0	no-strings	exact
+8259FAE8	func	825274E0	no-strings	exact
+825BB398	func	825416D8	no-strings	callers 1/1 (agrees with nearest-of-3)
+825CECE0	func	-	absent-in-w13	exact
+825D0438	func	825058A0	no-strings	exact
+826203E8	func	8257DE68	no-strings	callers 17/17 (was 8257DF08 nearest-of-2)
+82620488	func	8257DF08	no-strings	callers 3/3 (agrees with nearest-of-2)
+826FA0B8	func	825C00C0	no-strings	callees 1.00 of 22 (was 8263F658 nearest-of-3 (no mapped callers))
+826FA7C8	func	825C00C0	no-strings	callees 1.00 of 11 (was 8263F658 nearest-of-3 (no mapped callers))
+8274FA70	func	826A55D0	no-strings	callees 1.00 of 3
+8274FC60	func	826A56C8	str-fixed	nearest-of-2 (no mapped callers) no-callee-info
+8274FF48	func	826A59B0	no-strings	exact
+82750580	func	826A5FE8	no-strings	nearest-of-39 (no mapped callers) callees 1.00/1
+827568E0	func	826AF960	str-ok	exact
+82756FA0	func	826B0090	no-strings	exact
+8276E2C0	func	826BF860	no-strings	exact
+8276EAA0	func	826C0040	no-strings	callees 1.00 of 4
+82799890	func	826EBAE0	str-ok	exact
+82799A70	func	826EBD18	no-strings	exact
+82799B60	func	-	str-tie	exact
+8279A328	func	-	str-tie	exact
+8279ABE8	func	826ECC48	no-strings	callees 1.00 of 3
+8279ACD8	func	826ECD38	no-strings	exact
+827E89C0	func	8272F720	str-ok	exact
+827E8CC8	func	8272FA28	str-tie-ok	callees 1.00 of 12
+827E95D8	func	82730330	no-strings	callees 1.00 of 8
+827EA098	func	82730DF0	str-tie-ok	exact
+827EA4F0	func	82731248	no-strings	callees 1.00 of 10
+827EA7B8	func	82731510	no-strings	exact
+827EBA00	func	827324D8	no-strings	exact
+827ED6D0	func	82734208	no-strings	exact
+827EE480	func	-	str-tie	exact
+827EE5C0	func	827350F8	str-ok+partial(2/3)	callees 1.00 of 14
+827EEAE0	func	82735608	no-strings	callers 2/2 (agrees with nearest-of-3)
+827EED58	func	82735880	no-strings	exact
+827F6828	func	8273E7D0	no-strings	callers 21/22 (agrees with nearest-of-10)
+827F6A40	func	8273E9E8	no-strings	exact
+827FBFE0	func	827414D0	no-strings	nearest-of-2 (no mapped callers) callees 1.00/1
+827FD3C8	func	827427E0	no-strings	exact
+82812E90	func	82757F68	str-ok	callers 1/1 (agrees with nearest-of-2)
+82813BD0	func	82758BC0	str-ok	exact
+82813EB0	func	82758EA0	no-strings	exact
+82814760	func	82759790	no-strings	exact
+828148C0	func	827598F0	no-strings	exact
+82815840	func	8275A900	no-strings	exact
+82815BE8	func	8275ACA8	str-ok	nearest-of-3 (no mapped callers) callees 1.00/1
+82A0D0E0	func	-	absent-in-w13	callees 1.00 of 6
+82A0DAC8	func	82926F00	no-strings	callees 1.00 of 4
+82A0E3D8	func	82926F00	no-strings	callees 1.00 of 6
+82BA86B8	func	82A98360	no-strings	exact
+82BB5BE8	func	82AA5458	no-strings	callers 1/1 (agrees with nearest-of-4)
+82BC3098	func	82AAF370	no-strings	nearest-of-3 (no mapped callers) callees 1.00/1
+82BC3518	func	-	no-strings	weak0.55 (no mapped callers) no-callee-info
+82BC3790	func	82AAFC20	no-strings	callers 2/3 (was 82AAFCF8 nearest-of-4)
+82BC39E0	func	82AAF890	no-strings	exact
+82BC3C18	func	82AAFE20	str-ok	exact
+82BC3F30	func	82AB0130	str-ok	exact
+82BC4450	func	82AAFE20	str-tie-ok+partial(2/3)	callees 1.00 of 6
+82BC4890	func	82AB0648	str-ok+partial(6/7)	callers 4/4 (agrees with nearest-of-2)
+82BC56D0	func	82AB13C8	str-tie-ok+partial(2/3)	exact
+82BC59D0	func	82AB1658	str-fixed	callees 1.00 of 13 (was 82AB1658 nearest-of-2 (no mapped callers))
+82BC6A18	func	-	str-tie	weak0.16 (no mapped callers) no-callee-info
+82BC7250	func	-	str-tie	callees 1.00 of 2 (was 82AB13C8 fuzzy0.68 (no mapped callers))
+82BC75B0	func	82AB2660	str-ok	callees 1.00 of 3 (was 82AB2AB8 nearest-of-2 (no mapped callers))
+82BC7A10	func	82AB2AB8	str-fixed	callees 1.00 of 3 (was 82AB2AB8 nearest-of-2 (no mapped callers))
+82BC8180	func	-	str-tie	weak0.10 (no mapped callers) no-callee-info
+82BDED40	func	82AC8A00	no-strings	exact
+82BE06B8	func	82ACA378	no-strings	exact
+82BEF748	func	82AD9408	str-ok+partial(1/2)	exact
+82BF22C8	func	82ADBF88	str-ok+partial(1/2)	exact
+82BF4DF8	func	82ADEAB8	no-strings	exact
+82BF5C58	func	82ADF918	str-ok+partial(1/2)	exact
+82BF8118	func	82AE1DD8	no-strings	exact
+82BF9878	func	82AE3538	str-ok+partial(1/2)	exact
+82BFBE30	func	82AE5A88	no-strings	exact
+82BFE998	func	82AE85F0	str-tie-ok	exact
+82C01FE0	func	82AEBC38	str-ok+partial(1/2)	exact
+82C04DF0	func	82AEEA48	no-strings	exact
+82C0CA08	func	82AF6660	no-strings	exact
+82C0F528	func	82AF9180	no-strings	exact
+82C1C278	func	82B04E48	str-ok	exact
+82C1CA70	func	82B05640	str-ok	exact
+82C1CC30	func	82B05800	str-ok	exact
+82C1CE08	func	82B059D8	str-ok	exact
+82C1D280	func	82B05E50	str-ok	exact
+82C1D9C0	func	82B06590	str-ok	callees 1.00 of 2
+82C1DC70	func	82B06840	str-ok	exact
+82C1F420	func	82B07EC8	no-strings	exact
+82C1F48C	func	-	no-strings	weak0.49 (no mapped callers) no-callee-info
+82C1F4C0	func	82B07F68	no-strings	exact
+82C1F528	func	82B07FD0	str-tie-ok	exact
+82C1F5E8	func	82B08090	no-strings	exact
+82C1F608	func	82B080B0	no-strings	exact
+82C1F610	func	82B080B8	no-strings	exact
+82C1F688	func	82B08588	no-strings	exact
+82C1F728	func	82B08260	str-ok	callers 4/4 (agrees with nearest-of-13)
+82C1FA50	func	82B08628	no-strings	exact
+82C202D0	func	82B08EA8	no-strings	exact
+82C20AB8	func	82B09690	no-strings	exact
+82C20BC8	func	82B097A0	no-strings	callers 2/2 (agrees with nearest-of-3)
+82C22AF8	func	82B0AD40	no-strings	callers 2/2 (agrees with nearest-of-11)
+82C22C70	func	82B0AE80	no-strings	exact
+82C28A70	func	82B118C8	str-ok	callees 1.00 of 3
+82C28E40	func	82B12140	no-strings	callees 1.00 of 2 (was 82B11C98 nearest-of-8 (no mapped callers))
+82C28F68	func	82B11DC0	str-ok	callees 1.00 of 2
+82C29248	func	82B133A8	no-strings	callers 3/3 (agrees with nearest-of-2)
+82C29478	func	82B12248	str-ok	exact
+82C29648	func	82B12140	no-strings	callees 1.00 of 2 (was 82B12418 nearest-of-2 (no mapped callers))
+82C296C0	func	82B12490	str-ok	callees 1.00 of 6
+82C29818	func	82B125E8	str-ok	callees 1.00 of 13
+82C2A408	func	82B131D8	no-strings	exact
+82C2A6E0	func	82B13538	str-ok	exact
+82C2B128	func	82B13F80	str-tie-ok	callees 1.00 of 5
+82C2B258	func	82B140B0	str-ok	exact
+82C2B8A8	func	82B14700	str-ok	exact
+82C2BF00	func	82B14D58	str-ok	exact
+82CFA318	func	82BE1DC0	no-strings	exact
+8228F3FC	mid	822382C8	no-strings	opwin 25; was 822382C8
+82295A2C	mid	82242E90	no-strings	opwin 25; was 82242E90
+822A635C	mid	822647E8	no-strings	opwin 25; was 822647E8
+825130C4	mid	824992E4	no-strings	opwin 23; was 824992E4
+82518574	mid	8249E33C	no-strings	opwin 25; was 8249E33C
+82518D60	mid	8249EA64	str-tie-ok	opwin 20; was 8249EA64
+82518E68	mid	8249EB6C	str-tie-ok	opwin 22; was 8249EB6C
+825192D0	mid	8249EB6C	str-tie-ok	opwin 15; was 8249EA64
+825194B4	mid	8249EB6C	str-tie-ok	opwin 17; was 8249EB6C
+82620520	mid	8257DFA0	no-strings	opwin 22; was 8257DFA0
+8266118C	mid	-	str-tie	mid(exact,0.98)
+82661460	mid	-	str-tie	mid(exact,0.98)
+82661774	mid	-	str-tie	mid(exact,0.98)
+826F9F08	mid	-	no-strings	func weak0.14
+8274FADC	mid	826A563C	no-strings	opwin 24; was 826A563C
+82756E98	mid	826AFF18	str-ok	opwin 23; was 826AFF18
+82756EB0	mid	826AFF30	str-ok	opwin 23; was 826AFF30
+82756EC8	mid	826AFF48	str-ok	opwin 23; was 826AFF48
+82756EE0	mid	826AFF60	str-ok	opwin 23; was 826AFF60
+82756EF8	mid	826AFF78	str-ok	opwin 23; was 826AFF78
+82756F10	mid	826AFF90	str-ok	opwin 23; was 826AFF90
+82756F28	mid	826AFFA8	str-ok	opwin 23; was 826AFFA8
+82756F40	mid	826AFFC0	str-ok	opwin 22; was 826AFFC0
+8276ED60	mid	826C02D0	no-strings	opwin 22; was 826C02D0
+82799CB4	mid	-	str-tie	mid-approx(exact,0.17)
+82799DC8	mid	-	str-tie	mid-approx(exact,0.17)
+8279A19C	mid	-	str-tie	mid-approx(exact,0.17)
+8279A4D8	mid	-	str-tie	mid-approx(exact,0.14)
+8279AB04	mid	-	str-tie	mid-approx(exact,0.14)
+827EEC84	mid	827357AC	no-strings	opwin 24; was 827357AC
+828131E4	mid	827581D8	str-ok	opwin 19; was 827581D8
+82814080	mid	82759070	no-strings	opwin 18; was 82759070
+828159FC	mid	8275AABC	no-strings	opwin 24; was 8275AABC
+82A0DA58	mid	-	absent-in-w13	mid(nearest-of-3,0.82)
+82A0E338	mid	82927854	no-strings	opwin 15; was 82927854
+82A0ED2C	mid	82927854	no-strings	opwin 24; was 82927854
+82BC32B8	mid	82AAF544	no-strings	opwin 9; was 82AAF544
+82BC3758	mid	-	no-strings	func weak0.55
+82BC3784	mid	-	no-strings	func weak0.55
+82BC3EE8	mid	82AB00E8	str-ok	opwin 24; was 82AB00E8
+82BC4404	mid	82AB05FC	str-ok	opwin 19; was 82AB05FC
+82BC47C8	mid	82AAFEA4	str-tie-ok+partial(2/3)	opwin 5; was 82AB010C
+82BC484C	mid	82AB0100	str-tie-ok+partial(2/3)	opwin 5; was 82AB00E8
+82BC5408	mid	82AB1108	str-ok+partial(6/7)	opwin 24; was 82AB1108
+82BC5688	mid	82AB1380	str-ok+partial(6/7)	opwin 23; was 82AB1380
+82BC6748	mid	82AB2398	str-ok	opwin 24; was 82AB2398
+82BC69D0	mid	82AB2618	str-ok	opwin 24; was 82AB2618
+82BC6E78	mid	-	str-tie	func weak0.16
+82BC6EFC	mid	-	str-tie	func weak0.16
+82BC7208	mid	-	str-tie	func weak0.16
+82BC723C	mid	-	str-tie	func weak0.16
+82BC799C	mid	82AB2A44	str-fixed	opwin 23; was 82AB2EF0
+82BC7E50	mid	82AB2EF0	str-ok	opwin 24; was 82AB2EF0
+82BC8B68	mid	-	str-tie	func weak0.10
+82BC8BEC	mid	-	str-tie	func weak0.10
+82BF2500	mid	82ADC1C0	str-ok+partial(1/2)	opwin 24; was 82ADC1C0
+82BF4D38	mid	82ADE9F8	str-ok+partial(1/2)	opwin 23; was 82ADE9F8
+82BF80A4	mid	82AE1D64	str-ok+partial(1/2)	opwin 23; was 82AE1D64
+82BFBD58	mid	82AE59B4	str-ok+partial(1/2)	opwin 11; was 82AE59B4
+82C01F60	mid	82AEBBB8	str-tie-ok	opwin 23; was 82AEBBB8
+82C04634	mid	82AEE28C	str-ok+partial(1/2)	opwin 23; was 82AEE28C
+82C0A880	mid	82AF44D8	no-strings	opwin 24; was 82AF44D8
+82C0A950	mid	82AF45A8	no-strings	opwin 23; was 82AF45A8
+82C0B920	mid	82AF5578	no-strings	opwin 23; was 82AF5578
+82C0B94C	mid	82AF55A4	no-strings	opwin 24; was 82AF55A4
+82C0F4BC	mid	82AF9114	no-strings	opwin 22; was 82AF9114
+82C139FC	mid	82AFD654	no-strings	opwin 23; was 82AFD654
+82C1F48C	mid	82B07F34	no-strings	opwin 21; was 82B07F34
+82C1F514	mid	82B07FBC	no-strings	opwin 20; was 82B07FBC
+82C1F674	mid	82B0811C	no-strings	opwin 20; was 82B0811C
+82C20B90	mid	82B09768	no-strings	opwin 25; was 82B09768
+8200A410	data	8200D1C0	unchecked	data 1/2 refs
+82029628	data	8202A000	unchecked	data 1/2 refs
+8206AF90	data	82066958	unchecked	data 1/1 refs
+82082448	data	8207CC98	unchecked	data 1/1 refs
+821C2668	data	-	unchecked	data no-refs(1)
+821C2670	data	-	unchecked	data no-refs(1)
+821C2678	data	-	unchecked	data no-refs(1)
+822F9BDC	data	822BD5F4	unchecked	range-end mid(exact,1.00)
+82519504	data	8249EBB8	unchecked	range-end mid(fuzzy0.70,0.70)
+825BB5AC	data	825418EC	unchecked	range-end mid(nearest-of-3,1.00)
+8276EDB4	data	826C0320	unchecked	range-end mid(fuzzy0.90,0.90)
+827E8CC4	data	8272FA24	unchecked	range-end mid(exact,1.00)
+827E917C	data	8272FED8	unchecked	range-end mid(nearest-of-2,1.00)
+827EA4EC	data	82731244	unchecked	range-end mid(exact,1.00)
+827EE84C	data	82735378	unchecked	range-end mid(nearest-of-3,0.99)
+827FC1A4	data	82741694	unchecked	range-end mid(nearest-of-2,1.00)
+827FD4C4	data	827428DC	unchecked	range-end mid(exact,1.00)
+82813224	data	82758218	unchecked	range-end mid(nearest-of-2,0.77)
+82813EAC	data	82758E9C	unchecked	range-end mid(exact,1.00)
+8281408C	data	8275907C	unchecked	range-end mid(exact,1.00)
+82A0DAC4	data	829278C4	unchecked	range-end mid(nearest-of-3,0.82)
+82A0E3D4	data	829278C4	unchecked	range-end mid(nearest-of-3,0.81)
+82A0ED9C	data	829278C4	unchecked	range-end mid(nearest-of-3,1.00)
+82BC32C4	data	82AAF550	unchecked	range-end mid(nearest-of-3,0.92)
+82BC3AD4	data	82AAF984	unchecked	range-end mid(exact,1.00)
+82BC3F2C	data	82AB012C	unchecked	range-end mid(exact,0.96)
+82BC444C	data	82AB0644	unchecked	range-end mid(exact,0.91)
+82BC488C	data	82AB012C	unchecked	range-end mid(fuzzy0.60,0.60)
+82BC59CC	data	82AB1654	unchecked	range-end mid(exact,0.78)
+82BC75AC	data	82AB1654	unchecked	range-end mid(fuzzy0.68,0.68)
+82BC7ED4	data	82AB2F74	unchecked	range-end mid(nearest-of-2,1.00)
+82BC8C4C	data	-	unchecked	data no-refs(0)
+82BF22C4	data	82ADBF84	unchecked	range-end mid(exact,1.00)
+82BF5C54	data	82ADF914	unchecked	range-end mid(exact,1.00)
+82C01FDC	data	82AEBC34	unchecked	range-end mid(exact,1.00)
+82C0470C	data	82AEE364	unchecked	range-end mid(exact,1.00)
+82C13A7C	data	82AFD6D4	unchecked	range-end mid(exact,1.00)
+82C1C764	data	82B05334	unchecked	range-end mid(exact,1.00)
+82C1DA6C	data	82B0663C	unchecked	range-end mid(nearest-of-2,1.00)
+82C1E1CC	data	82B06D9C	unchecked	range-end mid(exact,1.00)
+82C1F4BC	data	82B07F64	unchecked	range-end mid(exact,1.00)
+82C2043C	data	82B09014	unchecked	range-end mid(exact,1.00)
+82C2A864	data	82B136BC	unchecked	range-end mid(exact,1.00)
+82C2B254	data	82B140AC	unchecked	range-end mid(nearest-of-2,1.00)
+82C2B8A4	data	82B146FC	unchecked	range-end mid(exact,1.00)
+82C2BBE4	data	82B14A3C	unchecked	range-end mid(exact,1.00)
+82C2C1EC	data	82B15044	unchecked	range-end mid(exact,1.00)

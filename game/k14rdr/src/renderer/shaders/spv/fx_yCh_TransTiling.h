@@ -1,0 +1,355 @@
+// Generated from yCh_TransTiling.fx.json by tools\renderer\compile_shaders.py. Our own shaders. Declarations only: the words are in fx_yCh_TransTiling_data.inc (compiled in fx_spv_data.cpp).
+#pragma once
+#include <cstdint>
+
+extern const uint32_t kFx_yCh_TransTiling_view_normal_vert[1834];
+
+extern const uint32_t kFx_yCh_TransTiling_skinned_view_normal_vert[2848];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_view_normal_vert[1937];
+
+extern const uint32_t kFx_yCh_TransTiling_screen_convert_view_normal_vert[1907];
+
+extern const uint32_t kFx_yCh_TransTiling_skinned_shadow_view_normal_vert[2951];
+
+extern const uint32_t kFx_yCh_TransTiling_skinned_screen_convert_view_normal_vert[2921];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_screen_convert_view_normal_vert[2010];
+
+extern const uint32_t kFx_yCh_TransTiling_skinned_shadow_screen_convert_view_normal_vert[3024];
+
+extern const uint32_t kFx_yCh_TransTiling_view_normal_velocity_vert[5301];
+
+extern const uint32_t kFx_yCh_TransTiling_skinned_view_normal_velocity_vert[7243];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_view_normal_velocity_vert[5467];
+
+extern const uint32_t kFx_yCh_TransTiling_screen_convert_view_normal_velocity_vert[5423];
+
+extern const uint32_t kFx_yCh_TransTiling_skinned_shadow_view_normal_velocity_vert[7409];
+
+extern const uint32_t kFx_yCh_TransTiling_skinned_screen_convert_view_normal_velocity_vert[7365];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_screen_convert_view_normal_velocity_vert[5589];
+
+extern const uint32_t kFx_yCh_TransTiling_skinned_shadow_screen_convert_view_normal_velocity_vert[7531];
+
+extern const uint32_t kFx_yCh_TransTiling_base_frag[2209];
+
+extern const uint32_t kFx_yCh_TransTiling_base_frag_alpha[2525];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_frag[2086];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_frag_alpha[2402];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_frag[2863];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_frag_alpha[3179];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_frag[2308];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_frag_alpha[2624];
+
+extern const uint32_t kFx_yCh_TransTiling_logo_frag[2409];
+
+extern const uint32_t kFx_yCh_TransTiling_logo_frag_alpha[2721];
+
+extern const uint32_t kFx_yCh_TransTiling_camo_frag[2577];
+
+extern const uint32_t kFx_yCh_TransTiling_camo_frag_alpha[2890];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_frag[2740];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_frag_alpha[3056];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_frag[2185];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_frag_alpha[2501];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_logo_frag[2286];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_logo_frag_alpha[2598];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_camo_frag[2454];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_camo_frag_alpha[2767];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_frag[2962];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_frag_alpha[3278];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_logo_frag[3063];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_logo_frag_alpha[3375];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_camo_frag[3231];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_camo_frag_alpha[3544];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_logo_frag[2508];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_logo_frag_alpha[2820];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_camo_frag[2676];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_camo_frag_alpha[2989];
+
+extern const uint32_t kFx_yCh_TransTiling_logo_debug_frag[2597];
+
+extern const uint32_t kFx_yCh_TransTiling_logo_debug_frag_alpha[2909];
+
+extern const uint32_t kFx_yCh_TransTiling_camo_debug_frag[2765];
+
+extern const uint32_t kFx_yCh_TransTiling_camo_debug_frag_alpha[3078];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_frag[2839];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_frag_alpha[3155];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_logo_frag[2940];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_logo_frag_alpha[3252];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_camo_frag[3108];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_camo_frag_alpha[3421];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_logo_frag[2385];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_logo_frag_alpha[2697];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_camo_frag[2553];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_camo_frag_alpha[2866];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_logo_debug_frag[2474];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_logo_debug_frag_alpha[2786];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_camo_debug_frag[2642];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_camo_debug_frag_alpha[2955];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_logo_frag[3162];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_logo_frag_alpha[3474];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_camo_frag[3330];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_camo_frag_alpha[3643];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_logo_debug_frag[3257];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_logo_debug_frag_alpha[3569];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_camo_debug_frag[3425];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_camo_debug_frag_alpha[3738];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_logo_debug_frag[2696];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_logo_debug_frag_alpha[3008];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_camo_debug_frag[2864];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_camo_debug_frag_alpha[3177];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_logo_frag[3039];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_logo_frag_alpha[3351];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_camo_frag[3207];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_camo_frag_alpha[3520];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_logo_debug_frag[3134];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_logo_debug_frag_alpha[3446];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_camo_debug_frag[3302];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_camo_debug_frag_alpha[3615];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_logo_debug_frag[2573];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_logo_debug_frag_alpha[2885];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_camo_debug_frag[2741];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_camo_debug_frag_alpha[3054];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_logo_debug_frag[3356];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_logo_debug_frag_alpha[3668];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_camo_debug_frag[3524];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_camo_debug_frag_alpha[3837];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_logo_debug_frag[3233];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_logo_debug_frag_alpha[3545];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_camo_debug_frag[3401];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_camo_debug_frag_alpha[3714];
+
+extern const uint32_t kFx_yCh_TransTiling_base_pl_frag[2993];
+
+extern const uint32_t kFx_yCh_TransTiling_base_pl_frag_alpha[3309];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_pl_frag[2886];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_pl_frag_alpha[3202];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_pl_frag[3647];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_pl_frag_alpha[3963];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_pl_frag[3108];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_pl_frag_alpha[3424];
+
+extern const uint32_t kFx_yCh_TransTiling_logo_pl_frag[3193];
+
+extern const uint32_t kFx_yCh_TransTiling_logo_pl_frag_alpha[3505];
+
+extern const uint32_t kFx_yCh_TransTiling_camo_pl_frag[3361];
+
+extern const uint32_t kFx_yCh_TransTiling_camo_pl_frag_alpha[3674];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_pl_frag[3540];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_pl_frag_alpha[3856];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_pl_frag[2985];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_pl_frag_alpha[3301];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_logo_pl_frag[3086];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_logo_pl_frag_alpha[3398];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_camo_pl_frag[3254];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_camo_pl_frag_alpha[3567];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_pl_frag[3762];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_pl_frag_alpha[4078];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_logo_pl_frag[3847];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_logo_pl_frag_alpha[4159];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_camo_pl_frag[4015];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_camo_pl_frag_alpha[4328];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_logo_pl_frag[3308];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_logo_pl_frag_alpha[3620];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_camo_pl_frag[3476];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_camo_pl_frag_alpha[3789];
+
+extern const uint32_t kFx_yCh_TransTiling_logo_debug_pl_frag[3381];
+
+extern const uint32_t kFx_yCh_TransTiling_logo_debug_pl_frag_alpha[3693];
+
+extern const uint32_t kFx_yCh_TransTiling_camo_debug_pl_frag[3549];
+
+extern const uint32_t kFx_yCh_TransTiling_camo_debug_pl_frag_alpha[3862];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_pl_frag[3639];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_pl_frag_alpha[3955];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_logo_pl_frag[3740];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_logo_pl_frag_alpha[4052];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_camo_pl_frag[3908];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_camo_pl_frag_alpha[4221];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_logo_pl_frag[3185];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_logo_pl_frag_alpha[3497];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_camo_pl_frag[3353];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_camo_pl_frag_alpha[3666];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_logo_debug_pl_frag[3274];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_logo_debug_pl_frag_alpha[3586];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_camo_debug_pl_frag[3442];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_camo_debug_pl_frag_alpha[3755];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_logo_pl_frag[3962];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_logo_pl_frag_alpha[4274];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_camo_pl_frag[4130];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_camo_pl_frag_alpha[4443];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_logo_debug_pl_frag[4041];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_logo_debug_pl_frag_alpha[4353];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_camo_debug_pl_frag[4209];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_camo_debug_pl_frag_alpha[4522];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_logo_debug_pl_frag[3496];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_logo_debug_pl_frag_alpha[3808];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_camo_debug_pl_frag[3664];
+
+extern const uint32_t kFx_yCh_TransTiling_env_light_camo_debug_pl_frag_alpha[3977];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_logo_pl_frag[3839];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_logo_pl_frag_alpha[4151];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_camo_pl_frag[4007];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_camo_pl_frag_alpha[4320];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_logo_debug_pl_frag[3934];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_logo_debug_pl_frag_alpha[4246];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_camo_debug_pl_frag[4102];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_camo_debug_pl_frag_alpha[4415];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_logo_debug_pl_frag[3373];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_logo_debug_pl_frag_alpha[3685];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_camo_debug_pl_frag[3541];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_env_light_camo_debug_pl_frag_alpha[3854];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_logo_debug_pl_frag[4156];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_logo_debug_pl_frag_alpha[4468];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_camo_debug_pl_frag[4324];
+
+extern const uint32_t kFx_yCh_TransTiling_shadow_env_light_camo_debug_pl_frag_alpha[4637];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_logo_debug_pl_frag[4033];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_logo_debug_pl_frag_alpha[4345];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_camo_debug_pl_frag[4201];
+
+extern const uint32_t kFx_yCh_TransTiling_cube_specular_shadow_env_light_camo_debug_pl_frag_alpha[4514];

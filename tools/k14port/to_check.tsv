@@ -1,0 +1,64 @@
+8274FC60	func	826A5808	nearest-of-2 (no mapped callers) no-callee-info
+82750580	func	826A5FE8	nearest-of-39 (no mapped callers) callees 1.00/1
+827FBFE0	func	827414D0	nearest-of-2 (no mapped callers) callees 1.00/1
+82815BE8	func	8275ACA8	nearest-of-3 (no mapped callers) callees 1.00/1
+82BC3098	func	82AAF370	nearest-of-3 (no mapped callers) callees 1.00/1
+82BC3518	func	-	weak0.55 (no mapped callers) no-callee-info
+82BC6A18	func	-	weak0.16 (no mapped callers) no-callee-info
+82BC8180	func	-	weak0.10 (no mapped callers) no-callee-info
+82C1F48C	func	-	weak0.49 (no mapped callers) no-callee-info
+82518D60	mid	8249EA64	mid(fuzzy0.93,0.93)
+82518E68	mid	8249EB6C	mid(fuzzy0.93,0.93)
+825192D0	mid	8249EA64	mid(fuzzy0.70,0.70)
+825194B4	mid	8249EB6C	mid(fuzzy0.70,0.70)
+82620520	mid	8257DFA0	mid(nearest-of-2,1.00)
+826F9F08	mid	-	func weak0.14
+8274FADC	mid	826A563C	mid(nearest-of-3,1.00)
+8276ED60	mid	826C02D0	mid(fuzzy0.90,0.90)
+82799CB4	mid	82516D8C	mid-approx(exact,0.17)
+82799DC8	mid	82516EA0	mid-approx(exact,0.17)
+8279A19C	mid	82516D7C	mid-approx(exact,0.17)
+8279A4D8	mid	82516E08	mid-approx(exact,0.14)
+8279AB04	mid	82516D8C	mid-approx(exact,0.14)
+827EEC84	mid	827357AC	mid(nearest-of-3,1.00)
+828131E4	mid	827581D8	mid(nearest-of-2,0.77)
+82A0DA58	mid	82927854	mid(nearest-of-3,0.82)
+82A0E338	mid	82927854	mid(nearest-of-3,0.81)
+82A0ED2C	mid	82927854	mid(nearest-of-3,1.00)
+82BC32B8	mid	82AAF544	mid(nearest-of-3,0.92)
+82BC3758	mid	-	func weak0.55
+82BC3784	mid	-	func weak0.55
+82BC47C8	mid	82AB010C	mid-approx(fuzzy0.60,0.60)
+82BC484C	mid	82AB00E8	mid(fuzzy0.60,0.60)
+82BC5408	mid	82AB1108	mid(nearest-of-2,0.95)
+82BC5688	mid	82AB1380	mid(nearest-of-2,0.95)
+82BC6748	mid	82AB2398	mid(nearest-of-2,0.97)
+82BC69D0	mid	82AB2618	mid(nearest-of-2,0.97)
+82BC6E78	mid	-	func weak0.16
+82BC6EFC	mid	-	func weak0.16
+82BC7208	mid	-	func weak0.16
+82BC723C	mid	-	func weak0.16
+82BC799C	mid	82AB2EF0	mid(nearest-of-2,0.95)
+82BC7E50	mid	82AB2EF0	mid(nearest-of-2,1.00)
+82BC8B68	mid	-	func weak0.10
+82BC8BEC	mid	-	func weak0.10
+821C2668	data	-	data no-refs(1)
+821C2670	data	-	data no-refs(1)
+821C2678	data	-	data no-refs(1)
+82519504	data	8249EBB8	range-end mid(fuzzy0.70,0.70)
+825BB5AC	data	825418EC	range-end mid(nearest-of-3,1.00)
+8276EDB4	data	826C0320	range-end mid(fuzzy0.90,0.90)
+827E917C	data	8272FED8	range-end mid(nearest-of-2,1.00)
+827EE84C	data	82735378	range-end mid(nearest-of-3,0.99)
+827FC1A4	data	82741694	range-end mid(nearest-of-2,1.00)
+82813224	data	82758218	range-end mid(nearest-of-2,0.77)
+82A0DAC4	data	829278C4	range-end mid(nearest-of-3,0.82)
+82A0E3D4	data	829278C4	range-end mid(nearest-of-3,0.81)
+82A0ED9C	data	829278C4	range-end mid(nearest-of-3,1.00)
+82BC32C4	data	82AAF550	range-end mid(nearest-of-3,0.92)
+82BC488C	data	82AB012C	range-end mid(fuzzy0.60,0.60)
+82BC75AC	data	82AB1654	range-end mid(fuzzy0.68,0.68)
+82BC7ED4	data	82AB2F74	range-end mid(nearest-of-2,1.00)
+82BC8C4C	data	-	data no-refs(0)
+82C1DA6C	data	82B0663C	range-end mid(nearest-of-2,1.00)
+82C2B254	data	82B140AC	range-end mid(nearest-of-2,1.00)

@@ -1,0 +1,1059 @@
+k14	kind	w13	conf	note
+82250050	func	821F0000	sure	sim 0.96
+82253950	func	821F3668	sure	sim 1.00
+822554F8	func	821F51B8	sure	sim 1.00
+822563F8	func	821F6388	likely	brute 0.64
+82256510	func	821F60F8	sure	brute 0.95
+8225E620	func	821FCD80	sure	sim 0.96
+8225E790	func	821FCEE8	sure	sim 1.00
+8225EB58	func	821FD2B0	sure	sim 1.00
+8225ED80	func	821FD4D8	sure	sim 1.00
+8225F0F0	func	821FD848	sure	sim 0.95
+82261340	func	821FFCD0	sure	sim 1.00
+82261638	func	821FFFC8	sure	sim 1.00
+822616C0	func	82200050	sure	sim 1.00
+82261738	func	822000C8	sure	sim 1.00
+82261FD0	func	82200960	sure	sim 1.00
+82262260	func	82200BF0	sure	sim 1.00
+82263C00	func	82202510	sure	sim 1.00
+82268C10	func	822075D8	sure	sim 1.00
+82269F48	func	82208820	sure	sim 1.00
+8226B2B8	func	822091B8	sure	sim 0.93
+8226B730	func	8220A0E0	sure	sim 0.97
+8226D850	func	8220CC60	sure	sim 1.00
+8226D870	func	8220CC80	sure	sim 1.00
+8226FFC0	func	8220F300	sure	sim 1.00
+822700A0	func	8220F300	check	brute 0.89 tie 8315CBE8
+822701D0	func	8220F438	sure	sim 0.82
+82280108	func	8221EA58	sure	sim 1.00
+822951F0	func	8222F4F0	sure	sim 1.00
+822BA578	func	822858D0	sure	sim 1.00
+822BBC70	func	-	absent	best 824EA0C0:0.59
+822BCFB8	func	-	absent	best 82288448:0.25
+822C0898	func	82B8B9B0	sure	sim 1.00
+822C0A68	func	82294C28	sure	sim 1.00
+822C0B18	func	82294CE8	sure	sim 1.00
+822C0CA8	func	83106248	sure	brute 0.89
+822C1348	func	82294568	sure	sim 1.00
+822C1CF0	func	82295960	sure	sim 0.88
+822C4FF8	func	83122420	check	brute 0.81 tie 82F02158
+822C6668	func	82228F30	sure	sim 1.00
+822C6808	func	82CD73D8	likely	brute 0.69
+822C7880	func	8228EBC8	sure	sim 1.00
+822C89F8	func	8228FBF8	sure	sim 1.00
+822C9748	func	82290EE0	sure	sim 1.00
+822CA740	func	822909E0	sure	sim 1.00
+822CA9C0	func	82290FA8	sure	sim 0.99
+822CBD28	func	82292268	sure	sim 1.00
+822CDCC0	func	82296360	sure	sim 1.00
+822CDD88	func	82296448	sure	sim 1.00
+822CE040	func	822963A8	sure	sim 1.00
+822CE098	func	-	absent	best 82822D50:0.58
+822CE2C0	func	-	absent	best 828B87C0:0.45
+822CEDF8	func	82297130	sure	sim 0.98
+822D28A0	func	822A1B88	sure	sim 1.00
+822D2AE0	func	822A1C00	sure	sim 1.00
+822D2B40	func	822A1C00	sure	sim 1.00
+822D38A0	func	822A2638	sure	sim 1.00
+822DC1A8	func	822A4D08	sure	sim 1.00
+822EC988	func	822B28D0	sure	sim 1.00
+822FB578	func	822819B8	sure	sim 1.00
+822FF368	func	83357210	check	brute 1.00 tie 83357208
+8231A5D0	func	822E3760	sure	sim 1.00
+8231B330	func	822CEEC8	check	brute 0.96 tie 822CF008
+8231BEC8	func	822E3DC0	sure	sim 1.00
+8231C868	func	822DAE28	sure	sim 1.00
+8231D9D8	func	822DC038	sure	sim 1.00
+8231F078	func	822E4FD0	sure	brute 0.92
+823266A8	func	822E9378	sure	sim 1.00
+82329D40	func	822CFAA8	sure	sim 1.00
+8232ADC8	func	822D0BE8	sure	brute 0.83
+8232B868	func	-	absent	best 82CF5B18:0.58
+8232F2B0	func	822F6518	sure	sim 1.00
+8232F7D8	func	822ED790	sure	sim 0.96
+82330B50	func	82CD0B30	likely	brute 0.71
+82331628	func	822EF478	likely	brute 0.74
+82338AF0	func	8316BA60	check	brute 0.97 tie 8316B9F0
+82338B68	func	8316BA60	check	brute 0.97 tie 8316B9F0
+8233B418	func	822F8580	sure	brute 0.91
+82345BB8	func	82300438	sure	brute 0.99
+8234B038	func	82303A20	likely	sim 0.74
+8235B688	func	82310AC8	sure	sim 0.93
+8235B948	func	82310D28	sure	sim 0.92
+823839D0	func	8232C0A0	sure	sim 1.00
+82391928	func	823376E8	sure	sim 1.00
+823BC3F0	func	82367908	sure	sim 1.00
+823BC468	func	82367980	sure	sim 1.00
+823BC558	func	82367A70	sure	sim 1.00
+823BC5D0	func	82367AE8	sure	sim 1.00
+823BC7C0	func	82367CD8	sure	sim 1.00
+823BC838	func	82367D50	sure	sim 1.00
+823BC8C0	func	82367DC8	sure	sim 1.00
+823BC968	func	82367E70	sure	sim 0.90
+823BD358	func	82368530	sure	sim 0.99
+823BF6B8	func	82A1F610	likely	brute 0.79
+823C54C8	func	8236FCD8	sure	sim 1.00
+823C79A8	func	82371DD0	sure	sim 1.00
+823C8FB8	func	82373370	sure	sim 1.00
+823C9210	func	82373870	sure	sim 0.99
+823C9390	func	823739E8	sure	sim 1.00
+823CA4B0	func	82374620	sure	sim 1.00
+823D91C8	func	823800C8	sure	sim 1.00
+823D9608	func	82380508	sure	sim 1.00
+824E5340	func	82506DF8	sure	sim 1.00
+824E9858	func	8250B0C8	sure	sim 1.00
+824F5C38	func	8247DFE0	likely	brute 0.78
+824FAFC8	func	82482E08	sure	brute 0.91
+824FB290	func	824830B8	likely	brute 0.69
+82506A50	func	8248DE60	sure	sim 0.90
+825085F8	func	8248F8D0	sure	sim 1.00
+82508738	func	8248FA10	sure	sim 1.00
+82508958	func	8248FC30	sure	sim 1.00
+82508C08	func	8248FEE0	sure	sim 1.00
+82509CB8	func	82490948	sure	sim 1.00
+8250C7C8	func	824926E0	sure	sim 1.00
+8250E110	func	82494418	sure	sim 0.91
+82512E80	func	82499088	sure	sim 0.93
+825132A8	func	824994C8	sure	sim 1.00
+825133F0	func	824994C8	likely	sim 0.63
+8251D1F0	func	8249FBE0	sure	sim 1.00
+8251ECA0	func	824A15B8	sure	sim 1.00
+8253AD80	func	824B9ED0	sure	sim 1.00
+82554150	func	824D0068	sure	sim 0.95
+82564518	func	824DCFB0	check	brute 0.86 tie 824DE360
+82567668	func	823CE5A8	check	brute 0.91 tie 8240FAB8
+8256BD30	func	824E68F0	check	brute 0.89 tie 824E67E0
+8257D8E8	func	824F5978	sure	sim 0.98
+8258BC40	func	82524630	sure	sim 1.00
+82594808	func	-	absent	best 825274E0:0.38
+82594F70	func	825168F0	sure	sim 1.00
+82595288	func	82516DE8	sure	sim 0.94
+82595CB0	func	825179F8	sure	sim 1.00
+82596040	func	82517D88	sure	sim 1.00
+825999F8	func	82559618	sure	sim 1.00
+8259A268	func	828C36E0	likely	brute 0.61
+8259A5A0	func	82559FA0	sure	brute 0.92
+8259B1E8	func	8255AA58	sure	sim 1.00
+8259CA88	func	8269E3B8	sure	brute 0.96
+825A14A8	func	82528CF8	sure	sim 1.00
+825A1F28	func	830B72A0	check	brute 0.83 tie 82CBD090
+825BBC00	func	825425B8	likely	sim 0.76
+825BEE80	func	-	absent	best 825448A0:0.42
+825C0EC8	func	8253F020	sure	sim 0.96
+825C1888	func	82546B98	sure	sim 1.00
+825C19B0	func	82546D70	sure	sim 0.88
+825C1A60	func	82546D70	sure	sim 1.00
+825C2F40	func	82548A70	sure	sim 1.00
+825D0618	func	82B1B620	sure	sim 1.00
+825D99C8	func	-	absent	best 82673038:0.49
+825DDEC0	func	82593D08	sure	sim 1.00
+825DDFA0	func	82593DE8	sure	sim 1.00
+825E1960	func	82598338	sure	sim 0.85
+825E7168	func	8255B380	sure	sim 1.00
+825F1C50	func	8251D1F0	sure	brute 0.90
+825F1DF0	func	8251D2E8	sure	sim 0.93
+825F1F10	func	8251BD60	sure	brute 0.89
+825F1F88	func	8251D388	sure	sim 1.00
+825F4510	func	8231F3B0	likely	brute 0.76
+825FB230	func	825D9908	sure	sim 1.00
+825FCBF0	func	82567248	sure	sim 1.00
+825FCEB8	func	825DACE0	sure	sim 0.91
+825FDE00	func	825DBA20	sure	sim 0.94
+82602DE0	func	825DF0A0	sure	brute 0.92
+826061A0	func	-	absent	best 82965578:0.40
+826071F8	func	827026A0	likely	brute 0.78
+826072B8	func	82567980	sure	sim 0.95
+82607778	func	82567E18	likely	sim 0.66
+82608758	func	82568C58	sure	sim 0.93
+8260BF38	func	8256B450	sure	sim 0.94
+82612BF8	func	82523E80	sure	sim 1.00
+82612E88	func	82524110	sure	sim 1.00
+826455D0	func	-	absent	best 825A6AB0:0.40
+82647C00	func	825A8B90	sure	sim 0.84
+82666310	func	825CCB10	sure	sim 1.00
+8266B148	func	825D2BC0	sure	sim 1.00
+8266B550	func	825D2FE0	sure	sim 0.93
+82675600	func	825C5B08	sure	sim 1.00
+826BB6F0	func	825F46A0	sure	sim 1.00
+826FCDF0	func	82641AE0	sure	sim 1.00
+82704CF8	func	826499D8	sure	sim 0.94
+82705C80	func	8264A930	sure	sim 1.00
+827155B0	func	82659C98	sure	sim 1.00
+8271A630	func	8265EE50	sure	sim 1.00
+8271AA48	func	8265F258	sure	sim 1.00
+827261C0	func	82685A98	sure	sim 1.00
+82730CE8	func	8316BA60	check	brute 0.97 tie 8316B9F0
+82736790	func	826942C8	likely	brute 0.78
+827506A0	func	826A6108	sure	sim 1.00
+8275DF98	func	826B6FE0	sure	sim 1.00
+827A3A00	func	-	absent	best 82950D48:0.41
+827A9AE0	func	826F2998	sure	sim 1.00
+827ABDD8	func	826F4C00	sure	brute 1.00
+827BDA68	func	82706040	sure	sim 0.88
+827C17C0	func	83357210	check	brute 1.00 tie 83357208
+827C18E0	func	82709A98	sure	sim 0.86
+827D7200	func	82732B60	likely	brute 0.77
+827D7368	func	8271F228	sure	sim 1.00
+827D7398	func	827204A0	sure	sim 1.00
+827D73C8	func	8271F208	sure	sim 0.80
+827D7770	func	8271F4A0	sure	sim 1.00
+827D92F0	func	82720890	sure	sim 1.00
+827D9440	func	82720868	sure	sim 1.00
+827D9A28	func	82720C98	sure	sim 1.00
+827DA3E8	func	8246CCE8	likely	brute 0.63
+827DA658	func	827216A8	sure	sim 0.89
+827DA788	func	827216A8	sure	sim 0.94
+827DA810	func	82721738	sure	sim 1.00
+827DA860	func	82721788	sure	sim 1.00
+827DAA98	func	82721818	sure	sim 1.00
+827DAC10	func	82721970	sure	sim 1.00
+827DAF20	func	82735F80	sure	sim 1.00
+827DB390	func	82722328	sure	sim 1.00
+827DB798	func	8290F8B0	likely	brute 0.63
+827DBCB0	func	82736210	likely	brute 0.74
+827DC770	func	827232E8	sure	sim 0.96
+827DCF40	func	82723928	sure	sim 1.00
+827DD0B0	func	82723AA0	likely	sim 0.75
+827E0CD8	func	82726F60	sure	sim 1.00
+827E4538	func	8272A970	sure	sim 0.96
+827F10C8	func	82737E68	sure	sim 1.00
+827F14C0	func	82738250	sure	sim 0.82
+827F5C78	func	8273DCD0	sure	sim 1.00
+827F5CC0	func	8273DCE0	sure	sim 1.00
+827F5CD8	func	8273DCF8	sure	sim 1.00
+827F5CF0	func	8273DD10	sure	sim 1.00
+827F5D90	func	8273DD80	sure	sim 1.00
+827F6060	func	8273E028	sure	sim 0.93
+827F7BA0	func	8273F908	sure	sim 0.95
+827FD4C8	func	827428E0	sure	sim 1.00
+827FE8A8	func	82743BE0	likely	sim 0.76
+827FED60	func	827440C8	sure	sim 0.97
+827FEE88	func	827441E0	sure	sim 0.93
+827FEFD8	func	827443D0	sure	sim 1.00
+827FF088	func	827443D0	sure	sim 1.00
+82802DC8	func	82749168	likely	sim 0.79
+82803250	func	82749168	likely	sim 0.79
+82805268	func	832625F8	check	brute 1.00 tie 832625F0
+82805278	func	832625F8	check	brute 1.00 tie 832625F0
+82808CF0	func	8274DC80	sure	sim 0.91
+82808D48	func	-	absent	best 827A2068:0.42
+82809398	func	8274E3D0	sure	sim 1.00
+82817598	func	830C8538	likely	brute 0.79
+82818798	func	8275CD20	sure	sim 1.00
+8281C8C8	func	82764448	sure	sim 1.00
+8281CC48	func	827647B8	sure	sim 1.00
+82825500	func	8276B850	sure	sim 1.00
+828265C0	func	8276BBD8	sure	sim 0.97
+8282B270	func	82770DF0	sure	sim 1.00
+8282B2A8	func	82770DF0	sure	sim 0.93
+8282C298	func	82771E88	sure	sim 1.00
+8282F550	func	827764C0	sure	sim 1.00
+8282F710	func	82774998	sure	sim 1.00
+8282F748	func	82774998	sure	sim 1.00
+82833440	func	827780E8	sure	sim 0.95
+8283A900	func	8277D9A0	sure	sim 1.00
+8283B118	func	8277E2B0	sure	sim 0.85
+8283CFF0	func	8277F990	sure	sim 1.00
+8283F7E8	func	82781E48	likely	sim 0.60
+82841648	func	82783318	sure	sim 0.96
+828424F0	func	82784008	sure	sim 1.00
+828426D0	func	827841E8	sure	sim 0.91
+82842C08	func	82784590	sure	sim 0.93
+82856108	func	82792B58	sure	sim 1.00
+828568B8	func	82793200	sure	sim 1.00
+82856B40	func	82793358	sure	sim 0.87
+82856E58	func	82793558	sure	sim 0.80
+8285A160	func	827967D0	sure	sim 0.92
+8285BD18	func	827983B0	likely	sim 0.77
+8285C948	func	827994D0	sure	sim 1.00
+82860CF0	func	8279CF78	sure	sim 0.97
+82866680	func	827A52D8	sure	sim 1.00
+82867650	func	827A5D28	sure	sim 1.00
+82867C48	func	827A6300	sure	sim 0.88
+8286A0A8	func	827A86D0	sure	sim 0.90
+8286A288	func	827A86D0	sure	sim 0.95
+8286A418	func	827A86D0	sure	sim 0.95
+8286A5A8	func	827A86D0	sure	sim 0.89
+8286B790	func	827C4DB8	sure	brute 0.93
+8286BD68	func	827C51C0	sure	sim 1.00
+8286CC68	func	827C64C8	sure	sim 1.00
+8286D958	func	827C64C8	check	brute 1.00 tie 827C51C0
+8290C9E8	func	82825038	sure	sim 1.00
+8290CBC0	func	82825210	sure	sim 0.95
+829166C0	func	-	absent	best 82714130:0.49
+8291F5D8	func	82A77C08	check	brute 0.91 tie 82CF27F0
+82921E38	func	8283B010	sure	sim 0.80
+82922138	func	82834540	sure	brute 0.94
+829221B8	func	828345C0	likely	brute 0.74
+82922568	func	8283B010	sure	sim 0.80
+82922900	func	82923B50	check	brute 0.86 tie 8273DCF8
+82922A48	func	828350E0	likely	brute 0.71
+82922D68	func	82835168	sure	sim 1.00
+82922D70	func	82835170	sure	sim 0.91
+829230E0	func	828354F8	sure	sim 0.88
+82923410	func	82835930	sure	sim 0.83
+82923448	func	82835948	sure	sim 0.92
+82923AB8	func	82836038	likely	sim 0.75
+82923DF8	func	82847030	likely	brute 0.66
+82924658	func	82836748	sure	sim 0.92
+82924E00	func	82836F18	sure	sim 0.99
+82925148	func	830FD2E0	likely	brute 0.72
+829263B0	func	828384C0	likely	sim 0.77
+829278C8	func	82839990	likely	sim 0.75
+82927A10	func	82837968	sure	sim 0.95
+82928268	func	-	absent	best 82632008:0.35
+82928B08	func	8283A910	sure	sim 0.95
+8292F3B8	func	82841088	sure	sim 1.00
+82933758	func	82845068	sure	sim 1.00
+8293A180	func	8284A8A0	sure	sim 1.00
+8293A1F8	func	8284A918	sure	sim 1.00
+8293EFF0	func	8284BD88	sure	sim 1.00
+829C0EE8	func	-	absent	best 824B88E8:0.53
+829C3578	func	82A88AC8	check	brute 0.80 tie 8275E410
+829E5E10	func	831786F8	sure	sim 0.90
+829FCE08	func	832625F8	check	brute 1.00 tie 832625F0
+82A0B7C0	func	829244E8	sure	sim 1.00
+82A19A18	func	82933048	sure	sim 0.94
+82A22580	func	8293B940	sure	sim 0.89
+82A2CB80	func	82944750	sure	sim 1.00
+82A30F08	func	82948C60	sure	sim 0.86
+82A3E130	func	82956CD0	sure	sim 1.00
+82A44A38	func	82963640	sure	sim 1.00
+82A49C48	func	82961128	sure	sim 0.96
+82A4BCE0	func	82964CD0	check	brute 0.90 tie 825A8DD0
+82A4C0F0	func	829649D8	likely	sim 0.65
+82A9CAD8	func	829B1C80	sure	sim 1.00
+82A9CB00	func	82719FA0	sure	sim 1.00
+82A9D2F8	func	8247FE00	sure	sim 0.86
+82A9D890	func	829B29E8	sure	sim 1.00
+82A9D9F8	func	829B2B90	likely	brute 0.69
+82A9DB50	func	829B2D60	sure	sim 1.00
+82A9DB90	func	829B2D80	sure	sim 1.00
+82A9DFB8	func	829B3130	sure	sim 1.00
+82A9E0C8	func	829B3240	sure	brute 0.92
+82A9E7B8	func	829B3818	sure	sim 1.00
+82A9F1E0	func	829B7250	sure	sim 1.00
+82A9F208	func	830DBDD0	check	brute 1.00 tie 829B7278
+82ACDCE8	func	-	absent	best 829D8C60:0.48
+82ACFDE0	func	-	absent	best 82759D08:0.49
+82AF6538	func	829E4A20	sure	sim 1.00
+82B07460	func	82A13658	sure	sim 1.00
+82B074F0	func	82A136E8	sure	sim 1.00
+82B14FC0	func	82A20238	sure	sim 0.99
+82B1ADF8	func	82A29D98	sure	brute 1.00
+82B1AF78	func	82A29F18	sure	brute 1.00
+82B1B0C0	func	82A282E0	sure	sim 0.93
+82B1B138	func	82A24E40	sure	sim 1.00
+82B1B1A8	func	82A2A148	sure	sim 0.92
+82B1B2B8	func	82A2A230	sure	sim 1.00
+82B1B378	func	82A2A2F0	sure	sim 1.00
+82B1B460	func	82A2A3D8	sure	sim 1.00
+82B43BD0	func	82A42640	sure	sim 1.00
+82B49A70	func	-	absent	best 8299F848:0.55
+82B53068	func	82A4F6E8	sure	sim 1.00
+82B553F8	func	82A510A8	likely	brute 0.75
+82B58988	func	82A60650	sure	sim 1.00
+82B62720	func	8273D7E8	sure	sim 0.86
+82B6D900	func	832625F8	check	brute 1.00 tie 832625F0
+82B6E2F8	func	82A5DCF0	sure	sim 1.00
+82B731E0	func	82A645A8	sure	sim 0.97
+82B75228	func	82A65F30	likely	sim 0.73
+82B78CD0	func	82A73928	sure	sim 1.00
+82B79F00	func	83167DF8	likely	brute 0.76
+82B7B210	func	82A75330	sure	brute 0.98
+82B90820	func	82A7E678	sure	sim 1.00
+82B9BBF0	func	82A8F9B0	sure	sim 0.98
+82BA78F8	func	82A975A0	sure	sim 1.00
+82BA7C18	func	82A978C0	sure	sim 1.00
+82BA7DE0	func	82A97A88	sure	sim 1.00
+82BA8018	func	82A97CC0	sure	sim 1.00
+82BAF210	func	82A9EAA8	sure	sim 1.00
+82BB0F30	func	82AA0B28	sure	sim 1.00
+82BB1818	func	82AA1280	sure	sim 1.00
+82BB1868	func	82AA12D0	sure	sim 1.00
+82BB18E0	func	82AA1528	sure	sim 0.97
+82BB1980	func	82AA1528	sure	sim 1.00
+82BB1A20	func	82AA1528	sure	sim 1.00
+82BB1AC0	func	82AA1528	sure	sim 1.00
+82BB1B60	func	82AA15C8	sure	sim 1.00
+82BB22F8	func	82AA1D60	sure	sim 1.00
+82BB2348	func	82AA1DB0	sure	sim 1.00
+82BB2500	func	82AA2008	sure	sim 1.00
+82BB25A0	func	82AA2008	sure	sim 1.00
+82BB2640	func	82AA20A8	sure	sim 1.00
+82BB4128	func	82AA39E0	sure	sim 1.00
+82BB4130	func	82AA39E8	sure	sim 1.00
+82BB4180	func	82AA3A38	sure	sim 1.00
+82BB4250	func	82AA3B08	sure	sim 1.00
+82BB42A0	func	82AA3B58	sure	sim 1.00
+82BB42F0	func	82AA3BA8	sure	sim 1.00
+82BB4440	func	82AA3CF8	sure	sim 1.00
+82BB44B0	func	82AA3D68	sure	sim 1.00
+82BB4540	func	82AA3DF8	sure	sim 1.00
+82BB5248	func	82AA4AE8	sure	sim 1.00
+82BB5298	func	82AA4B38	sure	sim 1.00
+82BB52E8	func	82AA4B88	sure	sim 1.00
+82BB5338	func	82AA4BD8	sure	sim 1.00
+82BB5380	func	82AA4C20	sure	sim 1.00
+82BB6BB0	func	82AA6410	sure	sim 1.00
+82BB6D50	func	82AA65B0	sure	sim 1.00
+82BB6DF0	func	82AA6650	sure	sim 1.00
+82BB6EB0	func	82AA6710	sure	sim 1.00
+82BB6EC0	func	82AA6720	sure	sim 1.00
+82BB6ED0	func	82AA6730	sure	sim 1.00
+82BB6EE0	func	82AA6740	sure	sim 1.00
+82BB6F00	func	82932878	likely	brute 0.69
+82BB6F88	func	82A1A5A8	likely	brute 0.77
+82BB6FA8	func	82A1A5A8	likely	brute 0.77
+82BBEC18	func	82AAE068	sure	sim 1.00
+82BCB5B8	func	82ABD850	sure	sim 1.00
+82BCB6F0	func	82ABD988	sure	sim 1.00
+82BCB9B8	func	82ABDBE8	sure	sim 1.00
+82BCC018	func	82AB5AA0	sure	sim 1.00
+82BCC510	func	82AB61F0	sure	sim 1.00
+82BCEC58	func	82AB86C0	sure	sim 1.00
+82BD30E8	func	82ABC7E8	sure	sim 0.99
+82BD3620	func	82ABCDC8	sure	sim 1.00
+82BD3B40	func	82B3C3F0	likely	brute 0.65
+82BD4690	func	82ABE3E0	sure	sim 1.00
+82BD4720	func	82ABE470	sure	sim 1.00
+82BD47F0	func	82ABE540	sure	sim 1.00
+82BD7630	func	82AC1438	sure	sim 1.00
+82C16978	func	82B00508	sure	sim 1.00
+82C16980	func	82B00510	sure	sim 1.00
+82C1A250	func	82B0EBE0	sure	sim 1.00
+82C1A2A8	func	82B0EC38	sure	sim 1.00
+82C1A348	func	82B0ECD8	sure	sim 1.00
+82C1A458	func	82B0ECD8	sure	sim 0.99
+82C1A568	func	82B0ECD8	sure	sim 0.99
+82C1A678	func	82B0ECD8	sure	sim 0.99
+82C1A788	func	82B0ECD8	sure	sim 0.86
+82C1A998	func	82B0F328	sure	sim 1.00
+82C1B2F8	func	82B03EC8	sure	sim 1.00
+82C22980	func	82B0ACC8	sure	sim 1.00
+82C246F8	func	82B0C900	sure	sim 1.00
+82C247C8	func	82B0C9D0	sure	sim 1.00
+82C24908	func	82B0CB10	sure	sim 1.00
+82C24A48	func	82B0CC50	sure	sim 1.00
+82C24B88	func	82B0CD90	sure	sim 1.00
+82C24CC8	func	82B0CED0	sure	sim 1.00
+82C253B8	func	82B0D5C0	sure	sim 1.00
+82C25418	func	82B0D620	sure	sim 1.00
+82C254A0	func	82B0D6A8	sure	sim 1.00
+82C25558	func	82B0D760	sure	sim 1.00
+82C25618	func	82B0D820	sure	sim 1.00
+82C256D8	func	82B0D8E0	sure	sim 1.00
+82C25798	func	82B0D9A0	sure	sim 1.00
+82C25E08	func	82B0E010	sure	sim 1.00
+82C25E68	func	82B0E070	sure	sim 1.00
+82C25EF0	func	82B0E0F8	sure	sim 1.00
+82C25FA8	func	82B0E1B0	sure	sim 1.00
+82C26068	func	82B0E270	sure	sim 1.00
+82C26128	func	82B0E330	sure	sim 1.00
+82C261E8	func	82B0E3F0	sure	sim 1.00
+82C26858	func	82B0EA60	sure	sim 1.00
+82C269A8	func	82B0EAD0	sure	sim 1.00
+82C26A40	func	82B0EB68	sure	sim 1.00
+82C26AA0	func	82B0EBC8	sure	sim 1.00
+82C26AB0	func	82B0EBD8	sure	sim 1.00
+82C26AB8	func	82B0F920	sure	sim 1.00
+82C26CA8	func	82B0FB10	sure	sim 1.00
+82C26DB0	func	82B0FC18	sure	sim 1.00
+82C26ED0	func	82B0FD38	sure	sim 1.00
+82C27620	func	82B10488	sure	sim 1.00
+82C2AB90	func	82B139E8	sure	sim 1.00
+82C2BBE8	func	82B14A40	sure	sim 1.00
+82C2D808	func	82B166B0	sure	sim 1.00
+82C2D8C0	func	82B16960	sure	sim 1.00
+82C2D940	func	82B168E0	sure	sim 1.00
+82C2DCD8	func	82B17018	sure	brute 1.00
+82C2DE28	func	82B173A0	sure	sim 1.00
+82C2E1E0	func	82B17420	sure	sim 1.00
+82C2F5A8	func	82B184C0	sure	sim 1.00
+82C2F878	func	82B18798	sure	sim 1.00
+82C31CB0	func	82B1ABB8	sure	sim 0.81
+82C327C8	func	82B1B820	sure	sim 1.00
+82C32A88	func	822176A8	sure	sim 1.00
+82C32BC0	func	82B1BAE0	sure	sim 1.00
+82C36090	func	82B1EC50	sure	sim 1.00
+82C37070	func	82B1FC18	sure	sim 1.00
+82C37B98	func	82B20738	sure	sim 1.00
+82C37C08	func	82B207A8	sure	sim 1.00
+82C37E48	func	82B209A8	sure	sim 1.00
+82C38588	func	82B21248	sure	sim 1.00
+82C3BF80	func	82B24AA0	sure	sim 1.00
+82C41738	func	82B35960	sure	sim 0.97
+82C41918	func	82B29CA0	sure	sim 1.00
+82C4A538	func	82B2EBA8	sure	sim 1.00
+82C50408	func	82B38500	sure	sim 1.00
+82C51D20	func	82B398A0	sure	sim 1.00
+82C525A8	func	82B3A340	sure	sim 1.00
+82C54A00	func	82B3C9F0	sure	brute 1.00
+82C54DE0	func	82B3CDD0	sure	brute 1.00
+82C79000	func	82B61030	sure	sim 1.00
+82C7A898	func	82B62570	sure	sim 1.00
+82C8F0F0	func	82B760B0	sure	sim 1.00
+82CA4088	func	82B8BBA8	sure	sim 1.00
+82CA78F8	func	82B8F418	sure	sim 1.00
+82CA8CD0	func	82B907F0	sure	sim 1.00
+82CAA838	func	82B92358	sure	sim 1.00
+82CAB868	func	82B93388	sure	sim 1.00
+82CACE50	func	82B94970	sure	sim 1.00
+82CACF10	func	82B94A30	sure	sim 1.00
+82CB04D0	func	82B97FF0	sure	sim 1.00
+82CB0F58	func	82B98A78	sure	sim 1.00
+82CB1510	func	82B99030	sure	sim 1.00
+82CB1520	func	82B99040	sure	sim 1.00
+82CB1E58	func	82B99978	sure	sim 1.00
+82CB1E88	func	82B999A8	sure	sim 1.00
+82CB1F50	func	82B99A70	sure	sim 1.00
+82CB21F8	func	82B99D18	sure	sim 1.00
+82CB2A28	func	82B9A548	sure	sim 1.00
+82CB3300	func	82B9AE20	sure	sim 1.00
+82CB34E0	func	82B9B000	sure	sim 1.00
+82CB4B00	func	82B9C620	sure	sim 1.00
+82CB5560	func	82B9D080	sure	sim 1.00
+82CB5758	func	82B9D278	sure	sim 1.00
+82CB5D80	func	82B9D8A0	sure	sim 1.00
+82CB5EF0	func	82B9DA10	sure	sim 1.00
+82CB61C0	func	82B9DCE0	sure	sim 1.00
+82CB63D0	func	82B9DEF0	sure	sim 1.00
+82CB6510	func	82B9E030	sure	sim 1.00
+82CB6EA8	func	82B9E9C8	sure	sim 1.00
+82CB70E0	func	82B9EC00	sure	sim 1.00
+82CB7770	func	82B9F290	sure	sim 1.00
+82CB78E0	func	82B9F400	sure	sim 1.00
+82CB7C50	func	82B9F770	sure	sim 1.00
+82CBAEE0	func	82BA2A00	sure	sim 1.00
+82CBD428	func	82BA4F48	sure	sim 1.00
+82CBD668	func	82BA5188	sure	sim 1.00
+82CBE210	func	82BA5D30	sure	sim 1.00
+82CBE368	func	82BA5E88	sure	sim 1.00
+82CC0B20	func	82BA8640	sure	sim 1.00
+82CC4338	func	82BABE58	sure	sim 1.00
+82CCCF30	func	82BB4A50	sure	sim 1.00
+82CD4CD0	func	82BBC6E0	sure	sim 1.00
+82E1A138	func	82CBB868	sure	sim 1.00
+82E1A1F0	func	82CBB920	sure	sim 1.00
+82E1A208	func	82CBB938	sure	sim 1.00
+82E1A220	func	82CBB950	sure	sim 1.00
+82E1A6F0	func	82CBBAF8	sure	sim 1.00
+82E1A7C0	func	82CBBB60	sure	sim 1.00
+82EAAB80	func	831F2A98	sure	sim 1.00
+82F0FEA8	func	832575C0	sure	sim 1.00
+8334B280	func	830AA668	sure	sim 1.00
+8334C0C8	func	830AB418	sure	sim 1.00
+8334C138	func	830AB488	sure	sim 1.00
+8334C1E0	func	830AB530	sure	sim 1.00
+8334C1F8	func	830AB548	sure	sim 1.00
+8334CD10	func	830ABFE0	sure	sim 1.00
+83353F30	func	830B2098	sure	sim 1.00
+83355A30	func	830B33F8	likely	sim 0.73
+833693C8	func	830C2A00	sure	sim 1.00
+8338F060	func	830EDA20	sure	sim 1.00
+8338FC20	func	-	absent	best 828C79A8:0.57
+833929E8	func	830E3C38	sure	brute 0.97
+8339E720	func	82B769E8	likely	brute 0.61
+833A0628	func	830EDC68	likely	sim 0.77
+833A1758	func	8309ADD8	sure	sim 1.00
+833A8730	func	830F6648	sure	sim 1.00
+833B5198	func	83185620	sure	sim 0.81
+833B59E0	func	83103AB8	sure	brute 0.94
+833BE4D8	func	8310BD08	sure	sim 1.00
+833BE6A8	func	8310BED8	sure	sim 1.00
+833BE790	func	8310BED8	sure	sim 1.00
+833C3F38	func	83110DA0	sure	sim 1.00
+833F8428	func	8313D490	sure	sim 1.00
+833F84D0	func	8315E710	likely	brute 0.77
+833F8A68	func	8313DAC0	sure	sim 1.00
+833F8B08	func	8313DB60	sure	sim 1.00
+833FA940	func	831498E8	sure	brute 0.83
+833FB9B8	func	831406A0	sure	sim 0.81
+833FC398	func	83140F30	sure	sim 0.97
+833FC6B8	func	83141168	sure	sim 1.00
+833FD358	func	-	absent	best 830B5190:0.39
+833FD768	func	83142098	sure	sim 1.00
+833FD870	func	831421A0	sure	sim 0.98
+833FE230	func	830DAB40	likely	brute 0.78
+833FF868	func	83143370	sure	sim 0.99
+833FFE20	func	83143920	sure	sim 0.93
+83407298	func	8314AA90	sure	sim 1.00
+8340FE58	func	828FDC28	sure	brute 0.88
+8340FEC0	func	828FC690	likely	brute 0.74
+83418580	func	8315AB58	sure	sim 1.00
+83424808	func	83163908	sure	sim 1.00
+83425C68	func	83164D58	sure	sim 1.00
+8342A8D8	func	8251AC58	likely	brute 0.70
+83431080	func	83171750	sure	sim 1.00
+83431138	func	83171808	sure	sim 1.00
+834317B8	func	83171E88	sure	sim 1.00
+83598F78	func	8334FA70	likely	sim 0.77
+83599390	func	8334FE68	sure	sim 1.00
+83599C58	func	83350730	sure	sim 1.00
+83599C68	func	83350740	sure	sim 1.00
+8359AB88	func	83351660	sure	sim 1.00
+8359AC90	func	83351768	sure	sim 1.00
+8359B430	func	83351EF8	sure	sim 0.96
+8359B7D8	func	83352280	sure	sim 1.00
+8359B9C8	func	83352470	sure	sim 1.00
+8359BA60	func	83352508	sure	sim 1.00
+8359BFC8	func	83352A70	sure	sim 1.00
+8359C1A8	func	83352C50	sure	sim 1.00
+8359E140	func	83354B50	sure	sim 1.00
+8359E6E8	func	833550D8	sure	sim 1.00
+8359E6F0	func	833550E0	sure	sim 1.00
+8359E8A8	func	83355298	sure	sim 1.00
+8359EBC8	func	833555B8	sure	sim 0.99
+8359FBD0	func	833565B0	sure	sim 1.00
+82250080	mid	821F002C	sure	fn 821F0000 sim 0.96; opwin 21/26
+8225EB84	mid	821FD2DC	sure	fn 821FD2B0 sim 1.00; opwin 23/26
+8225EBE4	mid	821FD33C	sure	fn 821FD2B0 sim 1.00; opwin 25/26
+8225EC68	mid	821FD3C0	sure	fn 821FD2B0 sim 1.00; opwin 25/26
+8225ED28	mid	821FD480	sure	fn 821FD2B0 sim 1.00; opwin 24/26
+8225EE14	mid	821FD56C	sure	fn 821FD4D8 sim 1.00; opwin 25/26
+8229620C	mid	82243674	sure	fn 822435F0 brute 1.00; opwin 23/26
+82296234	mid	8224369C	sure	fn 822435F0 brute 1.00; opwin 24/26
+8229F1C0	mid	8224CC80	sure	fn 8224CC30 brute 1.00; opwin 24/26
+822CA77C	mid	82290A1C	sure	fn 822909E0 sim 1.00; opwin 16/22; refined 1.40 vs 0.33 (4 cands)
+8232F80C	mid	822ED7C4	sure	fn 822ED790 sim 0.96; opwin 18/26; refined 1.50 vs 0.00 (1 cands)
+82330BC0	mid	82CD0BD0	check	fn 82CD0B30 brute 0.71; opwin 11/26
+82330BC8	mid	82CD0BD8	check	fn 82CD0B30 brute 0.71; opwin 8/26
+82331778	mid	822EF578	sure	fn 822EF478 brute 0.74; opwin 5/26; refined 0.31 vs 0.00 (1 cands)
+8233177C	mid	822EF57C	check	fn 822EF478 brute 0.74; opwin 5/26; refine best 822EF57C 0.32 vs 0.20
+8233178C	mid	822EF578	check	fn 822EF478 brute 0.74; opwin 5/22
+8234E19C	mid	82306A3C	sure	fn 823069A0 brute 1.00; opwin 25/26
+8235B92C	mid	82310C38	check	fn 82310AC8 sim 0.93; opwin 5/26
+8235BA64	mid	82310E18	check	fn 82310D28 sim 0.92; opwin 5/26
+82385220	mid	-	absent	best 8232CE40:0.46
+823C9368	mid	823739C0	sure	fn 82373870 sim 0.99; opwin 26/26
+823C94DC	mid	82373B34	sure	fn 823739E8 sim 1.00; opwin 19/22
+823FACB8	mid	82396890	sure	fn 823967A8 brute 0.96; opwin 20/26
+8250DC94	mid	82494060	check	fn 82493FE0 brute 0.91; opwin 10/26; refine best 82494054 0.42 vs 0.32
+8250E1D0	mid	824944D8	check	fn 82494418 sim 0.91; opwin 9/26; refine best 824944D8 0.88 vs 0.18
+8250E858	mid	82494B38	sure	fn 82494AC0 brute 1.00; opwin 23/26
+825130AC	mid	824992CC	sure	fn 82499190 sim 1.00; opwin 24/26
+825130B0	mid	824992D0	sure	fn 82499190 sim 1.00; opwin 24/26
+825130C8	mid	824992E8	sure	fn 82499190 sim 1.00; opwin 22/24
+82518450	mid	8249E218	sure	fn 8249E108 sim 1.00; opwin 23/26
+82518554	mid	8249E31C	sure	fn 8249E108 sim 1.00; opwin 25/26
+82518558	mid	8249E320	sure	fn 8249E108 sim 1.00; opwin 25/26
+82518578	mid	8249E340	sure	fn 8249E108 sim 1.00; opwin 25/26
+82518D4C	mid	8249EA50	sure	fn 8249E708 sim 0.93; opwin 22/26
+82518E54	mid	8249EB58	sure	fn 8249E708 sim 0.93; opwin 23/26
+825192BC	mid	8249EA50	likely	fn 8249E708 sim 0.70; opwin 20/26
+825194A0	mid	8249EB58	likely	fn 8249E708 sim 0.70; opwin 21/26
+825BB4E8	mid	82541828	sure	fn 825416D8 sim 1.00; opwin 23/26
+825BBE24	mid	82542638	check	fn 825425B8 sim 0.76; opwin 6/26
+825BF048	mid	-	absent	best 825448A0:0.42
+825BF818	mid	-	absent	best 825448A0:0.42
+825BF89C	mid	-	absent	best 825448A0:0.42
+825C0FA8	mid	8253F100	sure	fn 8253F020 sim 0.96; opwin 16/26; refined 1.39 vs 0.00 (1 cands)
+8266637C	mid	825CCB7C	sure	fn 825CCB10 sim 1.00; opwin 23/26
+826D0AEC	mid	82610A78	check	fn 82610A10 brute 0.93; opwin 19/26; refine best 82610A78 1.06 vs 0.28
+82704D24	mid	82649A04	sure	fn 826499D8 sim 0.94; opwin 18/26; refined 1.39 vs 0.00 (1 cands)
+82705CA0	mid	8264A950	sure	fn 8264A930 sim 1.00; opwin 20/24
+827207F0	mid	82682F14	check	fn 82682D80 brute 0.95; opwin 18/26; refine best 82682F14 1.04 vs 0.33
+8272D678	mid	8268CBB8	sure	fn 8268CBB0 brute 0.92; opwin 15/18
+8272E030	mid	8268D398	check	fn 8268CC40 sim 0.94; opwin 12/26; refine best 8268D3E4 0.85 vs 0.24
+827507A4	mid	826A620C	sure	fn 826A6108 sim 1.00; opwin 22/26
+82769D10	mid	826C8FA8	sure	fn 826C8E30 brute 1.00; opwin 23/26
+8276ED38	mid	826C02A8	check	fn 826C0040 sim 0.90; opwin 18/26; refine best 826C02A8 1.15 vs 0.24
+8276ED3C	mid	826C02AC	sure	fn 826C0040 sim 0.90; opwin 18/26; refined 1.21 vs 0.24 (27 cands)
+827AA340	mid	826F3280	sure	fn 826F3228 brute 0.97; opwin 20/26
+827AA360	mid	826F32A0	check	fn 826F3228 brute 0.97; opwin 17/26; refine best 826F32A0 0.94 vs 0.24
+827AA370	mid	826F32C8	check	fn 826F3228 brute 0.97; opwin 15/26; refine best 826F32C8 1.03 vs 0.24
+827AA3D0	mid	826F3328	sure	fn 826F3228 brute 0.97; opwin 22/26
+827ABECC	mid	826F4CF4	sure	fn 826F4C00 brute 1.00; opwin 19/26; refined 1.59 vs 0.00 (1 cands)
+827B5E58	mid	826FF320	sure	fn 826FF218 brute 1.00; opwin 14/16
+827C5780	mid	8270D770	check	fn 8270C8A0 brute 0.79; opwin 8/26; refine best 8270D924 0.30 vs 0.30
+827DD2A4	mid	82D3C930	check	fn 82D3C8E8 brute 0.86 tie 828F2E08; opwin 11/26
+827DD2A8	mid	82D3C934	check	fn 82D3C8E8 brute 0.86 tie 828F2E08; opwin 11/24; refine best 82D3C934 0.52 vs 0.21
+827E0FB8	mid	827498C4	sure	fn 827498A0 brute 0.96 tie 827276A8; opwin 17/26; refined 1.35 vs 0.00 (1 cands)
+827E0FC0	mid	827498CC	sure	fn 827498A0 brute 0.96 tie 827276A8; opwin 21/26; refined 1.37 vs 0.00 (1 cands)
+827E1C44	mid	82727EA4	sure	fn 82727E90 brute 0.99; opwin 22/24
+827E8D64	mid	8272FAC4	sure	fn 8272FA28 sim 1.00; opwin 24/26
+827E8E78	mid	8272FBD8	sure	fn 8272FA28 sim 1.00; opwin 24/26
+827E8F34	mid	8272FC94	sure	fn 8272FA28 sim 1.00; opwin 24/26
+827E9040	mid	8272FDA0	sure	fn 8272FA28 sim 1.00; opwin 24/26
+827EA5FC	mid	82731354	sure	fn 82731248 sim 0.99; opwin 23/26
+827EA6E4	mid	8273143C	sure	fn 82731248 sim 0.99; opwin 23/26
+827EC628	mid	82733168	sure	fn 82733140 brute 1.00; opwin 24/26
+827EC63C	mid	8273317C	sure	fn 82733140 brute 1.00; opwin 23/26
+827EC650	mid	82733190	sure	fn 82733140 brute 1.00; opwin 23/26
+827EC664	mid	827331A4	sure	fn 82733140 brute 1.00; opwin 23/26
+827EC678	mid	827331B8	sure	fn 82733140 brute 1.00; opwin 23/26
+827EC68C	mid	827331CC	sure	fn 82733140 brute 1.00; opwin 22/26
+827EC6A0	mid	827331E0	sure	fn 82733140 brute 1.00; opwin 22/26
+827EC6D4	mid	82733214	sure	fn 82733140 brute 1.00; opwin 23/26
+827EC6DC	mid	8273321C	sure	fn 82733140 brute 1.00; opwin 24/26
+827EC6F0	mid	82733230	sure	fn 82733140 brute 1.00; opwin 23/26
+827EC704	mid	82733244	sure	fn 82733140 brute 1.00; opwin 20/22
+827ECD90	mid	827338C8	sure	fn 82733848 brute 1.00; opwin 23/26
+827ECDEC	mid	82733924	sure	fn 82733848 brute 1.00; opwin 25/26
+827ECF74	mid	82733AAC	sure	fn 82733848 brute 1.00; opwin 16/18
+827EE248	mid	82734D80	sure	fn 82734CC8 brute 1.00; opwin 25/26
+827FBB84	mid	8274C7C4	sure	fn 8274C750 brute 1.00; opwin 25/26
+82812F84	mid	8275805C	check	fn 82757F68 sim 0.79; opwin 16/26; refine best 8275805C 1.09 vs 0.30
+82813194	mid	82758188	likely	fn 82757F68 sim 0.79; opwin 23/26
+828131A8	mid	8275819C	likely	fn 82757F68 sim 0.79; opwin 23/26
+82813750	mid	82758740	sure	fn 82758590 brute 1.00; opwin 24/26
+828255F4	mid	8276B944	sure	fn 8276B850 sim 1.00; opwin 22/26
+82842CD4	mid	82784634	check	fn 82784590 sim 0.93; opwin 13/26; refine best 82784634 0.42 vs 0.30
+8293CA74	mid	828506D8	sure	fn 828504F8 brute 0.89; opwin 25/26
+8294023C	mid	8284D368	sure	fn 8284D1D8 sim 0.99; opwin 24/26
+82A44A4C	mid	82963654	sure	fn 82963640 sim 1.00; opwin 22/24
+82A49C58	mid	82961138	sure	fn 82961128 sim 0.96; opwin 17/22
+82A4BD1C	mid	82964D08	check	fn 82964CD0 brute 0.90 tie 825A8DD0; opwin 9/26
+82A4C100	mid	82964A70	check	fn 829649D8 sim 0.65; opwin 6/22
+82AB6314	mid	829C4624	sure	fn 829C4578 brute 0.84; opwin 24/26
+82AF1C84	mid	-	absent	best 82817D10:0.42
+82B12620	mid	82A1DC50	check	fn 82A1DAD0 sim 0.86; opwin 11/26; refine best 82A1DC50 0.42 vs 0.15
+82B126F0	mid	82A1DC90	check	fn 82A1DAD0 sim 0.86; opwin 8/26; refine best 82A1DC90 0.64 vs 0.15
+82BA7DA4	mid	82A97A4C	sure	fn 82A978C0 sim 1.00; opwin 19/26; refined 1.68 vs 0.29 (23 cands)
+82BA8360	mid	82A98008	sure	fn 82A97CC0 sim 1.00; opwin 23/26
+82BA85E8	mid	82A98290	sure	fn 82A98190 brute 1.00; opwin 23/26
+82BA8674	mid	82A9831C	sure	fn 82A98190 brute 1.00; opwin 26/26
+82BA8698	mid	82A98340	sure	fn 82A98190 brute 1.00; opwin 25/26
+82BA9D40	mid	82A999C8	sure	fn 82A99940 brute 1.00; opwin 24/26
+82BA9EBC	mid	82A99B44	sure	fn 82A999F0 brute 1.00; opwin 25/26
+82BAA020	mid	82A99CA8	sure	fn 82A99B80 brute 1.00; opwin 25/26
+82BAA12C	mid	82A99DB4	sure	fn 82A99CD0 brute 1.00; opwin 25/26
+82BAA1A0	mid	82E73E08	check	fn 82E73DB0 brute 0.74; opwin 7/26
+82BAA6C0	mid	82A9A1B4	sure	fn 82A9A060 brute 0.99; opwin 25/26
+82BAA908	mid	82A9A3F4	sure	fn 82A9A1E8 sim 0.99; opwin 25/26
+82BAACD0	mid	-	absent	best 829A7658:0.38
+82BB07C4	mid	82AA022C	sure	fn 82AA00C8 brute 1.00; opwin 24/26
+82BB081C	mid	82AA0284	sure	fn 82AA00C8 brute 1.00; opwin 24/26
+82BB0874	mid	82AA02DC	sure	fn 82AA00C8 brute 1.00; opwin 24/26
+82BB08D4	mid	82AA033C	sure	fn 82AA00C8 brute 1.00; opwin 24/26
+82BB092C	mid	82AA0394	sure	fn 82AA00C8 brute 1.00; opwin 24/26
+82BB097C	mid	82AA03E4	sure	fn 82AA00C8 brute 1.00; opwin 24/26
+82BB0C98	mid	82AA0700	sure	fn 82AA0690 brute 1.00; opwin 24/26
+82BB0D00	mid	82AA0768	sure	fn 82AA0690 brute 1.00; opwin 24/26
+82BB0D50	mid	82AA07B8	sure	fn 82AA0690 brute 1.00; opwin 24/26
+82BB563C	mid	82AA4ED0	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.64 vs 0.70 (93 cands)
+82BB5648	mid	82AA4EDC	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.67 vs 0.70 (93 cands)
+82BB5654	mid	82AA4EE8	sure	fn 82AA4C70 brute 0.99; opwin 19/26; refined 1.61 vs 0.72 (93 cands)
+82BB5660	mid	82AA4EF4	sure	fn 82AA4C70 brute 0.99; opwin 21/26
+82BB5698	mid	82AA4F2C	sure	fn 82AA4C70 brute 0.99; opwin 19/26; refined 1.52 vs 0.76 (93 cands)
+82BB56A4	mid	82AA4F38	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.52 vs 0.88 (93 cands)
+82BB56B0	mid	82AA4F44	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.45 vs 0.97 (93 cands)
+82BB56BC	mid	82AA4F50	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.39 vs 1.09 (93 cands)
+82BB56E4	mid	82AA4F78	check	fn 82AA4C70 brute 0.99; opwin 17/26; refine best 82AA4F78 1.30 vs 1.21
+82BB56F0	mid	82AA4F84	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.30 vs 1.09 (93 cands)
+82BB56FC	mid	82AA4F90	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.36 vs 1.03 (93 cands)
+82BB5708	mid	82AA4F9C	sure	fn 82AA4C70 brute 0.99; opwin 19/26; refined 1.33 vs 1.06 (93 cands)
+82BB5714	mid	82AA4FA8	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.33 vs 1.03 (93 cands)
+82BB5720	mid	82AA4FB4	sure	fn 82AA4C70 brute 0.99; opwin 18/26; refined 1.39 vs 1.06 (93 cands)
+82BB5774	mid	82AA5008	sure	fn 82AA4C70 brute 0.99; opwin 18/26; refined 1.42 vs 1.12 (93 cands)
+82BB5780	mid	82AA5014	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.36 vs 1.09 (93 cands)
+82BB578C	mid	82AA4EDC	check	fn 82AA4C70 brute 0.99; opwin 17/26; refine best 82AA5020 1.39 vs 1.33
+82BB5798	mid	82AA5008	check	fn 82AA4C70 brute 0.99; opwin 19/26; refine best 82AA502C 1.39 vs 1.36
+82BB57A4	mid	82AA5014	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB57B0	mid	82AA5020	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB57BC	mid	82AA502C	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB57C8	mid	82AA5038	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB57D4	mid	82AA5044	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB57E0	mid	82AA5050	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB57EC	mid	82AA505C	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB57F8	mid	82AA5068	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5804	mid	82AA5074	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5810	mid	82AA5080	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB581C	mid	82AA508C	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5828	mid	82AA5098	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5834	mid	82AA50A4	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5840	mid	82AA50B0	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB584C	mid	82AA50BC	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5858	mid	82AA50C8	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5864	mid	82AA50F8	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.30 vs 1.03 (93 cands)
+82BB5870	mid	82AA5104	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.33 vs 0.91 (93 cands)
+82BB5898	mid	82AA512C	sure	fn 82AA4C70 brute 0.99; opwin 18/26; refined 1.33 vs 0.94 (93 cands)
+82BB58C8	mid	82AA515C	sure	fn 82AA4C70 brute 0.99; opwin 18/26; refined 1.36 vs 0.76 (93 cands)
+82BB58D4	mid	82AA5168	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.36 vs 0.73 (93 cands)
+82BB5920	mid	82AA51B4	sure	fn 82AA4C70 brute 0.99; opwin 19/26; refined 1.52 vs 0.70 (93 cands)
+82BB5980	mid	82AA5214	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB59C8	mid	82AA525C	sure	fn 82AA4C70 brute 0.99; opwin 18/26; refined 1.52 vs 1.03 (93 cands)
+82BB59D4	mid	82AA5268	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.45 vs 1.15 (93 cands)
+82BB59E0	mid	82AA5274	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.39 vs 1.15 (93 cands)
+82BB59EC	mid	82AA5280	sure	fn 82AA4C70 brute 0.99; opwin 19/26; refined 1.39 vs 1.24 (93 cands)
+82BB59F8	mid	82AA5268	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5A04	mid	82AA5274	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5A10	mid	82AA5280	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5A1C	mid	82AA528C	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5A28	mid	82AA5298	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5A34	mid	82AA52A4	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5A40	mid	82AA52D4	sure	fn 82AA4C70 brute 0.99; opwin 17/26; refined 1.36 vs 1.12 (93 cands)
+82BB5A4C	mid	82AA52E0	sure	fn 82AA4C70 brute 0.99; opwin 18/26; refined 1.36 vs 1.06 (93 cands)
+82BB5A7C	mid	82AA5310	check	fn 82AA4C70 brute 0.99; opwin 18/26; refine best 82AA5008 1.06 vs 1.03
+82BB5A88	mid	82AA4EDC	check	fn 82AA4C70 brute 0.99; opwin 17/26; refine best 82AA52B0 1.03 vs 1.03
+82BB5A94	mid	82AA4EDC	check	fn 82AA4C70 brute 0.99; opwin 17/26; refine best 82AA50E0 1.09 vs 1.03
+82BB5AA0	mid	82AA5310	check	fn 82AA4C70 brute 0.99; opwin 19/26; refine best 82AA50EC 1.21 vs 1.15
+82BB5AAC	mid	82AA531C	sure	fn 82AA4C70 brute 0.99; opwin 21/26
+82BB5AB8	mid	82AA5328	sure	fn 82AA4C70 brute 0.99; opwin 20/26
+82BB5AE0	mid	82AA5350	sure	fn 82AA4C70 brute 0.99; opwin 21/26
+82BB5AEC	mid	82AA535C	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5AF8	mid	82AA5368	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5B04	mid	82AA5374	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5B10	mid	82AA5380	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5B1C	mid	82AA538C	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5B28	mid	82AA5398	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5B34	mid	82AA53A4	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5B40	mid	82AA53B0	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5B4C	mid	82AA53BC	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5B58	mid	82AA53C8	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5B64	mid	82AA53D4	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5B70	mid	82AA53E0	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5B7C	mid	82AA53EC	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5B88	mid	82AA53F8	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5B94	mid	82AA5404	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5BA0	mid	82AA5410	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5BAC	mid	82AA541C	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5BB8	mid	82AA5428	sure	fn 82AA4C70 brute 0.99; opwin 22/26
+82BB5BC4	mid	82AA5434	sure	fn 82AA4C70 brute 0.99; opwin 23/26
+82BB5C88	mid	82AA54F8	sure	fn 82AA5458 sim 1.00; opwin 24/26
+82BB5F5C	mid	82AA57CC	sure	fn 82AA5530 brute 1.00; opwin 20/26
+82BB5F64	mid	82AA57D4	sure	fn 82AA5530 brute 1.00; opwin 21/26
+82BB5F68	mid	82AA57D8	sure	fn 82AA5530 brute 1.00; opwin 22/26
+82BB6F70	mid	829328C0	check	fn 82932878 brute 0.69; opwin 14/24; refine best 829328C0 0.64 vs 0.14
+82BC3A80	mid	82AAF930	sure	fn 82AAF890 sim 1.00; opwin 23/26
+82BCBA30	mid	82ABDC60	sure	fn 82ABDBE8 sim 1.00; opwin 23/26
+82BD31C8	mid	82ABC8BC	sure	fn 82ABC7E8 sim 0.99; opwin 25/26
+82BD339C	mid	82ABCA90	sure	fn 82ABC7E8 sim 0.99; opwin 24/26
+82BD344C	mid	82ABCB40	sure	fn 82ABC7E8 sim 0.99; opwin 23/26
+82BD35A4	mid	82ABCC98	sure	fn 82ABC7E8 sim 0.99; opwin 15/18
+82BD362C	mid	82ABCDD4	sure	fn 82ABCDC8 sim 1.00; opwin 18/20
+82C20A60	mid	82B09638	sure	fn 82B095F8 brute 1.00; opwin 24/26
+82C2219C	mid	-	absent	best 8308C6B0:0.57
+82C221D8	mid	-	absent	best 8308C6B0:0.57
+82C22BCC	mid	82B0ADD8	check	fn 82B0AD40 sim 0.91; opwin 19/26; refine best 82B0ADD8 1.18 vs 0.27
+82C22BE4	mid	82B0ADF0	sure	fn 82B0AD40 sim 0.91; opwin 21/26
+82C22C58	mid	82B0AE64	sure	fn 82B0AD40 sim 0.91; opwin 15/24; refined 1.55 vs 0.32 (10 cands)
+82C2AC58	mid	82B13AB0	sure	fn 82B139E8 sim 1.00; opwin 23/26
+82C2DCDC	mid	82B1701C	sure	fn 82B17018 brute 1.00; opwin 13/16
+82C2F5AC	mid	82B184C4	sure	fn 82B184C0 sim 1.00; opwin 13/16
+82C3BA38	mid	82B24558	sure	fn 82B24528 brute 1.00; opwin 26/26
+82C3BA3C	mid	82B2455C	sure	fn 82B24528 brute 1.00; opwin 26/26
+82C3BC64	mid	82B24784	sure	fn 82B24780 brute 1.00; opwin 15/16
+82C3BCA0	mid	82B247C0	sure	fn 82B24780 brute 1.00; opwin 24/26
+82C3BCB0	mid	82B247D0	sure	fn 82B24780 brute 1.00; opwin 24/26
+82C6450C	mid	831E83FC	sure	fn 831E83E8 brute 1.00 tie 82B4C4E0; opwin 21/24; refined 1.75 vs 0.18 (2 cands)
+82CB1038	mid	82B98B58	sure	fn 82B98A78 sim 1.00; opwin 15/16
+82CB19E8	mid	82B99508	sure	fn 82B99500 brute 1.00; opwin 17/18
+82CB331C	mid	82B9AE3C	sure	fn 82B9AE20 sim 1.00; opwin 25/26
+82CB3328	mid	82B9AE48	sure	fn 82B9AE20 sim 1.00; opwin 26/26
+82CB3354	mid	82B9AE74	sure	fn 82B9AE20 sim 1.00; opwin 26/26
+82CB34C8	mid	82B9AFE8	sure	fn 82B9AE20 sim 1.00; opwin 23/24
+82CB5AA8	mid	82B9D5C8	sure	fn 82B9D540 brute 1.00; opwin 26/26
+82CB753C	mid	82B9F05C	sure	fn 82B9ED48 brute 1.00; opwin 25/26
+82CBE4E0	mid	82BA6000	sure	fn 82BA5F38 brute 1.00; opwin 24/26
+82EF8368	mid	83240D68	sure	fn 83240D50 brute 1.00; opwin 18/26; refined 1.61 vs 0.17 (3 cands)
+83327E5C	mid	8309B5F4	sure	fn 8309B598 brute 1.00; opwin 23/26
+83343BEC	mid	830A6794	sure	fn 830A6738 brute 1.00; opwin 23/26
+83353F78	mid	830B20E0	sure	fn 830B2098 sim 1.00; opwin 21/26
+83353FC8	mid	830B2130	sure	fn 830B2098 sim 1.00; opwin 22/26
+83392A28	mid	830E3C6C	check	fn 830E3C38 brute 0.97; opwin 15/26
+8339E7D0	mid	82B76A50	check	fn 82B769E8 brute 0.61; opwin 6/26
+8339E83C	mid	82B76AB8	check	fn 82B769E8 brute 0.61; opwin 7/26
+833A1ED0	mid	8309B5F4	sure	fn 8309B598 brute 0.84; opwin 9/26; refined 0.27 vs 0.00 (1 cands)
+833B51F8	mid	8318567C	check	fn 83185620 sim 0.81; opwin 12/26
+833B5A1C	mid	83103AF0	check	fn 83103AB8 brute 0.94; opwin 8/26
+83418F50	mid	8315B4B0	sure	fn 8315B398 brute 0.86; opwin 14/26; refined 0.94 vs 0.00 (1 cands)
+83500000	mid	8334D8F0	sure	fn 8334D8B0 brute 1.00 tie 8334D840; opwin 23/26; refined 1.68 vs 0.54 (12 cands)
+835C0000	mid	833767E0	sure	fn 833767A8 brute 1.00; opwin 26/26
+82000000	data	-	absent	data no-refs(0)
+82000A94	data	82000A94	check	data 3/4 refs
+82000A98	data	82000A98	sure	data 4/4 refs
+82000ADC	data	82000ADC	sure	data 6/6 refs
+82003504	data	82002490	sure	data 2/2 refs
+82004D70	data	820034A0	sure	data 3/3 refs
+82004F58	data	82002D5C	sure	data 5/5 refs
+8200D898	data	8200F6E8	sure	data 1/1 refs
+8200F1AC	data	820114E4	sure	data 2/2 refs
+8200F510	data	82011808	sure	data 4/4 refs
+82012D90	data	8200964C	sure	data 4/4 refs
+8201CAE0	data	82018CA8	sure	data 3/3 refs
+8201CD60	data	82020060	sure	data 1/1 refs
+8201CF0C	data	820190D0	sure	data 1/1 refs
+8201D38C	data	820194A0	check	data 4/5 refs
+8201D4D0	data	820195D4	sure	data 1/1 refs
+8201D560	data	82009648	sure	data 4/4 refs
+8201D820	data	82019898	sure	data 2/2 refs
+8201FA20	data	82019E40	sure	data 1/1 refs
+8201FA60	data	-	absent	data no-refs(0)
+82020D00	data	-	absent	data no-refs(3)
+82020D04	data	-	absent	data no-refs(2)
+82029A58	data	-	absent	data no-refs(1)
+82035E9C	data	-	absent	data no-refs(1)
+82036A10	data	-	absent	data no-refs(0)
+82038480	data	8203C960	sure	data 6/6 refs
+82038500	data	-	absent	data no-refs(1)
+82039240	data	82040010	sure	data 1/1 refs
+82039390	data	8203E5B0	sure	data 1/1 refs
+820394C0	data	8203E5B0	sure	data 1/1 refs
+82047470	data	-	absent	data no-refs(2)
+82048B70	data	82048778	sure	data 2/2 refs
+820556A0	data	82126780	sure	data 1/1 refs
+82057BD0	data	82054FC4	sure	data 2/2 refs
+820585B0	data	82055908	check	data 1/2 refs
+82062EB0	data	8205F598	sure	data 1/1 refs
+82062ECC	data	8205F478	sure	data 1/1 refs
+82062ED4	data	-	absent	data no-refs(0)
+8206A7B8	data	820656B8	sure	data 2/2 refs
+8206F2D0	data	82069C40	sure	data 5/5 refs
+82118560	data	8215EDD8	sure	data 5/5 refs
+821BB248	data	8212AE78	sure	data 1/1 refs
+821BB3E8	data	8212B3F8	sure	data 2/2 refs
+821BB9B8	data	8212B908	check	data 1/2 refs
+821BBBA0	data	8212B760	sure	data 2/2 refs
+821BE5C0	data	8212DC28	sure	data 2/2 refs
+821C08D8	data	8212F268	check	data 1/2 refs
+821C0AF8	data	8212F770	sure	data 2/2 refs
+821C14A8	data	8212FCC0	check	data 1/2 refs
+821C1580	data	8212FD58	check	data 1/2 refs
+821C1810	data	821302B0	sure	data 2/2 refs
+823F1220	data	-	absent	data no-refs(0)
+823F1390	data	-	absent	data no-refs(0)
+823F1570	data	-	absent	data no-refs(0)
+823F16E0	data	-	absent	data no-refs(0)
+8331EA70	data	82726A78	sure	data 1/1 refs
+835DDF90	data	83387408	sure	data 1/1 refs
+835DDF91	data	-	absent	data no-refs(0)
+835E1928	data	8338AA54	check	data 5/6 refs
+835E1984	data	8338AA94	sure	data 1/1 refs
+835E1988	data	8338AA98	sure	data 2/2 refs
+835E198C	data	8338AA9C	sure	data 4/4 refs
+835E4CD0	data	8338C3B0	sure	data 1/1 refs
+835E4CD8	data	8338C3B8	sure	data 5/5 refs
+83622470	data	833CB2A8	check	data 4/5 refs
+83622668	data	833CB39C	sure	data 5/5 refs
+8362266C	data	833CB3A0	sure	data 5/5 refs
+836229F8	data	833CB6FC	sure	data 1/1 refs
+83622AC8	data	833CBA60	sure	data 2/2 refs
+83625ADC	data	833CD844	sure	data 2/2 refs
+8362A0B0	data	833D2F54	sure	data 1/1 refs
+8362D3BC	data	833D625C	sure	data 3/3 refs
+8362D428	data	833D62C8	sure	data 2/2 refs
+8362F5B4	data	833D8404	sure	data 1/1 refs
+836EA814	data	833F6BD0	check	data 2/3 refs
+836F2A0C	data	83407FFC	sure	data 4/4 refs
+836F2C34	data	83408144	sure	data 4/4 refs
+836F2C38	data	83408148	sure	data 3/3 refs
+836F2D88	data	83408290	sure	data 4/4 refs
+836F2D98	data	83408294	sure	data 3/3 refs
+836F2DB8	data	834082AC	sure	data 2/2 refs
+836F2E54	data	835F37AC	sure	data 1/1 refs
+836F2E58	data	83408344	check	data 4/5 refs
+836F2E6C	data	83408350	sure	data 3/3 refs
+836F2E78	data	8340836C	sure	data 2/2 refs
+836F38D0	data	83408DC0	sure	data 5/5 refs
+836F38D4	data	-	absent	data no-refs(0)
+836F38E8	data	-	absent	data no-refs(0)
+836F38EC	data	-	absent	data no-refs(0)
+836F38F0	data	-	absent	data no-refs(0)
+836F3900	data	-	absent	data no-refs(0)
+836F3924	data	83408E14	sure	data 3/3 refs
+836F3928	data	83408E18	sure	data 4/4 refs
+836F3938	data	83408E28	sure	data 4/4 refs
+836F3940	data	83408E30	sure	data 4/4 refs
+836F394C	data	83408E3C	sure	data 6/6 refs
+836F39A0	data	83408E8C	sure	data 6/6 refs
+836F3A34	data	83408F0C	sure	data 6/6 refs
+836F3A50	data	83408F28	check	data 4/5 refs
+836F3A54	data	83408F2C	sure	data 3/3 refs
+836F3A7C	data	83408F54	sure	data 6/6 refs
+836F3A84	data	83408F5C	sure	data 2/2 refs
+836F3A8C	data	83408F64	sure	data 5/5 refs
+836F3A94	data	83408F6C	sure	data 3/3 refs
+836F3A98	data	83408F70	sure	data 4/4 refs
+836F3AA8	data	83408F80	sure	data 4/4 refs
+836F3AAC	data	83408F84	sure	data 5/5 refs
+836F3ABC	data	83408F8C	sure	data 4/4 refs
+836F4B40	data	83409DC0	sure	data 4/4 refs
+836F4C74	data	83409EF4	sure	data 5/5 refs
+836F4DC0	data	83409FC0	sure	data 5/5 refs
+836F53D0	data	8340A5D8	sure	data 5/5 refs
+83762F84	data	83477FA4	check	data 4/5 refs
+8376303C	data	83478058	check	data 2/3 refs
+837631CC	data	83478308	sure	data 3/3 refs
+837632B8	data	83478390	sure	data 1/1 refs
+837632C4	data	8347839C	sure	data 3/3 refs
+837632F8	data	834783D0	sure	data 3/3 refs
+837632FA	data	834783D2	sure	data 5/5 refs
+83763544	data	83478404	sure	data 4/4 refs
+837635A4	data	83478498	sure	data 4/4 refs
+83763A0C	data	-	absent	data no-refs(0)
+83763B58	data	8347C678	sure	data 4/4 refs
+83767B6C	data	8347C554	sure	data 3/3 refs
+83767B74	data	83409EF4	sure	data 1/1 refs
+83767C38	data	83478464	sure	data 1/1 refs
+83767CF0	data	8347C6F0	sure	data 4/4 refs
+83767DE4	data	83482A90	sure	data 6/6 refs
+837683D8	data	83482B98	sure	data 4/4 refs
+83768A00	data	83483190	sure	data 4/4 refs
+8376AAF0	data	83485760	check	data 4/5 refs
+8376AAF4	data	83485764	sure	data 6/6 refs
+8376AB14	data	-	absent	data no-refs(0)
+8376AB34	data	-	absent	data no-refs(0)
+8376ACCC	data	-	absent	data no-refs(0)
+8376E3E8	data	-	absent	data no-refs(0)
+8376E3EC	data	-	absent	data no-refs(0)
+8376E3ED	data	-	absent	data no-refs(0)
+8376F3C0	data	83489690	sure	data 6/6 refs
+83891878	data	83518030	sure	data 4/4 refs
+8389187C	data	-	absent	data no-refs(0)
+8390DBFC	data	-	absent	data no-refs(0)
+839129E0	data	-	absent	data no-refs(0)
+839155C4	data	-	absent	data no-refs(0)
+8391D2C4	data	-	absent	data no-refs(0)
+83924734	data	835A9FD0	check	data 2/3 refs
+83924738	data	835A9FD4	sure	data 3/3 refs
+83924744	data	835A9FE0	sure	data 2/2 refs
+83924748	data	835AA4C8	sure	data 3/3 refs
+83924758	data	835AA4D8	sure	data 4/4 refs
+8392475C	data	835AA4DC	sure	data 4/4 refs
+83924778	data	835AE6F8	sure	data 6/6 refs
+8392477C	data	835AE6F0	check	data 2/5 refs
+83929434	data	835AE7A8	sure	data 6/6 refs
+8392945C	data	835AE7CC	sure	data 5/5 refs
+839294B4	data	835AE824	sure	data 4/4 refs
+839294B8	data	835AE828	sure	data 5/5 refs
+839294BC	data	835AE82C	sure	data 5/5 refs
+839294C0	data	835AE830	sure	data 4/4 refs
+839294DC	data	835AE844	sure	data 6/6 refs
+83929534	data	835AE8A4	sure	data 2/2 refs
+839295C0	data	835AE940	sure	data 5/5 refs
+839295CC	data	835AE94C	sure	data 4/4 refs
+839295E8	data	835AE964	sure	data 4/4 refs
+839295F0	data	835AE970	sure	data 2/2 refs
+83929790	data	835AE974	sure	data 6/6 refs
+83929894	data	835AEA50	sure	data 3/3 refs
+83929A40	data	-	absent	data no-refs(1)
+83929A48	data	835AEBE8	sure	data 1/1 refs
+83929A50	data	-	absent	data no-refs(2)
+83929A68	data	835AEC08	sure	data 6/6 refs
+83929A98	data	835AEC40	sure	data 6/6 refs
+8392B948	data	835B0AF8	sure	data 5/5 refs
+8392D9B8	data	835B2B68	sure	data 6/6 refs
+8392DC38	data	835B2DE8	sure	data 3/3 refs
+8392DC40	data	-	absent	data no-refs(0)
+8392DC58	data	-	absent	data no-refs(0)
+8392DD88	data	835B2EEC	sure	data 6/6 refs
+8392DDA4	data	835B2F00	sure	data 6/6 refs
+8392E994	data	835AEC2C	sure	data 3/3 refs
+8392FFD8	data	835B50F4	sure	data 3/3 refs
+8392FFE4	data	835B5120	check	data 5/6 refs
+839400A4	data	835C51E4	sure	data 6/6 refs
+839400A8	data	835C51E8	check	data 5/6 refs
+839400AC	data	835C51EC	sure	data 6/6 refs
+839400C0	data	835C5200	sure	data 6/6 refs
+839400F8	data	835C5238	sure	data 6/6 refs
+83940270	data	835C53A8	sure	data 4/4 refs
+839456D4	data	835C5D80	sure	data 1/1 refs
+839456D5	data	-	absent	data no-refs(6)
+83945848	data	835CA980	sure	data 3/3 refs
+8395C860	data	83605B78	sure	data 6/6 refs
+8395C8D0	data	83605BE8	sure	data 2/2 refs
+839BFC3C	data	835F3720	sure	data 6/6 refs
+839BFC7C	data	835F374C	sure	data 3/3 refs
+839C03E0	data	835F0050	sure	data 1/1 refs
+83A60000	data	-	absent	data no-refs(0)

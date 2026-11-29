@@ -1,0 +1,248 @@
+k14	kind	w13	conf	note
+8228F2F8	func	822381C8	sure	sim 1.00
+822959C0	func	82242E28	sure	sim 0.99
+822A61C8	func	82264658	sure	sim 0.99
+822F9B88	func	822BD5A0	sure	sim 1.00
+824E7190	func	82508B50	sure	sim 0.84
+82512F70	func	82499190	sure	sim 1.00
+825130E0	func	82499300	sure	sim 1.00
+82518340	func	8249E108	sure	sim 1.00
+825185B0	func	8249E378	sure	sim 0.94
+82518950	func	8249E708	sure	sim 0.93
+82518EB8	func	8249E708	shared	sim 0.70; WWE13 function also matches 2K14 82518950
+82519508	func	8249EBB8	sure	sim 0.95
+8259E488	func	82525ED0	sure	sim 0.98
+8259FAE8	func	825274E0	sure	sim 0.98
+825BB398	func	825416D8	sure	sim 1.00
+825CECE0	func	82503A38	sure	sim 0.99
+825D0438	func	825058A0	sure	sim 1.00
+826203E8	func	8257DE68	sure	sim 1.00
+82620488	func	8257DF08	sure	sim 1.00
+826FA0B8	func	-	absent	hand: 2K14-only cage category-26 node; WWE13 goes 8263F600 -> 8263F658 with nothing between; best 825C00C0:0.42
+826FA7C8	func	8263F658	sure	brute force sim 0.89 (2K14 added 826FA0B8 before it); best 825C00C0:0.46
+8274FA70	func	826A55D0	sure	sim 1.00
+8274FC60	func	826A56C8	sure	sim 1.00
+8274FF48	func	826A59B0	sure	sim 1.00
+82750580	func	826A5FE8	sure	sim 1.00
+827568E0	func	826AF960	sure	sim 1.00
+82756FA0	func	826B0090	sure	sim 1.00
+8276E2C0	func	826BF860	sure	sim 1.00
+8276EAA0	func	826C0040	sure	sim 0.90
+82799890	func	826EBAE0	sure	sim 0.92
+82799A70	func	826EBD18	sure	sim 1.00
+82799B60	func	826EBE08	sure	sim 0.85
+8279A328	func	826EC440	sure	sim 0.91
+8279ABE8	func	826ECC48	sure	sim 1.00
+8279ACD8	func	826ECD38	sure	sim 1.00
+827E89C0	func	8272F720	sure	sim 1.00
+827E8CC8	func	8272FA28	sure	sim 1.00
+827E95D8	func	82730330	sure	sim 1.00
+827EA098	func	82730DF0	sure	sim 1.00
+827EA4F0	func	82731248	sure	sim 0.99
+827EA7B8	func	82731510	sure	sim 1.00
+827EBA00	func	827324D8	likely	sim 0.77
+827ED6D0	func	82734208	sure	sim 1.00
+827EE480	func	82734FB8	sure	sim 1.00
+827EE5C0	func	827350F8	sure	sim 0.99
+827EEAE0	func	82735608	sure	sim 1.00
+827EED58	func	82735880	sure	sim 1.00
+827F6828	func	8273E7D0	sure	sim 1.00
+827F6A40	func	8273E9E8	sure	sim 1.00
+827FBFE0	func	827414D0	sure	sim 1.00
+827FD3C8	func	827427E0	sure	sim 1.00
+82812E90	func	82757F68	likely	sim 0.79
+82813BD0	func	82758BC0	sure	sim 1.00
+82813EB0	func	82758EA0	sure	sim 1.00
+82814760	func	82759790	sure	sim 1.00
+828148C0	func	827598F0	sure	sim 1.00
+82815840	func	8275A900	sure	sim 1.00
+82815BE8	func	8275ACA8	sure	sim 1.00
+82A0D0E0	func	82926F00	shared	sim 0.81; WWE13 function also matches 2K14 82A0E3D8
+82A0DAC8	func	82926F00	shared	sim 0.80; WWE13 function also matches 2K14 82A0E3D8
+82A0E3D8	func	82926F00	sure	sim 1.00
+82BA86B8	func	82A98360	sure	sim 1.00
+82BB5BE8	func	82AA5458	sure	sim 1.00
+82BC3098	func	82AAF370	sure	sim 0.92
+82BC3518	func	-	absent	best none
+82BC3790	func	82AAFC20	sure	sim 1.00
+82BC39E0	func	82AAF890	sure	sim 1.00
+82BC3C18	func	82AAFE20	sure	sim 0.96
+82BC3F30	func	82AB0130	sure	sim 0.91
+82BC4450	func	-	absent	best 82AAFE20:0.62
+82BC4890	func	82AB0648	sure	sim 0.95
+82BC56D0	func	82AB13C8	likely	sim 0.78
+82BC59D0	func	82AB1658	sure	sim 0.97
+82BC6A18	func	-	absent	best 82AB0648:0.39
+82BC7250	func	-	absent	best 82AB13C8:0.67
+82BC75B0	func	82AB2660	sure	sim 1.00
+82BC7A10	func	82AB2AB8	sure	sim 1.00
+82BC8180	func	-	absent	best 82AB0648:0.50
+82BDED40	func	82AC8A00	sure	sim 1.00
+82BE06B8	func	82ACA378	sure	sim 1.00
+82BEF748	func	82AD9408	sure	sim 1.00
+82BF22C8	func	82ADBF88	sure	sim 1.00
+82BF4DF8	func	82ADEAB8	sure	sim 1.00
+82BF5C58	func	82ADF918	sure	sim 1.00
+82BF8118	func	82AE1DD8	sure	sim 1.00
+82BF9878	func	82AE3538	sure	sim 0.99
+82BFBE30	func	82AE5A88	sure	sim 1.00
+82BFE998	func	82AE85F0	sure	sim 1.00
+82C01FE0	func	82AEBC38	sure	sim 1.00
+82C04DF0	func	82AEEA48	sure	sim 1.00
+82C0CA08	func	82AF6660	sure	sim 1.00
+82C0F528	func	82AF9180	sure	sim 1.00
+82C1C278	func	82B04E48	sure	sim 1.00
+82C1CA70	func	82B05640	sure	sim 1.00
+82C1CC30	func	82B05800	sure	sim 1.00
+82C1CE08	func	82B059D8	sure	sim 1.00
+82C1D280	func	82B05E50	sure	sim 1.00
+82C1D9C0	func	82B06590	sure	sim 1.00
+82C1DC70	func	82B06840	sure	sim 1.00
+82C1F420	func	82B07EC8	sure	sim 1.00
+82C1F48C	func	82B07F34	sure	brute force fn 82B07EC8 sim 1.00; bl targets agree; best none
+82C1F4C0	func	82B07F68	sure	sim 1.00
+82C1F528	func	82B07FD0	sure	sim 1.00
+82C1F5E8	func	82B08090	sure	sim 1.00
+82C1F608	func	82B080B0	sure	sim 1.00
+82C1F610	func	82B080B8	sure	sim 1.00
+82C1F688	func	82B08588	sure	sim 1.00
+82C1F728	func	82B08260	sure	sim 1.00
+82C1FA50	func	82B08628	sure	sim 1.00
+82C202D0	func	82B08EA8	sure	sim 1.00
+82C20AB8	func	82B09690	sure	sim 1.00
+82C20BC8	func	82B097A0	sure	sim 1.00
+82C22AF8	func	82B0AD40	sure	sim 0.91
+82C22C70	func	82B0AE80	sure	sim 1.00
+82C28A70	func	82B118C8	sure	sim 1.00
+82C28E40	func	82B12140	sure	sim 0.88
+82C28F68	func	82B11DC0	sure	sim 1.00
+82C29248	func	82B133A8	sure	sim 1.00
+82C29478	func	82B12248	sure	sim 1.00
+82C29648	func	82B12418	sure	brute force sim 1.00; best 82B12140:0.56
+82C296C0	func	82B12490	sure	sim 1.00
+82C29818	func	82B125E8	sure	sim 1.00
+82C2A408	func	82B131D8	sure	sim 1.00
+82C2A6E0	func	82B13538	sure	sim 1.00
+82C2B128	func	82B13F80	sure	sim 1.00
+82C2B258	func	82B140B0	sure	sim 1.00
+82C2B8A8	func	82B14700	sure	sim 1.00
+82C2BF00	func	82B14D58	sure	sim 1.00
+82CFA318	func	82BE1DC0	sure	sim 1.00
+8228F3FC	mid	822382C8	sure	fn 822381C8 sim 1.00; opwin 25/26; was 822382C8
+82295A2C	mid	82242E90	sure	fn 82242E28 sim 0.99; opwin 25/26; was 82242E90
+822A635C	mid	822647E8	sure	fn 82264658 sim 0.99; opwin 25/26; was 822647E8
+825130C4	mid	824992E4	sure	fn 82499190 sim 1.00; opwin 23/26; was 824992E4
+82518574	mid	8249E33C	sure	fn 8249E108 sim 1.00; opwin 25/26; was 8249E33C
+82518D60	mid	8249EA64	sure	fn 8249E708 sim 0.93; opwin 20/26; was 8249EA64
+82518E68	mid	8249EB6C	sure	fn 8249E708 sim 0.93; opwin 22/26; was 8249EB6C
+825192D0	mid	8249EA64	shared	hand: 2nd crowd draw variant in 2K14, same bl in WWE13; fn 8249E708 sim 0.70; WWE13 function also matches 2K14 82518950; opwin 15/26; was 8249EA64
+825194B4	mid	8249EB6C	shared	hand: 2nd crowd draw variant in 2K14, same bl in WWE13; fn 8249E708 sim 0.70; WWE13 function also matches 2K14 82518950; opwin 17/26; was 8249EB6C
+82620520	mid	8257DFA0	sure	fn 8257DF08 sim 1.00; opwin 22/26; was 8257DFA0
+8266118C	mid	825C12E0	sure	fn 825C07B8 sim 0.97; opwin 26/26; was 825C12E0
+82661460	mid	825C15B0	sure	fn 825C07B8 sim 0.97; opwin 25/26; was 825C15B0
+82661774	mid	825C18CC	sure	fn 825C07B8 sim 0.97; opwin 24/26; was 825C18CC
+826F9F08	mid	8263F4A8	likely	brute force fn 8263F1D8 sim 0.78; tail identical; best none
+8274FADC	mid	826A563C	sure	fn 826A55D0 sim 1.00; opwin 24/26; was 826A563C
+82756E98	mid	826AFF18	sure	fn 826AF960 sim 1.00; opwin 23/26; was 826AFF18
+82756EB0	mid	826AFF30	sure	fn 826AF960 sim 1.00; opwin 23/26; was 826AFF30
+82756EC8	mid	826AFF48	sure	fn 826AF960 sim 1.00; opwin 23/26; was 826AFF48
+82756EE0	mid	826AFF60	sure	fn 826AF960 sim 1.00; opwin 23/26; was 826AFF60
+82756EF8	mid	826AFF78	sure	fn 826AF960 sim 1.00; opwin 23/26; was 826AFF78
+82756F10	mid	826AFF90	sure	fn 826AF960 sim 1.00; opwin 23/26; was 826AFF90
+82756F28	mid	826AFFA8	sure	fn 826AF960 sim 1.00; opwin 23/26; was 826AFFA8
+82756F40	mid	826AFFC0	sure	fn 826AF960 sim 1.00; opwin 22/26; was 826AFFC0
+8276ED60	mid	826C02D0	sure	fn 826C0040 sim 0.90; opwin 22/26; was 826C02D0
+82799CB4	mid	826EBFE8	sure	fn 826EBE08 sim 0.85; opwin 24/26; was 82516D8C
+82799DC8	mid	826EBF14	sure	fn 826EBE08 sim 0.85; opwin 22/26; was 82516EA0
+8279A19C	mid	826EBF14	sure	fn 826EBE08 sim 0.85; opwin 23/26; was 82516D7C
+8279A4D8	mid	826EC5A8	sure	fn 826EC440 sim 0.91; opwin 21/26; was 82516E08
+8279AB04	mid	826ECB64	sure	hand: bl site checked; fn 826EC440 sim 0.91; opwin 19/26; was 82516D8C
+827EEC84	mid	827357AC	sure	fn 82735608 sim 1.00; opwin 24/26; was 827357AC
+828131E4	mid	827581D8	sure	hand: bl site checked; fn 82757F68 sim 0.79; opwin 19/26; was 827581D8
+82814080	mid	82759070	sure	fn 82758EA0 sim 1.00; opwin 18/20; was 82759070
+828159FC	mid	8275AABC	sure	fn 8275A900 sim 1.00; opwin 24/26; was 8275AABC
+82A0DA58	mid	82927854	shared	hand: bl site (window was one off); fn 82926F00 sim 0.81; WWE13 function also matches 2K14 82A0E3D8; opwin 13/26; was 82927854
+82A0E338	mid	82927854	shared	hand: bl site; fn 82926F00 sim 0.80; WWE13 function also matches 2K14 82A0E3D8; opwin 15/26; was 82927854
+82A0ED2C	mid	82927854	sure	fn 82926F00 sim 1.00; opwin 24/26; was 82927854
+82BC32B8	mid	82AAF544	sure	hand: bl site checked; fn 82AAF370 sim 0.92; opwin 9/20; was 82AAF544
+82BC3758	mid	-	absent	best none
+82BC3784	mid	-	absent	best none
+82BC3EE8	mid	82AB00E8	sure	fn 82AAFE20 sim 0.96; opwin 24/26; was 82AB00E8
+82BC4404	mid	82AB05FC	sure	hand: bl site checked; fn 82AB0130 sim 0.91; opwin 19/26; was 82AB05FC
+82BC47C8	mid	-	absent	best 82AAFE20:0.62
+82BC484C	mid	-	absent	best 82AAFE20:0.62
+82BC5408	mid	82AB1108	sure	fn 82AB0648 sim 0.95; opwin 24/26; was 82AB1108
+82BC5688	mid	82AB1380	sure	fn 82AB0648 sim 0.95; opwin 23/26; was 82AB1380
+82BC6748	mid	82AB2398	sure	fn 82AB1658 sim 0.97; opwin 24/26; was 82AB2398
+82BC69D0	mid	82AB2618	sure	fn 82AB1658 sim 0.97; opwin 24/26; was 82AB2618
+82BC6E78	mid	-	absent	best 82AB0648:0.39
+82BC6EFC	mid	-	absent	best 82AB0648:0.39
+82BC7208	mid	-	absent	best 82AB0648:0.39
+82BC723C	mid	-	absent	best 82AB0648:0.39
+82BC799C	mid	82AB2A44	sure	fn 82AB2660 sim 1.00; opwin 23/26; was 82AB2EF0
+82BC7E50	mid	82AB2EF0	sure	fn 82AB2AB8 sim 1.00; opwin 24/26; was 82AB2EF0
+82BC8B68	mid	-	absent	best 82AB0648:0.50
+82BC8BEC	mid	-	absent	best 82AB0648:0.50
+82BF2500	mid	82ADC1C0	sure	fn 82ADBF88 sim 1.00; opwin 24/26; was 82ADC1C0
+82BF4D38	mid	82ADE9F8	sure	fn 82ADBF88 sim 1.00; opwin 23/26; was 82ADE9F8
+82BF80A4	mid	82AE1D64	sure	fn 82ADF918 sim 1.00; opwin 23/26; was 82AE1D64
+82BFBD58	mid	82AE59B4	sure	hand: bl site checked (args reordered); fn 82AE3538 sim 0.99; opwin 11/26; was 82AE59B4
+82C01F60	mid	82AEBBB8	sure	fn 82AE85F0 sim 1.00; opwin 23/26; was 82AEBBB8
+82C04634	mid	82AEE28C	sure	fn 82AEBC38 sim 1.00; opwin 23/26; was 82AEE28C
+82C0A880	mid	82AF44D8	sure	fn 82AEEA48 sim 1.00; opwin 24/26; was 82AF44D8
+82C0A950	mid	82AF45A8	sure	fn 82AEEA48 sim 1.00; opwin 23/26; was 82AF45A8
+82C0B920	mid	82AF5578	sure	fn 82AEEA48 sim 1.00; opwin 23/26; was 82AF5578
+82C0B94C	mid	82AF55A4	sure	fn 82AEEA48 sim 1.00; opwin 24/26; was 82AF55A4
+82C0F4BC	mid	82AF9114	sure	fn 82AF6660 sim 1.00; opwin 22/26; was 82AF9114
+82C139FC	mid	82AFD654	sure	fn 82AF9180 sim 1.00; opwin 23/26; was 82AFD654
+82C1F48C	mid	82B07F34	sure	brute force fn 82B07EC8 sim 1.00; bl targets agree; fn 82B07EC8 sim 1.00; opwin 21/26; was 82B07F34
+82C1F514	mid	82B07FBC	sure	fn 82B07F68 sim 1.00; opwin 20/22; was 82B07FBC
+82C1F674	mid	82B0811C	sure	fn 82B080B8 sim 1.00; opwin 20/22; was 82B0811C
+82C20B90	mid	82B09768	sure	fn 82B09690 sim 1.00; opwin 25/26; was 82B09768
+8200A410	data	8200D1C0	sure	hand: story part vtable, 2 entries agree with the function map, none disagree; data 1/2 refs
+82029628	data	8202A000	sure	hand: CWeapon vtable; ctor/dtor 8268B260/8268CBB0 (sim 0.89/0.92) load 8202A000; data 1/2 refs
+8206AF90	data	82066958	sure	hand: skinned model vtable, 3 entries agree, none disagree; data 1/1 refs
+82082448	data	8207CC98	sure	hand: scissor table, same bytes; data 1/1 refs
+821C2668	data	82131088	sure	hand: cycle vtable +40 (fns 83160208/831602C0); data no-refs(1)
+821C2670	data	82131090	sure	hand: cycle vtable +24 (fns 83160210/83160280); data no-refs(1)
+821C2678	data	82131098	sure	hand: cycle vtable +0 (fn 83160218); data no-refs(1)
+822F9BDC	data	822BD5F4	sure	end of 822F9B88 -> 822BD5A0
+82519504	data	8249EBB4	shared	end of 82518EB8 -> 8249E708
+825BB5AC	data	825418EC	sure	end of 825BB398 -> 825416D8
+8276EDB4	data	826C031C	sure	end of 8276EAA0 -> 826C0040
+827E8CC4	data	8272FA24	sure	end of 827E89C0 -> 8272F720
+827E917C	data	8272FED4	sure	end of 827E8CC8 -> 8272FA28
+827EA4EC	data	82731244	sure	end of 827EA098 -> 82730DF0
+827EE84C	data	82735374	sure	end of 827EE5C0 -> 827350F8
+827FC1A4	data	82741694	sure	end of 827FBFE0 -> 827414D0
+827FD4C4	data	827428DC	sure	end of 827FD3C8 -> 827427E0
+82813224	data	82758214	likely	end of 82812E90 -> 82757F68
+82813EAC	data	82758E9C	sure	end of 82813BD0 -> 82758BC0
+8281408C	data	8275907C	sure	end of 82813EB0 -> 82758EA0
+82A0DAC4	data	829278C4	shared	end of 82A0D0E0 -> 82926F00
+82A0E3D4	data	829278C4	shared	end of 82A0DAC8 -> 82926F00
+82A0ED9C	data	829278C4	sure	end of 82A0E3D8 -> 82926F00
+82BC32C4	data	82AAF54C	sure	end of 82BC3098 -> 82AAF370
+82BC3AD4	data	82AAF984	sure	end of 82BC39E0 -> 82AAF890
+82BC3F2C	data	82AB012C	sure	end of 82BC3C18 -> 82AAFE20
+82BC444C	data	82AB0644	sure	end of 82BC3F30 -> 82AB0130
+82BC488C	data	-	absent	end of 82BC4450 (no WWE13 match)
+82BC59CC	data	82AB1654	likely	end of 82BC56D0 -> 82AB13C8
+82BC75AC	data	-	absent	end of 82BC7250 (no WWE13 match)
+82BC7ED4	data	82AB2F74	sure	end of 82BC7A10 -> 82AB2AB8
+82BC8C4C	data	-	absent	end of 82BC8180 (no WWE13 match)
+82BF22C4	data	82ADBF84	sure	end of 82BEF748 -> 82AD9408
+82BF5C54	data	82ADF914	sure	end of 82BF4DF8 -> 82ADEAB8
+82C01FDC	data	82AEBC34	sure	end of 82BFE998 -> 82AE85F0
+82C0470C	data	82AEE364	sure	end of 82C01FE0 -> 82AEBC38
+82C13A7C	data	82AFD6D4	sure	end of 82C0F528 -> 82AF9180
+82C1C764	data	82B05334	sure	end of 82C1C278 -> 82B04E48
+82C1DA6C	data	82B0663C	sure	end of 82C1D9C0 -> 82B06590
+82C1E1CC	data	82B06D9C	sure	end of 82C1DC70 -> 82B06840
+82C1F4BC	data	82B07F64	sure	end of 82C1F420 -> 82B07EC8
+82C2043C	data	82B09014	sure	end of 82C202D0 -> 82B08EA8
+82C2A864	data	82B136BC	sure	end of 82C2A6E0 -> 82B13538
+82C2B254	data	82B140AC	sure	end of 82C2B128 -> 82B13F80
+82C2B8A4	data	82B146FC	sure	end of 82C2B258 -> 82B140B0
+82C2BBE4	data	82B14A3C	sure	end of 82C2B8A8 -> 82B14700
+82C2C1EC	data	82B15044	sure	end of 82C2BF00 -> 82B14D58

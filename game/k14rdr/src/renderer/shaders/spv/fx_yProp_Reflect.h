@@ -1,0 +1,83 @@
+// Generated from yProp_Reflect.fx.json by tools\renderer\compile_shaders.py. Our own shaders. Declarations only: the words are in fx_yProp_Reflect_data.inc (compiled in fx_spv_data.cpp).
+#pragma once
+#include <cstdint>
+
+extern const uint32_t kFx_yProp_Reflect_spec_vert[1281];
+
+extern const uint32_t kFx_yProp_Reflect_skinned_spec_vert[3700];
+
+extern const uint32_t kFx_yProp_Reflect_spec_screen_convert_vert[1407];
+
+extern const uint32_t kFx_yProp_Reflect_skinned_spec_screen_convert_vert[3824];
+
+extern const uint32_t kFx_yProp_Reflect_spec_reflect_frag[874];
+
+extern const uint32_t kFx_yProp_Reflect_spec_reflect_frag_alpha[1194];
+
+extern const uint32_t kFx_yProp_Reflect_spec_spec_map_reflect_frag[905];
+
+extern const uint32_t kFx_yProp_Reflect_spec_spec_map_reflect_frag_alpha[1225];
+
+extern const uint32_t kFx_yProp_Reflect_spec_alpha_gloss_reflect_frag[874];
+
+extern const uint32_t kFx_yProp_Reflect_spec_alpha_gloss_reflect_frag_alpha[1194];
+
+extern const uint32_t kFx_yProp_Reflect_spec_reflect_reflect_map_frag[905];
+
+extern const uint32_t kFx_yProp_Reflect_spec_reflect_reflect_map_frag_alpha[1225];
+
+extern const uint32_t kFx_yProp_Reflect_spec_reflect_cc_mask_frag[1273];
+
+extern const uint32_t kFx_yProp_Reflect_spec_reflect_cc_mask_frag_alpha[1593];
+
+extern const uint32_t kFx_yProp_Reflect_spec_reflect_reflect_add_frag[864];
+
+extern const uint32_t kFx_yProp_Reflect_spec_reflect_reflect_add_frag_alpha[1184];
+
+extern const uint32_t kFx_yProp_Reflect_spec_spec_map_reflect_reflect_map_frag[936];
+
+extern const uint32_t kFx_yProp_Reflect_spec_spec_map_reflect_reflect_map_frag_alpha[1256];
+
+extern const uint32_t kFx_yProp_Reflect_spec_spec_map_reflect_cc_mask_frag[1304];
+
+extern const uint32_t kFx_yProp_Reflect_spec_spec_map_reflect_cc_mask_frag_alpha[1624];
+
+extern const uint32_t kFx_yProp_Reflect_spec_spec_map_reflect_reflect_add_frag[895];
+
+extern const uint32_t kFx_yProp_Reflect_spec_spec_map_reflect_reflect_add_frag_alpha[1215];
+
+extern const uint32_t kFx_yProp_Reflect_spec_alpha_gloss_reflect_reflect_map_frag[905];
+
+extern const uint32_t kFx_yProp_Reflect_spec_alpha_gloss_reflect_reflect_map_frag_alpha[1225];
+
+extern const uint32_t kFx_yProp_Reflect_spec_alpha_gloss_reflect_cc_mask_frag[1273];
+
+extern const uint32_t kFx_yProp_Reflect_spec_alpha_gloss_reflect_cc_mask_frag_alpha[1593];
+
+extern const uint32_t kFx_yProp_Reflect_spec_alpha_gloss_reflect_reflect_add_frag[864];
+
+extern const uint32_t kFx_yProp_Reflect_spec_alpha_gloss_reflect_reflect_add_frag_alpha[1184];
+
+extern const uint32_t kFx_yProp_Reflect_spec_reflect_reflect_map_cc_mask_frag[1304];
+
+extern const uint32_t kFx_yProp_Reflect_spec_reflect_reflect_map_cc_mask_frag_alpha[1624];
+
+extern const uint32_t kFx_yProp_Reflect_spec_reflect_cc_mask_reflect_add_frag[1263];
+
+extern const uint32_t kFx_yProp_Reflect_spec_reflect_cc_mask_reflect_add_frag_alpha[1583];
+
+extern const uint32_t kFx_yProp_Reflect_spec_spec_map_reflect_reflect_map_cc_mask_frag[1335];
+
+extern const uint32_t kFx_yProp_Reflect_spec_spec_map_reflect_reflect_map_cc_mask_frag_alpha[1655];
+
+extern const uint32_t kFx_yProp_Reflect_spec_spec_map_reflect_cc_mask_reflect_add_frag[1294];
+
+extern const uint32_t kFx_yProp_Reflect_spec_spec_map_reflect_cc_mask_reflect_add_frag_alpha[1614];
+
+extern const uint32_t kFx_yProp_Reflect_spec_alpha_gloss_reflect_reflect_map_cc_mask_frag[1304];
+
+extern const uint32_t kFx_yProp_Reflect_spec_alpha_gloss_reflect_reflect_map_cc_mask_frag_alpha[1624];
+
+extern const uint32_t kFx_yProp_Reflect_spec_alpha_gloss_reflect_cc_mask_reflect_add_frag[1263];
+
+extern const uint32_t kFx_yProp_Reflect_spec_alpha_gloss_reflect_cc_mask_reflect_add_frag_alpha[1583];

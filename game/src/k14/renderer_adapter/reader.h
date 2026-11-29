@@ -1,5 +1,8 @@
 // WWE '13 port: 2K14's renderer adapter reader is not part of this port (always off).
 #pragma once
+#if defined(WWE13_K14_READER) && WWE13_K14_READER
+#include "../../../k14rdr/src/renderer_adapter/reader.h"
+#else
 #include <cstdint>
 #include <rex/cvar.h>
 #include <rex/ppc/context.h>
@@ -22,3 +25,5 @@ inline void OnResolve(PPCContext&, uint8_t*) {}
 namespace wwe2k14::thumb_defer {
 inline void OnPresent(PPCContext&, uint8_t*) {}
 }
+
+#endif  // WWE13_K14_READER

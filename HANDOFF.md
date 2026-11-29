@@ -1,0 +1,124 @@
+# Handoff: WWE '13 Android port, porting 2K14's renderer (for Claude Code)
+
+Written 2026-11-29 at the end of a Cowork session. Branch `k14-renderer-port`, based on the public release
+v1.0.6 (commit 7e1b7a3 of github.com/dzepdzep/wwe13-recomp-android). Nothing in this branch is pushed or released.
+
+## Getting this branch
+
+The owner's PC folder `E:\ROMs\microsoft_xbox360_w\microsoft_xbox360_w\wwe13_tl\mvx\` has:
+- `wwe13-k14-renderer-port.bundle` (git bundle, branch `k14-renderer-port` on top of v1.0.6 7e1b7a3):
+  `git clone https://github.com/dzepdzep/wwe13-recomp-android && cd wwe13-recomp-android && git fetch <path>/wwe13-k14-renderer-port.bundle k14-renderer-port:k14-renderer-port && git checkout k14-renderer-port`
+  (on Windows enable symlinks: `git config core.symlinks true` before checkout, Developer Mode on; 6 symlinks in `game/k14rdr`).
+- `wwe13-k14port-local-data.tar.gz` (LOCAL ONLY, never commit): the decrypted game images (`xex/w13.bin` base,
+  `xex/w13tu.bin` title-update, `xex/k14.bin` 2K14), the instruction listings `idx_w13.pkl` / `idx_k14.pkl` and caches
+  the `tools/k14port` scripts read. Unpack into a folder and point the scripts' `T=` / path constants at it.
+- `HANDOFF.md` (this file).
+
+## 0. Rules from the owner (Toni): read first
+
+- **Never modify the user's real saves.** Odin save md5 25341f3e15c89b2e0baf2082079fce1b; backup on the PC at
+  `wwe13_tl\mvx\save_bak_1125_SaveData.Dat`. Don't push anything to `/sdcard/Download` that combines with save paths.
+- Use only the owner's own game discs / DLC. **No generated code, game images or game-derived binaries in the repo**
+  (the `*.bin` images and `idx_*.pkl` listings stay local).
+- Keep replies short, with numbered options to pick: the owner finds typing long text hard.
+- Test on the devices yourself (adb). The owner watches usage: don't run long blind loops.
+- If a "Shell isn't allowed" / install-unknown-apps dialog shows on a device: Cancel. Do not change that security setting.
+  Change device system settings only with permission.
+- The GitHub token lives only in the owner's secret store; never commit or print it. Ask before pushing or releasing.
+- Don't download / install third-party GPU driver binaries yourself; only push zips the owner supplies.
+- Mesa: its AGENTS.md says AI must not contribute to Mesa GitLab. Patch Mesa locally only; never push Mesa or
+  Jarrodfeng's repos.
+- Give credit: 2K14's code is Jarrod's (BSD 3-Clause). Any release that ships it must keep
+  `game/k14rdr/LICENSE-wwe2k14-recomp` and credit Jarrod (github.com/Jarrodfeng/wwe2k14-recomp).
+
+## 1. Layout and build
+
+- `sdk/`: our ReXGlue SDK fork. `game/`: the WWE '13 game project. `android/`: APK build scripts and the Java launcher.
+  `tools/fetch_thirdparty.sh` fills `sdk/thirdparty`. Build steps: README.md "Building from source" (clang 18-20, CMake,
+  Ninja, Java 17, Android SDK 35, NDK r27; codegen runs on the owner's own `default.xex` + `default.xexp`).
+- APK: `ANDROID_SDK=… EXTRA_LIBS="librexruntime.so librexgpu-xenos.so" android/apk/build_apk.sh libmain.so out.apk`.
+  The manifest is versionCode 8 / versionName 1.0.6.
+- **This branch's switches (both default OFF; without them the game builds exactly as v1.0.6):**
+  - `-DWWE13_K14RDR=ON` builds `k14rdr` (2K14 renderer core + effect SPIR-V) and `k14live` (97 .cpp: adapter, scene,
+    game, host, scene_live, assets, case + scene/post SPIR-V). 0 errors on Android.
+  - `-DWWE13_K14_READER=ON` (needs the first) defines `WWE13_K14_READER=1` for the game, links both libs, adds
+    `src/k14_cvars.cpp`, `k14rdr/src/dev_build.cpp`, `k14rdr/src/start_settings.cpp`. The APK grows to ~166 MB.
+- Long builds: run ninja in the background with a log; a fresh k14live build takes ~5 minutes.
+
+## 2. Devices (adb)
+
+- Retroid Pocket Flip 2 `2037b27d` (Snapdragon 865, Adreno 650), AYN Odin 2 Portal `b92036fb` (not plugged in at
+  handoff), Retroid Pocket Classic (parrot). Also a Google TV Streamer and a GT78 on the same adb: leave them alone.
+- Install: copy the APK to `/sdcard/Download`, open it with Chrome
+  (`am start -a android.intent.action.VIEW -d file:///sdcard/Download/X.apk -t application/vnd.android.package-archive -n com.android.chrome/com.google.android.apps.chrome.Main`),
+  tap the file, then Update. Flip 2 taps: (630,580) then (1432,684). Odin: (525,480) then (1432,688).
+- Launcher: `am start -n com.toni.wwe13/.LauncherActivity`. On the Flip 2 the real screen is 1920x1080:
+  PLAY nav (160,348), PLAY button (1230,150), GRAPHICS nav (200,452), driver row (1420,414).
+  The Flip 2 is set to "Phone's own driver" (the default on Adreno 6xx).
+- Benchmark: the title screen's attract DEMO match starts ~85 s after launch. Logs: `logcat | grep wwe2k14`;
+  `[wwe13-stats]`, crashes show as "gave -4" / FATAL; `[d3d][noring] consumer after N presents` = frames alive.
+- **Option files live in the app's external files dir**, `/sdcard/Android/data/com.toni.wwe13/files/`:
+  `launch_options_user.txt` (ONE `--flag=value` per line, read after launch_options.txt), `env_user.txt` (KEY=VALUE).
+  Write them with `echo` (toybox `printf --` drops text). The owner's own files are empty / `WWE13_SHOW_FPS=1`:
+  put them back after tests.
+
+## 3. What was done (this session series)
+
+1. **Address map 2K14 -> WWE '13** (`tools/k14port`, notes in the project doc). WWE '13's generated code is the
+   **title-update** build: use `tools/xex/xexp_apply.py` (needs `liblzx.so` built from `xlzx_lib.c` + libmspack lzxd)
+   to make the TU image from the owner's `default.xex` + `default.xexp`. Results: `addr_map_v4.tsv` (the renderer's
+   247 addresses: 212 sure, 10 shared, 6 likely, 19 absent = 2K14-only), `rest_map_v2.tsv` (1058 more),
+   `offsets_map.tsv` (struct offsets: e.g. the skinned model is 16 bytes smaller, the crowd manager 156 bytes larger).
+   The tools hard-code `/home/claude/...` paths and need the local `idx_w13.pkl` / `idx_k14.pkl` listings (built by
+   `lst2.py` from each game's generated `*_recomp.*.cpp`); fix the paths before rerunning.
+2. **SDK**: ours already had 2K14's SDK chain up to their patch 117; this branch adds 118 (mnk bare modifiers) and
+   119 (Android SDL poll sentinel off). Tested on the Flip 2.
+3. **2K14's renderer copied in**: `game/k14rdr/src` = their files under their original paths (diffable against
+   upstream tag android-v0.4.4), plus `README.md`. `game/k14rdr/thirdparty/rexglue-sdk-src` is a symlink to `sdk/`
+   (their includes reach stb / xxHash through it).
+4. **The adapter reader plugged into our D3D layer** (2K14's D3D layer was already ported in `game/src/k14`):
+   - `game/src/k14/renderer_adapter/reader.h` and `frame_stats.h` forward to the k14rdr copies when
+     `WWE13_K14_READER`, else the old stubs. `k14rdr/src/{d3d_inline_types,d3d_owned,d3d_shader_bind,guest_gpu_only,guest_view}.h`
+     are symlinks to our `src/k14` versions (one copy, WWE '13 addresses). `half2_hooks.h` includes k14rdr's
+     `thumb_defer.h` under the flag.
+   - Addresses in the copied code were rewritten by `tools/k14port/apply_map.py` (code only, never comments or
+     strings; each changed line keeps a `k14:` note). **Never run it twice over the same file** (a WWE13 address can
+     equal another 2K14 key): pass the list of newly copied files. 22 addresses are still unmapped (weapons, circles,
+     stage slots, casters): `apply_map_report.tsv`.
+   - cvars: `tools/k14port/cvar_gen.py` writes `game/src/k14_cvars.cpp` from 2K14's cvar shards for every
+     `FLAGS_*_storage_` the link reports undefined (loop: link, generate, link).
+5. **First device run (Flip 2):** with `--wwe2k14_rdr_capture=true`, `--wwe2k14_rdr_live=true`,
+   `--wwe2k14_rdr_live_png_every=600`, `--wwe2k14_rdr_capture_dir=/sdcard/WWE13/k14cap` (saved as
+   `/sdcard/WWE13/k14_reader_test_options.txt`) their renderer runs as a **headless mirror** next to ours; the game
+   plays normally (~42 fps). Demo match: 5400 frames drawn, 605k draws, 459k bound, 147k "missing a shader".
+   `live_5473.png` shows the ring, ropes, turnbuckles, steps, apron and shadows correctly; wrestlers, crowd and
+   background are black, no HUD.
+
+## 4. Next steps (in order)
+
+1. **Texture registry**: our `game/src/k14/d3d_textures.h` is still a 7-line stub; port 2K14's `src/d3d_textures.h`
+   (D3D library addresses: 2K14's minus 0x1184E0 inside 0x82CA3000-0x82CD2000; data via `tools/k14port/port.py` /
+   `dmap.py`). The census lines `slot_without_object`, `slot_invalid_type_read_as_texture`,
+   `texture_unregistered_at_use` should drop.
+2. **Missing shaders** (wrestlers, crowd): find why `[rdr][live] ... missing a shader` (the shader registry in
+   `d3d_shader_bind.h` / the reader's shader path); compare with the old renderer's skinned / crowd draws.
+3. Fix `viewport_z_inverted` if it matters (WWE '13 may set depth differently).
+4. **Owner mode** (`--wwe2k14_rdr_owner`: their renderer presents, the SDK's presentation detached). Not wired in
+   WWE '13 yet; read 2K14's `wwe2k14_app.h` / `owner_timing.h` / `renderer_host`.
+5. Then the "ours" pieces one by one (UI/2D first), checking each piece's struct offsets from `offsets_map.tsv` on the
+   device (some low-vote rows are wrong, e.g. liquid_hook kMapChar 48->496).
+6. Flip 2 / Adreno 6xx: the goal of all this is a stable 30 fps there.
+
+## 5. Other open items (not this branch)
+
+- Fresh-install "no storage device" save bug.
+- Turnip on Adreno 6xx: GPU page fault (kgsl EPROTO) after ~4800-7800 presents; push-constant picture fix is in
+  v1.0.6 (TU_DEBUG=push_consts_per_stage). Local Mesa 26.3.1 build with env-gated debug patches (crumbs etc.);
+  notes in the project doc `own-turnip-build-2026-11-25.md`.
+- Optional: "Import 360 save" in the launcher; small Android tweaks from 2K14 (perf hints, setFrameRate, thermal).
+
+## 6. Where the notes are
+
+The owner's claude.ai project "wwe 13 port revolution an dorid" holds the detailed docs, especially
+`claude/k14-renderer-port-plan-2026-11-26.md` (full step 1-3 details), `claude/k14-android-v044-comparison-2026-11-26.md`,
+`claude/turnip-*`, `claude/release-v106-2026-11-25.md`.

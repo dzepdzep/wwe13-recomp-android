@@ -622,6 +622,11 @@ REXCVAR_DEFINE_BOOL(vulkan_pipeline_no_submit_wait_verify, false, "GPU/Vulkan",
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
 // wwe2k14 patch (Session 6, DRAIN): at a swap the command processor thread waited for the submit thread to
 // replay and submit everything queued before it (1.4-2.9 ms on heavy entrance frames).
+// WWE '13 port (Turnip on Adreno 6xx GPU faults right after the swap's compute gamma pass): the gamma pass as a
+// fragment shader into the guest output image (the original non-compute path) instead of a compute pass.
+REXCVAR_DEFINE_BOOL(vulkan_swap_gamma_graphics, false, "GPU/Vulkan",
+                    "Apply the swap gamma ramp with the graphics (fragment shader) pass instead of the compute pass")
+    .lifecycle(rex::cvar::Lifecycle::kHotReload);
 REXCVAR_DEFINE_BOOL(vulkan_async_swap, false, "GPU/Vulkan",
                     "With vulkan_async_submit: swap submissions go to the submit thread too, and the presenter "
                     "(not the command processor) waits for them to be on the queue before using the frame");
@@ -6901,6 +6906,7 @@ void VulkanCommandProcessor::IssueSwap(uint32_t frontbuffer_ptr, uint32_t frontb
                 "presentation path");
           }
         }
+        if (REXCVAR_GET(vulkan_swap_gamma_graphics) && !use_fxaa && !dlss_sr) swap_apply_gamma_compute_pipeline = VK_NULL_HANDLE;
         bool use_compute_gamma = swap_apply_gamma_compute_pipeline != VK_NULL_HANDLE;
 
         // TODO(Triang3l): FXAA can result in more than 8 bits of precision.

@@ -1,0 +1,11 @@
+// Generated from yBG_PS.fx.json by tools\renderer\compile_shaders.py. Our own shaders. Declarations only: the words are in fx_yBG_PS_data.inc (compiled in fx_spv_data.cpp).
+#pragma once
+#include <cstdint>
+
+extern const uint32_t kFx_yBG_PS_no_lm_static_vert[982];
+
+extern const uint32_t kFx_yBG_PS_vertex_lm_no_lm_static_vert[1129];
+
+extern const uint32_t kFx_yBG_PS_no_lm_pickup_no_bias_frag[309];
+
+extern const uint32_t kFx_yBG_PS_no_lm_pickup_no_bias_frag_alpha[663];

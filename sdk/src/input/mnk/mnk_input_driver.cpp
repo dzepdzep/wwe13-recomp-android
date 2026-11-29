@@ -8,6 +8,7 @@
  * @license     BSD 3-Clause License
  *              See LICENSE file in the project root for full license text.
  */
+#include <rex/input/mnk/bind_match.h>
 #include <rex/input/mnk/mnk_input_driver.h>
 
 #include <rex/cvar.h>
@@ -16,6 +17,8 @@
 #include <rex/ui/keybinds.h>
 #include <rex/ui/virtual_key.h>
 #include <rex/ui/window.h>
+
+#include <SDL3/SDL_keyboard.h>
 
 #include <algorithm>
 #include <cmath>
@@ -65,62 +68,7 @@ namespace {
 // A single device, so its handle is a constant.
 constexpr rex::input::DeviceId kMnkDevice = static_cast<rex::input::DeviceId>(0x4D4E4B00);
 
-// Bind values are a comma-separated list of alternatives, each optionally
-// carrying modifier prefixes: "Q,I" or "Shift+W". Modifier matching is exact,
-// so "Up" stays silent while Shift is held and "Shift+Up" stays silent without
-// it. That is what lets the D-pad share the arrow keys. A consequence is
-// that binding a bare modifier name ("Shift") can never fire, since holding it
-// makes the live mask non-zero while the bind wants zero.
-constexpr uint8_t kModShift = 1u << 0;
-constexpr uint8_t kModCtrl = 1u << 1;
-constexpr uint8_t kModAlt = 1u << 2;
-
-uint8_t LiveModifiers(const bool (&key_down)[256]) {
-  uint8_t mods = 0;
-  if (key_down[static_cast<uint16_t>(rex::ui::VirtualKey::kShift)])
-    mods |= kModShift;
-  if (key_down[static_cast<uint16_t>(rex::ui::VirtualKey::kControl)])
-    mods |= kModCtrl;
-  if (key_down[static_cast<uint16_t>(rex::ui::VirtualKey::kMenu)])
-    mods |= kModAlt;
-  return mods;
-}
-
-// Strips leading modifier prefixes off 'token', advancing it to the bare key
-// name and returning the mask they require.
-uint8_t TakeModifiers(std::string_view& token) {
-  uint8_t mods = 0;
-  for (;;) {
-    size_t plus = token.find('+');
-    if (plus == std::string_view::npos || plus == 0) {
-      break;
-    }
-    std::string_view head = token.substr(0, plus);
-    uint8_t bit = 0;
-    if (head == "Shift") {
-      bit = kModShift;
-    } else if (head == "Ctrl" || head == "Control") {
-      bit = kModCtrl;
-    } else if (head == "Alt") {
-      bit = kModAlt;
-    } else {
-      break;
-    }
-    mods |= bit;
-    token.remove_prefix(plus + 1);
-  }
-  return mods;
-}
-
-std::string_view TrimSpaces(std::string_view s) {
-  while (!s.empty() && s.front() == ' ') {
-    s.remove_prefix(1);
-  }
-  while (!s.empty() && s.back() == ' ') {
-    s.remove_suffix(1);
-  }
-  return s;
-}
+// Bind matching (modifier rules, bare-modifier binds) lives in rex/input/mnk/bind_match.h so a host test can run it.
 
 // wwe2k14 patch (Session 83): the newest press (key_press_seq_) among a bind's keys that are down now; 0 = none.
 uint32_t BindPressSeq(const bool (&key_down)[256], const uint32_t (&seq)[256], std::string_view rest) {
@@ -134,19 +82,6 @@ uint32_t BindPressSeq(const bool (&key_down)[256], const uint32_t (&seq)[256], s
     if (idx != 0 && idx < 256 && key_down[idx]) newest = std::max(newest, seq[idx]);
   }
   return newest;
-}
-
-bool TokenPressed(const bool (&key_down)[256], std::string_view token, uint8_t live_mods) {
-  uint8_t want = TakeModifiers(token);
-  if (want != live_mods) {
-    return false;
-  }
-  rex::ui::VirtualKey vk = rex::ui::ParseVirtualKey(token);
-  if (vk == rex::ui::VirtualKey::kNone) {
-    return false;
-  }
-  uint16_t idx = static_cast<uint16_t>(vk);
-  return idx < 256 && key_down[idx];
 }
 
 std::atomic<bool> mouse_look_active{true};
@@ -214,25 +149,6 @@ bool MnkInputDriver::IsEnabled() const {
   return REXCVAR_GET(mnk_mode);
 }
 
-static bool IsBindPressed(const bool (&key_down)[256], const std::string& cvar_val) {
-  const uint8_t live_mods = LiveModifiers(key_down);
-  std::string_view rest(cvar_val);
-  while (!rest.empty()) {
-    size_t comma = rest.find(',');
-    std::string_view token = rest.substr(0, comma);
-    if (comma == std::string_view::npos) {
-      rest = std::string_view();
-    } else {
-      rest.remove_prefix(comma + 1);
-    }
-    token = TrimSpaces(token);
-    if (!token.empty() && TokenPressed(key_down, token, live_mods)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 void MnkInputDriver::EnumerateDevices(std::vector<DeviceInfo>& out) {
   // Disabled means no device at all, so it never occupies a guest user slot.
   if (!IsEnabled()) {
@@ -294,46 +210,57 @@ X_RESULT MnkInputDriver::GetDeviceState(DeviceId id, X_INPUT_STATE* out_state) {
   for (int i = 0; i < 256; ++i) seen[i] = key_down_[i] || key_tapped_[i];
   std::memset(key_tapped_, 0, sizeof(key_tapped_));
 
+  // wwe2k14 patch (Session 103): the modifiers the player bound as a button of their own (bind_match.h), once per poll.
+  const uint8_t bare_mods = BareModifierMask(
+      {REXCVAR_GET(keybind_a), REXCVAR_GET(keybind_b), REXCVAR_GET(keybind_x), REXCVAR_GET(keybind_y),
+       REXCVAR_GET(keybind_left_trigger), REXCVAR_GET(keybind_right_trigger), REXCVAR_GET(keybind_left_shoulder),
+       REXCVAR_GET(keybind_right_shoulder), REXCVAR_GET(keybind_lstick_up), REXCVAR_GET(keybind_lstick_down),
+       REXCVAR_GET(keybind_lstick_left), REXCVAR_GET(keybind_lstick_right), REXCVAR_GET(keybind_lstick_press),
+       REXCVAR_GET(keybind_rstick_up), REXCVAR_GET(keybind_rstick_down), REXCVAR_GET(keybind_rstick_left),
+       REXCVAR_GET(keybind_rstick_right), REXCVAR_GET(keybind_rstick_press), REXCVAR_GET(keybind_back),
+       REXCVAR_GET(keybind_start), REXCVAR_GET(keybind_guide), REXCVAR_GET(keybind_dpad_up),
+       REXCVAR_GET(keybind_dpad_down), REXCVAR_GET(keybind_dpad_left), REXCVAR_GET(keybind_dpad_right)});
+
   uint16_t buttons = 0;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_a)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_a)))
     buttons |= X_INPUT_GAMEPAD_A;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_b)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_b)))
     buttons |= X_INPUT_GAMEPAD_B;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_x)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_x)))
     buttons |= X_INPUT_GAMEPAD_X;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_y)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_y)))
     buttons |= X_INPUT_GAMEPAD_Y;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_left_shoulder)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_left_shoulder)))
     buttons |= X_INPUT_GAMEPAD_LEFT_SHOULDER;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_right_shoulder)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_right_shoulder)))
     buttons |= X_INPUT_GAMEPAD_RIGHT_SHOULDER;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_lstick_press)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_lstick_press)))
     buttons |= X_INPUT_GAMEPAD_LEFT_THUMB;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_rstick_press)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_rstick_press)))
     buttons |= X_INPUT_GAMEPAD_RIGHT_THUMB;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_back)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_back)))
     buttons |= X_INPUT_GAMEPAD_BACK;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_start)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_start)))
     buttons |= X_INPUT_GAMEPAD_START;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_guide)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_guide)))
     buttons |= X_INPUT_GAMEPAD_GUIDE;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_dpad_up)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_dpad_up)))
     buttons |= X_INPUT_GAMEPAD_DPAD_UP;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_dpad_down)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_dpad_down)))
     buttons |= X_INPUT_GAMEPAD_DPAD_DOWN;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_dpad_left)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_dpad_left)))
     buttons |= X_INPUT_GAMEPAD_DPAD_LEFT;
-  if (IsBindPressed(seen, REXCVAR_GET(keybind_dpad_right)))
+  if (IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_dpad_right)))
     buttons |= X_INPUT_GAMEPAD_DPAD_RIGHT;
 
-  uint8_t lt = IsBindPressed(seen, REXCVAR_GET(keybind_left_trigger)) ? 0xFF : 0;
-  uint8_t rt = IsBindPressed(seen, REXCVAR_GET(keybind_right_trigger)) ? 0xFF : 0;
+  uint8_t lt = IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_left_trigger)) ? 0xFF : 0;
+  uint8_t rt = IsBindPressed(seen, bare_mods, REXCVAR_GET(keybind_right_trigger)) ? 0xFF : 0;
 
   // wwe2k14 patch (Session 83, GitHub #77): two opposite keys of a stick no longer cancel to the centre: the one pressed
   // last wins, as a real stick goes straight from up to down (a quick up-then-down on the keyboard overlapped for a
   // moment and read as "centre", which the ladder's up / down minigame may not accept).
   auto axis = [&](const std::string& neg_bind, const std::string& pos_bind) -> int32_t {
-    const bool neg = IsBindPressed(seen, neg_bind), pos = IsBindPressed(seen, pos_bind);
+    const bool neg = IsBindPressed(seen, bare_mods, neg_bind), pos = IsBindPressed(seen, bare_mods, pos_bind);
     if (neg && pos) {
       return BindPressSeq(seen, key_press_seq_, neg_bind) > BindPressSeq(seen, key_press_seq_, pos_bind) ? -INT16_MAX
                                                                                                            : INT16_MAX;
@@ -513,7 +440,18 @@ void MnkInputDriver::OnKeyUp(rex::ui::KeyEvent& e) {
     return;
   std::lock_guard lock(state_mutex_);
   uint16_t vk = static_cast<uint16_t>(e.virtual_key());
-  SetKeyState(vk, false);
+  // wwe2k14 patch (Session 103, bare modifiers): the window maps the left and right Shift / Ctrl / Alt to one virtual key
+  // (sdl_virtual_key.cpp), so letting go of one side must not release the modifier while the other side is held.
+  bool still_down = false;
+  if (const bool* ks = SDL_GetKeyboardState(nullptr)) {
+    if (vk == static_cast<uint16_t>(rex::ui::VirtualKey::kShift))
+      still_down = ks[SDL_SCANCODE_LSHIFT] || ks[SDL_SCANCODE_RSHIFT];
+    else if (vk == static_cast<uint16_t>(rex::ui::VirtualKey::kControl))
+      still_down = ks[SDL_SCANCODE_LCTRL] || ks[SDL_SCANCODE_RCTRL];
+    else if (vk == static_cast<uint16_t>(rex::ui::VirtualKey::kMenu))
+      still_down = ks[SDL_SCANCODE_LALT] || ks[SDL_SCANCODE_RALT];
+  }
+  SetKeyState(vk, still_down);
 }
 
 void MnkInputDriver::OnMouseDown(rex::ui::MouseEvent& e) {

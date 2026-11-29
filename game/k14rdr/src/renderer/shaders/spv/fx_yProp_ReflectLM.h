@@ -1,0 +1,43 @@
+// Generated from yProp_ReflectLM.fx.json by tools\renderer\compile_shaders.py. Our own shaders. Declarations only: the words are in fx_yProp_ReflectLM_data.inc (compiled in fx_spv_data.cpp).
+#pragma once
+#include <cstdint>
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_lightmap_vert[1363];
+
+extern const uint32_t kFx_yProp_ReflectLM_skinned_spec_lightmap_vert[3782];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_lightmap_reflect_frag[957];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_lightmap_reflect_frag_alpha[1277];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_spec_map_lightmap_reflect_frag[988];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_spec_map_lightmap_reflect_frag_alpha[1308];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_alpha_gloss_lightmap_reflect_frag[957];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_alpha_gloss_lightmap_reflect_frag_alpha[1277];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_lightmap_reflect_reflect_map_frag[988];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_lightmap_reflect_reflect_map_frag_alpha[1308];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_lightmap_reflect_reflect_add_frag[947];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_lightmap_reflect_reflect_add_frag_alpha[1267];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_spec_map_lightmap_reflect_reflect_map_frag[1019];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_spec_map_lightmap_reflect_reflect_map_frag_alpha[1339];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_spec_map_lightmap_reflect_reflect_add_frag[978];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_spec_map_lightmap_reflect_reflect_add_frag_alpha[1298];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_alpha_gloss_lightmap_reflect_reflect_map_frag[988];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_alpha_gloss_lightmap_reflect_reflect_map_frag_alpha[1308];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_alpha_gloss_lightmap_reflect_reflect_add_frag[947];
+
+extern const uint32_t kFx_yProp_ReflectLM_spec_alpha_gloss_lightmap_reflect_reflect_add_frag_alpha[1267];

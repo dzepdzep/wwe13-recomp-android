@@ -112,3 +112,17 @@ if(WIN32)
   # Link map next to the exe: symbol -> object resolution for Windows-only link checks.
   target_link_options(wwe13 PRIVATE "LINKER:/map:$<TARGET_FILE_DIR:wwe13>/wwe13.map")
 endif()
+
+# Port of 2K14's renderer (k14rdr/): off by default; -DWWE13_K14RDR=ON builds the library (`ninja k14rdr`).
+option(WWE13_K14RDR "Build the ported 2K14 renderer library (not linked yet)" OFF)
+if(WWE13_K14RDR)
+  add_subdirectory(k14rdr)
+endif()
+# Step 3b: 2K14's adapter reader in the D3D layer + their renderer linked in (needs WWE13_K14RDR). Off by default.
+option(WWE13_K14_READER "Link 2K14's renderer and its adapter reader into the game" OFF)
+if(WWE13_K14RDR AND WWE13_K14_READER)
+  target_compile_definitions(wwe13 PRIVATE WWE13_K14_READER=1)
+  target_include_directories(wwe13 PRIVATE ${REXSDK_DIR}/thirdparty)
+  target_sources(wwe13 PRIVATE src/k14_cvars.cpp k14rdr/src/dev_build.cpp k14rdr/src/start_settings.cpp)
+  target_link_libraries(wwe13 PRIVATE k14live k14rdr)
+endif()

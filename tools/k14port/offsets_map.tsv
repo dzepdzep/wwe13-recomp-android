@@ -1,0 +1,1224 @@
+file	name	k14	w13	status	evidence
+renderer_scene/props_ours.cpp	kIdleDrop	300		no-cite	
+renderer_scene/prop_cache_sweep.h	kPropCasterMaxAge	60		no-cite	
+renderer_scene/crowd_ours.h	kCrowdClassCount	60		no-cite	
+renderer_scene/rows_lights.h	kLsLightFloats	224		no-evidence	cites 8392DDA4
+renderer_scene/rows_lights.h	kLsDir	4		no-cite	
+renderer_scene/rows_lights.h	kLsCol	24		no-cite	
+renderer_scene/rows_lights.h	kLsBlockA	88		no-cite	
+renderer_scene/rows_lights.h	kLsBlockB	92		no-cite	
+renderer_scene/rows_circle.h	kCirclePoints	21		no-evidence	cites 82812E90
+renderer_scene/rows_circle.h	kCircleMeshVertices	128		no-cite	
+renderer_scene/rows_circle.h	kCircleMeshIndices	192		no-cite	
+renderer_scene/rows_circle.h	kCircleVertexStride	32		no-cite	
+renderer_scene/screens_ours.cpp	kIdleDrop	300		no-cite	
+renderer_scene/small_passes_core.h	kDiscRings	11		no-cite	
+renderer_scene/small_passes_core.h	kDiscPoints	17		no-cite	
+renderer_scene/small_passes_core.h	kCubeFaces	6		no-cite	
+renderer_scene/small_passes_core.h	kCubeGrid	11		no-cite	
+renderer_scene/rows_pictures.h	kScCrowdPictures	48		no-cite	
+renderer_scene/rows_pictures.h	kCrowdPictureBytes	4096		no-cite	
+renderer_scene/front_end.cpp	kRestFrames	4	4	file:same	117/117 in 822E6CC8 8276A808 827F70D0 827F8808
+renderer_scene/front_end.cpp	kRGB32F	106		no-cite	
+renderer_scene/front_end.cpp	kRG32F	103		no-cite	
+renderer_scene/front_end.cpp	kRGBA8Unorm	37		no-cite	
+renderer_scene/front_end.cpp	kRGB32F	106		no-cite	
+renderer_scene/front_end.cpp	kRG32F	103		no-cite	
+renderer_scene/front_end.cpp	kRGBA32F	109		no-cite	
+renderer_scene/front_end.cpp	kMoveHold	8	8	file:same	95/95 in 822E6CC8 827F70D0 827F8808 82BD5EE0
+renderer_scene/rows_crowd.h	kScCrowdProps	46		no-evidence	cites 82518950 82518EB8 8276E7B0
+renderer_scene/rows_crowd.h	kScCrowdSingles	47		no-cite	
+renderer_scene/proof_frames.h	kArenaProofEvery	32		no-cite	
+renderer_scene/proof_frames.h	kWrestlerProofEvery	32		no-cite	
+renderer_scene/proof_frames.h	kRingProofEvery	32		no-cite	
+renderer_scene/live_particles.cpp	kBlockBytes	176		no-cite	
+renderer_scene/live_particles.cpp	kOffLocalWorld	64		no-cite	
+renderer_scene/live_particles.cpp	kOffZOffset	128		no-cite	
+renderer_scene/live_particles.cpp	kOffUseNormal	144		no-cite	
+renderer_scene/live_particles.cpp	kOffLight	160		no-cite	
+renderer_scene/live_particles.cpp	kRGB32F	106		no-cite	
+renderer_scene/live_particles.cpp	kRG32F	103		no-cite	
+renderer_scene/live_particles.cpp	kRGBA8Unorm	37		no-cite	
+renderer_scene/live_particles.cpp	kRGB32F	106		no-cite	
+renderer_scene/live_particles.cpp	kRG32F	103		no-cite	
+renderer_scene/live_particles.cpp	kRGBA8Unorm	37		no-cite	
+renderer_scene/small_passes_ours.cpp	kFloat2	103		no-cite	
+renderer_scene/small_passes_ours.cpp	kFloat3	106		no-cite	
+renderer_scene/small_passes_ours.cpp	kFloat4	109		no-cite	
+renderer_scene/small_passes_ours.cpp	kTopologyStrip	4		no-cite	
+renderer_scene/small_passes_ours.cpp	kScreenScaleRegister	201		no-cite	
+renderer_scene/rows_caster.h	kCasterMaxNodes	96		no-cite	
+renderer_scene/stage_look.h	kSpotSnap	22		no-cite	
+renderer_scene/crowd_props_ours.cpp	kIdleDrop	300		no-cite	
+renderer_scene/crowd_props_ours.cpp	kLightMapSlotFragment	13		no-cite	
+renderer_scene/crowd_props_ours.cpp	kLightMapSlotVertex	16		no-cite	
+renderer_scene/rows_stage_fx.h	kScModelLights	38		no-cite	
+renderer_scene/rows_stage_fx.h	kScStageFx	39		no-cite	
+renderer_scene/rows_stage_fx.h	kFxfScreenIdle	256		no-cite	
+renderer_scene/live_map_sweat.cpp	kRG32F	103		no-cite	
+renderer_scene/live_map_sweat.cpp	kRGBA32F	109		no-cite	
+renderer_scene/live_map_sweat.cpp	kMapW	1024		no-cite	
+renderer_scene/live_map_sweat.cpp	kMapH	512		no-cite	
+renderer_scene/live_map_sweat.cpp	kPruneFrames	600		no-cite	
+renderer_scene/live_map_rim.cpp	kRGB32F	106		no-cite	
+renderer_scene/live_map_rim.cpp	kRGBA32UI	107		no-cite	
+renderer_scene/live_map_rim.cpp	kR16UI	74		no-cite	
+renderer_scene/stage_slot_vis.h	kSlotVisSlots	399		no-cite	
+renderer_scene/stage_slot_vis.h	kStageOff23112	23112		no-cite	
+renderer_scene/stage_slot_vis.h	kStageOff22116	22116		no-cite	
+renderer_scene/stage_slot_vis.h	kStageOff22120	22120		no-cite	
+renderer_scene/stage_slot_vis.h	kStageOff22124	22124		no-cite	
+renderer_scene/stage_slot_vis.h	kStageOffArenaId	1216	1152	file:changed	17/17 in 824E7190
+renderer_scene/stage_slot_vis.h	kCycleGroupsAt	22132		no-evidence	cites 824E8344 824E85FC 83420CB0 821C2678
+renderer_scene/stage_slot_vis.h	kCycleMaxGroups	16		no-evidence	cites 824E8344 824E85FC 83420CB0 821C2678
+renderer_scene/stage_slot_vis.h	kCycleMaxSlots	24		no-evidence	cites 824E8344 824E85FC 83420CB0 821C2678
+renderer_scene/stage_slot_vis.h	kCycleGateOff	368		no-evidence	cites 83767B74 835E1924
+renderer_scene/wrestler_core.h	kJoinDraws	6		no-cite	
+renderer_scene/wrestler_core.h	kRetryFrames	120		no-cite	
+renderer_scene/wrestler_core.h	kIdleFrames	120		no-cite	
+renderer_scene/wrestler_core.h	kBodySkeletonNodes	60		no-cite	
+renderer_scene/wrestler_light_latch.h	kSlots	9		no-cite	
+renderer_scene/wrestler_light_latch.h	kKeep	8		no-cite	
+renderer_scene/rows_stage_look.h	kScStageLook	45		no-evidence	cites 827F8730
+renderer_scene/crowd_ours.cpp	kTypes	20	20	file:same	3/3 in 8276EAA0
+renderer_scene/crowd_ours.cpp	kMaxMeshes	4		no-cite	
+renderer_scene/crowd_ours.cpp	kBodyScale	10		no-cite	
+renderer_scene/crowd_ours.cpp	kIdleDrop	300		no-cite	
+renderer_scene/crowd_ours.cpp	kRGB32F	106		no-cite	
+renderer_scene/crowd_ours.cpp	kRG32F	103		no-cite	
+renderer_scene/crowd_ours.cpp	kRGBA32F	109		no-cite	
+renderer_scene/crowd_ours.cpp	kRGB32F	106		no-cite	
+renderer_scene/crowd_ours.cpp	kRG32F	103		no-cite	
+renderer_scene/crowd_ours.cpp	kAhead	4		no-cite	
+renderer_scene/live_scene_draw.cpp	kFirst	60		no-cite	
+renderer_scene/live_scene_draw.cpp	kEvery	50		no-cite	
+renderer_scene/live_scene_draw.cpp	kLoadLogCap	256		no-cite	
+renderer_scene/draw_lists.h	kStampCount	6		no-cite	
+renderer_scene/post_cue_fx.h	kStripH	256		no-cite	
+renderer_scene/post_cue_fx.h	kGrainW	256		no-cite	
+renderer_scene/post_cue_fx.h	kGrainH	256		no-cite	
+renderer_scene/post_cue_fx.h	kSeedStrip1	20897		no-cite	
+renderer_scene/post_cue_fx.h	kSeedGrain	32343		no-cite	
+renderer_scene/post_cue_fx.h	kRetroGap	30		no-cite	
+renderer_scene/post_cue_fx.h	kRetroRateDefault	30		no-evidence	cites 8392DC58
+renderer_scene/rows_sphere.h	kSphereRecWords	13		no-cite	
+renderer_scene/card_atlas_rule.h	kAtlasTypes	20	20	file:same	7/7 in 827FD698
+renderer_scene/card_atlas_rule.h	kAtlasTile	64		no-cite	
+renderer_scene/quads2d_corner.h	kSiteRectColorPrimWord	13		no-evidence	cites 82BC3F30
+renderer_scene/flash_ours.cpp	kRGBA32F	109		no-cite	
+renderer_scene/flash_ours.cpp	kRGB32F	106		no-cite	
+renderer_scene/flash_ours.cpp	kRG32F	103		no-cite	
+renderer_scene/flash_ours.cpp	kR32UInt	98		no-cite	
+renderer_scene/flash_ours.cpp	kRGBA8Unorm	37		no-cite	
+renderer_scene/flash_ours.cpp	kHalf2	83		no-cite	
+renderer_scene/flash_ours.cpp	kIdleDrop	300		no-cite	
+renderer_scene/flash_ours.cpp	kDepthSlot	17		no-cite	
+renderer_scene/live_map_chain.cpp	kRGBA32F	109		no-cite	
+renderer_scene/live_map_chain.cpp	kRG32F	103		no-cite	
+renderer_scene/plane_blank_rule.h	kPlaneSquareHalf	640		no-cite	
+renderer_scene/rows_ring.h	kRingMaxNodes	96		no-cite	
+renderer_scene/front_end.h	kFlashNearViewZ	1500		no-cite	
+renderer_scene/front_end.h	kPosedRingCap	12		no-cite	
+renderer_scene/front_end.h	kPosedCopies	4		no-cite	
+renderer_scene/front_end.h	kPosedRestRenders	600		no-cite	
+renderer_scene/roster_signal.h	kSettlePolls	30		no-cite	
+renderer_scene/live_map_circles.cpp	kRGB32F	106		no-cite	
+renderer_scene/live_map_circles.cpp	kR32F	100		no-cite	
+renderer_scene/live_map_circles.cpp	kRGBA8UI	41		no-cite	
+renderer_scene/char_effects.h	kCubeSize	16		no-cite	
+renderer_scene/char_effects.h	kMaxPaletteBones	21		no-cite	
+renderer_scene/rows_quad2d.h	kScQuads2D	58		no-cite	
+renderer_scene/rows_quad2d.h	kQuad2DLayout	5		no-cite	
+renderer_scene/rows_quad2d.h	kQuad2DLayout4Bytes	320		no-cite	
+renderer_scene/live_map_plane.cpp	kBlurHalfExtent	640		no-cite	
+renderer_scene/live_map_plane.cpp	kRGB32F	106		no-cite	
+renderer_scene/live_map_plane.cpp	kRGBA32UI	107		no-cite	
+renderer_scene/live_map_plane.cpp	kHalf	256		no-cite	
+renderer_scene/arena_debounce.h	kRebuildDebounceFrames	8		no-cite	
+renderer_scene/record_io.cpp	kMaxSections	64		no-cite	
+renderer_scene/record_io.cpp	kAlign	8		no-cite	
+renderer_scene/circle_shadow_core.h	kRows	29		no-cite	
+renderer_scene/circle_shadow_core.h	kKeep	48		no-cite	
+renderer_scene/circle_shadow_core.h	kRelearn	8		no-cite	
+renderer_scene/live_crowd.cpp	kTypes	20		no-cite	
+renderer_scene/live_crowd.cpp	kBodyScale	10		no-cite	
+renderer_scene/live_crowd.cpp	kCardPictureSize	64	64	file:same	2/2 in 827F22C8
+renderer_scene/rows_plane.h	kScPlaneEyes	49		no-evidence	cites 827ED6D0 82BD5A98
+renderer_scene/scene_start_wait.h	kPartStartedOff	124	124	same	1/1 in 8232E728
+renderer_scene/scene_start_wait.h	kLoadDelayOff	8	8	same	3/3 in 8273D0C0
+renderer_scene/scene_start_wait.h	kLoadStepOff	12	12	same	10/10 in 8273D0C0
+renderer_scene/scene_start_wait.h	kSceneWordEntrances	4	4	file:same	12/12 in 825C0718 827E5740 827E62A8 82C302A0
+renderer_scene/scene_start_wait.h	kCardStateOff	4	4	file:same	12/12 in 825C0718 827E5740 827E62A8 82C302A0
+renderer_scene/scene_start_wait.h	kCardPendingOff	8	8	file:same	22/22 in 8232E728 825C0718 8273D0C0 827E5740
+renderer_scene/scene_start_wait.h	kCardScreenOff	84		no-cite	
+renderer_scene/ring_keys.h	kAltPostCalls	8	8	file:same?	6/8 in 825CCFE0 825CF2F8
+renderer_scene/tables_pool.h	kKeep	8		no-cite	
+renderer_scene/front_end_flashes.h	kRGB32F	106		no-cite	
+renderer_scene/front_end_flashes.h	kRG32F	103		no-cite	
+renderer_scene/front_end_flashes.h	kRGBA8Unorm	37		no-cite	
+renderer_scene/stage_posed.h	kPosedStageModels	6164		no-cite	
+renderer_scene/stage_posed.h	kPosedSlots	399		no-cite	
+renderer_scene/stage_posed.h	kPosedModelPalette	200		no-cite	
+renderer_scene/stage_posed.h	kPosedModelCountFlag	296		no-cite	
+renderer_scene/stage_posed.h	kPosedModelCount	300		no-cite	
+renderer_scene/stage_posed.h	kPosedMaxNodes	64		no-cite	
+renderer_scene/stage_posed.h	kPosedRowCap	512		no-cite	
+renderer_scene/ui_file_index.h	kUiTier1Count	11		no-cite	
+renderer_scene/ui_file_index.h	kUiMaxArena	99		no-cite	
+renderer_scene/bone_tag_rows.h	kScBoneTags	66		no-cite	
+renderer_scene/bone_tag_rows.h	kSpringGapBig	20		no-cite	
+renderer_scene/quads2d_blocks.h	kGlyphPrimStrip	6		no-evidence	cites 82BC3518 82BC4890
+renderer_scene/quads2d_blocks.h	kGlyphPrimQuadList	13		no-evidence	cites 82BC3518 82BC4890
+renderer_scene/quads2d_blocks.h	kSrcAlpha	6		no-cite	
+renderer_scene/quads2d_blocks.h	kInvSrcAlpha	7		no-cite	
+renderer_scene/live_crowd.h	kPropSetLod	254		no-cite	
+renderer_scene/screen_feed_yuv.h	kCache	4		no-cite	
+renderer_scene/arena_ours.cpp	kIdleDrop	300		no-cite	
+renderer_scene/rim_chain_ours.cpp	kGridColumns	32	32	file:same	2/2 in 82813EB0
+renderer_scene/rim_chain_ours.cpp	kGridRows	16	16	file:same	2/2 in 82813EB0
+renderer_scene/rim_chain_ours.cpp	kTopologyStrip	4	4	file:same	6/6 in 82813EB0
+renderer_scene/rim_chain_ours.cpp	kReduceBlock	32	32	file:same	2/2 in 82813EB0
+renderer_scene/rim_chain_ours.cpp	kBlurBlock	416		no-cite	
+renderer_scene/rim_chain_ours.cpp	kBlurVertexBlock	16	16	file:same	2/2 in 82813EB0
+renderer_scene/particle_tables.h	kScParticleBatches	54		no-cite	
+renderer_scene/particle_tables.h	kScParticles	55		no-cite	
+renderer_scene/particle_tables.h	kScParticleStatus	56		no-cite	
+renderer_scene/particle_tables.h	kScParticleScreen	57		no-cite	
+renderer_scene/particle_tables.h	kPiMultiNode	1024		no-cite	
+renderer_scene/card_bake_ours.h	kTypes	20		no-cite	
+renderer_scene/card_bake_ours.h	kSlots	17		no-cite	
+renderer_scene/crowd_cards_core.h	kTypes	20		no-cite	
+renderer_scene/sampler_table.h	kStages	32	32	file:same	2/2 in 82A0D0E0 82A0DAC8
+renderer_scene/sampler_table.h	kAnisoFixed	8	8	file:same	42/47 in 822E6CC8 82A0D0E0 82A0DAC8 82BAE370
+renderer_scene/rows_snapshot.h	kScBodyScales	68		no-cite	
+renderer_scene/rows_snapshot.h	kScLiquidImages	69		no-cite	
+renderer_scene/rows_snapshot.h	kScLiquidBytes	70		no-cite	
+renderer_scene/rows_snapshot.h	kSceneSnapshot	32		no-cite	
+renderer_scene/rows_snapshot.h	kSnapSeenBytes	4		no-cite	
+renderer_scene/ring_ours.cpp	kIdleDrop	300		no-cite	
+renderer_scene/live_map_shadow.cpp	kRGB32F	106		no-cite	
+renderer_scene/live_map_shadow.cpp	kRGBA32UI	107		no-cite	
+renderer_scene/live_map_shadow.cpp	kR16UI	74		no-cite	
+renderer_scene/rows_change_colour.h	kScChangeColour	67		no-cite	
+renderer_scene/start_bodies.h	kMaxBodies	32		no-cite	
+renderer_scene/stage_pool_words.h	kFirstTrack	7	7	file:same	5/5 in 825BACE0
+renderer_scene/stage_pool_words.h	kLastTrack	16		no-cite	
+renderer_scene/stage_pool_words.h	kPageC	3000		no-evidence	cites 83622180 825BAD18
+renderer_scene/stage_pool_words.h	kPosWord0	104		no-cite	
+renderer_scene/stage_pool_words.h	kTintWord0	184		no-cite	
+renderer_scene/stage_pool_words.h	kMaxRows	10	10	file:same	5/5 in 825BACE0
+renderer_scene/live_maps.h	kStampWindow	4		no-cite	
+renderer_scene/live_maps.h	kGraveFrames	4		no-cite	
+renderer_scene/ui_file_index.cpp	kEpacHeader	16384		no-cite	
+renderer_scene/ui_file_index.cpp	kEpacDirAt	2048		no-cite	
+renderer_scene/ui_file_index.cpp	kCacheVersion	5		no-cite	
+renderer_scene/crowd_prop_rows.h	kMaxProps	4096		no-cite	
+renderer_scene/crowd_prop_rows.h	kMaxSingles	512		no-cite	
+renderer_scene/crowd_prop_rows.h	kMaxPalette	512		no-cite	
+renderer_scene/rf_c_core.cpp	kMaxScreen	4096		no-cite	
+renderer_scene/plane_shadow_core.h	kRunRows	17		no-cite	
+renderer_scene/plane_shadow_core.h	kBlurFirstReg	33		no-cite	
+renderer_scene/plane_shadow_core.h	kBlurRunRows	8		no-cite	
+renderer_scene/plane_shadow_core.h	kKeep	48		no-cite	
+renderer_scene/plane_shadow_core.h	kRelearn	8		no-cite	
+renderer_scene/live_map_rope.cpp	kProxyEntry	956		no-cite	
+renderer_scene/live_map_rope.cpp	kRGB32F	106		no-cite	
+renderer_scene/live_map_rope.cpp	kRGBA32UI	107		no-cite	
+renderer_scene/post_pass.cpp	kRGBA32F	109		no-cite	
+renderer_scene/post_pass.cpp	kRGB32F	106		no-cite	
+renderer_scene/post_pass.cpp	kRG32F	103		no-cite	
+renderer_scene/post_pass.cpp	kLumGap	30		no-cite	
+renderer_scene/post_pass.cpp	kGhostGap	30		no-cite	
+renderer_scene/crowd_cards.cpp	kRGB32F	106		no-cite	
+renderer_scene/crowd_cards.cpp	kRG16F	83		no-cite	
+renderer_scene/crowd_cards.cpp	kRGBA32F	109		no-cite	
+renderer_scene/crowd_cards.cpp	kHalfOne	15360		no-cite	
+renderer_scene/shadow_casters_core.h	kIdleFrames	120		no-cite	
+renderer_scene/shadow_casters_core.h	kRetryFrames	120		no-cite	
+renderer_scene/shadow_casters_core.h	kUnusedFrames	240		no-cite	
+renderer_scene/props_light_rows.h	kScPropsLight	65		no-cite	
+renderer_scene/props_light_rows.h	kPropsVpOff	2112		no-evidence	cites 827E774C
+renderer_scene/stage_vis_core.h	kStageTerm16x9	16		no-evidence	cites 8202B710
+renderer_scene/quads2d_core.h	kGlyphKeyOffset	416	336	file:changed	2/2 in 82BC3F30
+renderer_scene/quads2d_core.h	kSelectorReg	4	4	file:same	45/47 in 823C8B30 827FB540 82BC3C18 82BC3F30
+renderer_scene/quads2d_core.h	kSpriteKeyOffset	400	320	file:changed	2/2 in 82BC3F30
+renderer_scene/quads2d_core.h	kMatrixReg	29		no-evidence	cites 82BC2A30 82BC2B1C 82BC2B34 82BB27D8
+renderer_scene/quads2d_core.h	kMatrixRegs	4	4	file:same	45/47 in 823C8B30 827FB540 82BC3C18 82BC3F30
+renderer_scene/quads2d_core.h	kRowCap	8192		no-cite	
+renderer_scene/quads2d_core.h	kStateSlot	1036		no-evidence	cites 82BA7238 82BA7254 82C23168 82C231B0
+renderer_scene/quads2d_core.h	kStateSlotElse	1040		no-evidence	cites 82BA7238 82BA7254 82C23168 82C231B0
+renderer_scene/quads2d_core.h	kStBlendEnable	8	8	file:same?	39/49 in 823C8B30 827FB540 82BB53D0 82BC3C18
+renderer_scene/quads2d_core.h	kStAlphaTest	12	12	file:same	38/40 in 823C8B30 827FB540 82BC3C18 82BC3F30
+renderer_scene/quads2d_core.h	kStBlendCode	16	16	file:same	82/82 in 823C8B30 82BB4348 82BB43C8 82BB53D0
+renderer_scene/quads2d_core.h	kStAlphaFunc	20	20	file:same	23/23 in 82BB4348 82BB53D0 82BC3C18 82BC3F30
+renderer_scene/quads2d_core.h	kStAlphaRef	24	24	file:same	27/27 in 823C8B30 827FB540 82BB53D0 82BC4890
+renderer_scene/quads2d_core.h	kStZEnable	80		no-cite	
+renderer_scene/quads2d_core.h	kStZWrite	84		no-cite	
+renderer_scene/quads2d_core.h	kStAddress0	148		no-evidence	cites 82C23D78 82C23DB8
+renderer_scene/quads2d_core.h	kStateCodeOutside	15		no-cite	
+renderer_scene/quads2d_core.h	kStScissorEnable	124		no-evidence	cites 82C22E08 82BB7D48 82C22DD0 82C2C4B8
+renderer_scene/quads2d_core.h	kEngineDefaultRt	232	232	same	3/3 in 82BB3910
+renderer_scene/quads2d_core.h	kN	16	16	file:same	82/82 in 823C8B30 82BB4348 82BB43C8 82BB53D0
+renderer_scene/quads2d_core.h	kMaxAge	300	300	file:same	19/19 in 823C8B30 82BC3C18 82BC3F30 82BC4890
+renderer_scene/quads2d_core.h	kSrcAlpha	6		no-cite	
+renderer_scene/quads2d_core.h	kInvSrcAlpha	7		no-cite	
+renderer_scene/walk_cat.h	kFirst3DCategory	13		no-cite	
+renderer_scene/string_pool.h	kMaxBytes	384		no-cite	
+renderer_scene/string_pool.h	kHeadroom	512		no-cite	
+renderer_scene/car_arena_rows.h	kCarOffCaen	21184		no-cite	
+renderer_scene/car_arena_rows.h	kCarOffCasd	21188		no-cite	
+renderer_scene/car_arena_rows.h	kCarOffBg	21192		no-cite	
+renderer_scene/car_arena_rows.h	kCarMaxIndex	1024		no-cite	
+renderer_scene/shadow_fit.h	kShadowFitDepthPad	20		no-cite	
+renderer_scene/shadow_fit.h	kShadowFitWidthPad	12		no-cite	
+renderer_scene/shadow_fit.h	kShadowFitMinRadius	60		no-cite	
+renderer_scene/shadow_fit.h	kShadowFitMaxScale	400		no-cite	
+renderer_scene/pass2d.cpp	kRootW	1280		no-cite	
+renderer_scene/pass2d.cpp	kRootH	720		no-cite	
+renderer_scene/pass2d.cpp	kVkFormatRG32F	103		no-cite	
+renderer_scene/pass2d.cpp	kVkFormatRGBA32F	109		no-cite	
+renderer_scene/pass2d.cpp	kVkCompareAlways	7		no-cite	
+renderer_scene/pass2d.cpp	kVkSrcAlpha	6		no-cite	
+renderer_scene/pass2d.cpp	kVkOneMinusSrcAlpha	7		no-cite	
+renderer_scene/arena_ours_core.cpp	kRGB32F	106		no-cite	
+renderer_scene/arena_ours_core.cpp	kRGBA32F	109		no-cite	
+renderer_scene/arena_ours_core.cpp	kRG32F	103		no-cite	
+renderer_scene/arena_ours_core.cpp	kRGBA8Unorm	37		no-cite	
+renderer_scene/arena_ours_core.cpp	kRGBA8Uint	41		no-cite	
+renderer_scene/piece_draw_rule.h	kPieceCutRef	128		no-evidence	cites 8259FAE8 8259E488
+renderer_scene/guest_model_rows.h	kScGuestModelParts	62		no-cite	
+renderer_scene/guest_model_rows.h	kScGuestModelBlobs	63		no-cite	
+renderer_scene/guest_model_rows.h	kScGuestModelTextures	64		no-cite	
+renderer_scene/guest_model_rows.h	kGmResendFrames	61		no-cite	
+renderer_scene/guest_model_rows.h	kGmMaxStride	256		no-cite	
+renderer_scene/guest_model_rows.h	kGmMaxNodes	20		no-cite	
+renderer_scene/guest_model_rows.h	kGmMaxTex	6		no-cite	
+renderer_scene/guest_model_rows.h	kGmNameBytes	16		no-cite	
+renderer_scene/guest_model_rows.h	kGmMaxTexBytes	4		no-cite	
+renderer_scene/logo_bool.h	kLogoBoolBit	150		no-cite	
+renderer_scene/rows_part_clock.h	kScPartClocks	50		no-cite	
+renderer_scene/ui_ours.cpp	kUnusedFrames	3600		no-cite	
+renderer_scene/live_map_prelight.cpp	kRGB32F	106		no-cite	
+renderer_scene/scene_record.h	kScCrowdRuns	40	40	file:same	3/3 in 826DF8E0
+renderer_scene/scene_record.h	kScCrowdMembers	41		no-cite	
+renderer_scene/caw_core.h	kRetryFrames	60		no-cite	
+renderer_scene/caw_core.h	kIdleSweep	240		no-cite	
+renderer_scene/caw_core.h	kIdleBinds	120		no-cite	
+renderer_scene/caw_core.h	kMaxLayouts	6		no-cite	
+renderer_scene/picture_resolver.h	kFileUnusedFrames	3600		no-cite	
+renderer_scene/picture_resolver.h	kFailedRetryFrames	600		no-cite	
+renderer_scene/picture_resolver.h	kLoadsPerFrame	24		no-cite	
+renderer_scene/picture_resolver.h	kLoadMsPerFrame	6		no-cite	
+renderer_scene/rows_inputs.h	kPostSettingsWords	176	112	file:changed?	1/2 in 825BACE0 827F8808
+renderer_scene/rows_inputs.h	kFxDispW	5		no-evidence	cites 8392DC58
+renderer_scene/rows_inputs.h	kFxDispH	6		no-evidence	cites 8392DC58
+renderer_scene/rows_inputs.h	kFxRate	7		no-evidence	cites 8392DC58
+renderer_scene/rows_inputs.h	kLightModelsPerRow	56		no-cite	
+renderer_scene/rows_inputs.h	kNodeObjectMax	64	64	file:same	2/2 in 825B7A38 825BACE0
+renderer_scene/rows_inputs.h	kLightMapWords	4	4	file:same	12/12 in 825B7A38 825BACE0 827F65D8 827F8808
+renderer_scene/rows_inputs.h	kLightMaxSets	64	64	file:same	2/2 in 825B7A38 825BACE0
+renderer_scene/rows_inputs.h	kLightMaxPool	32	32	file:same	3/3 in 825B7A38 82C13C88
+renderer_scene/rows_inputs.h	kLightTracks	10		no-cite	
+renderer_scene/weapon_rows.h	kOffSlotCount	580	580	file:same	122/122 in 8258E270 8258FF90
+renderer_scene/weapon_rows.h	kOffSlotId	388		no-cite	
+renderer_scene/weapon_rows.h	kOffSlotMain	848		no-cite	
+renderer_scene/weapon_rows.h	kOffSlotSecondary	1048		no-cite	
+renderer_scene/weapon_rows.h	kMaxSlots	48		no-cite	
+renderer_scene/weapon_rows.h	kScWeaponSlots	59		no-cite	
+renderer_scene/weapon_rows.h	kScWeaponCalls	60	60	file:same	2/2 in 8258E270
+renderer_scene/weapon_rows.h	kScWeaponNodes	61		no-cite	
+renderer_scene/weapon_rows.h	kCallSecondary	256		no-cite	
+renderer_scene/weapon_rows.h	kCallVtableOk	512		no-cite	
+renderer_scene/weapon_rows.h	kCallKShift	10		no-cite	
+renderer_scene/weapon_rows.h	kCallEventProp	4096		no-evidence	cites 8272D710
+renderer_scene/weapon_rows.h	kCallEntryShift	16	16	file:same	7/7 in 8258FF90 825DC218
+renderer_scene/weapon_rows.h	kCallEntryMask	255		no-cite	
+renderer_scene/weapon_rows.h	kCallStageStruct	8192		no-evidence	cites 837631C4
+renderer_scene/weapon_rows.h	kCallAlphaFromF1	16384		no-evidence	cites 837631C4
+renderer_scene/weapon_rows.h	kStageLrShift	24	24	file:same?	11/15 in 8258FF90 825DC218 82660628
+renderer_scene/weapon_rows.h	kHolderOffModel	76	76	file:same	2/2 in 8258E270 825DC218
+renderer_scene/weapon_rows.h	kHolderOffCount	164	164	file:same	2/2 in 825DC218
+renderer_scene/weapon_rows.h	kHolderOffLoaded	172	172	file:same	8/8 in 82660628
+renderer_scene/weapon_rows.h	kHolderOffType	176		no-evidence	cites 837631C4
+renderer_scene/weapon_rows.h	kHolderMaxKeys	18		no-evidence	cites 837631C4
+renderer_scene/weapon_rows.h	kHolderTypeLadder	4	4	file:same	18/18 in 8258E270 8258FF90 82590ED8
+renderer_scene/weapon_rows.h	kStagePachCap	64	64	file:same	4/5 in 8258E270 825DC218
+renderer_scene/weapon_rows.h	kSlotFlagStage	4	4	file:same	18/18 in 8258E270 8258FF90 82590ED8
+renderer_scene/weapon_rows.h	kWantStage	512		no-cite	
+renderer_scene/weapon_rows.h	kGmIdSpan	4096		no-cite	
+renderer_scene/weapon_rows.h	kWeaponIdBelt	14		no-evidence	cites 8258FF90 82590094 825900D8
+renderer_scene/weapon_rows.h	kTitleObjOffKey	8	8	same	6/6 in 8258FF90
+renderer_scene/weapon_rows.h	kGmCtlCount	12	12	file:same	2/2 in 82590ED8 82C13A80
+renderer_scene/weapon_rows.h	kGmTableOff	2120		no-evidence	cites 8376A9A0
+renderer_scene/weapon_rows.h	kGmTableLen	512		no-evidence	cites 8376A9A0
+renderer_scene/weapon_rows.h	kGmObjOffModel	48		no-evidence	cites 8376A9A0
+renderer_scene/weapon_rows.h	kGmObjOffKey	44	44	file:same	2/2 in 8258E270
+renderer_scene/weapon_rows.h	kBloodHolderOffModel	8	8	file:same	161/165 in 8258E270 8258FF90 825DC218 82660628
+renderer_scene/weapon_rows.h	kBloodRecOff	2448		no-evidence	cites 83767DE4 837689D4
+renderer_scene/weapon_rows.h	kBloodRecStride	48		no-evidence	cites 83767DE4 837689D4
+renderer_scene/weapon_rows.h	kBloodRecCount	30		no-evidence	cites 83767DE4 837689D4
+renderer_scene/weapon_rows.h	kBloodRecOffAlpha	20		no-cite	
+renderer_scene/weapon_rows.h	kBloodRecOffColour	24	24	file:same?	11/15 in 8258FF90 825DC218 82660628
+renderer_scene/weapon_rows.h	kBloodRecOffTex	32	32	file:same?	9/13 in 825DC218 82660628 826FA7C8 82C13C88
+renderer_scene/weapon_rows.h	kOffEventModels	1228		no-cite	
+renderer_scene/weapon_rows.h	kMaxEventModels	10		no-cite	
+renderer_scene/weapon_rows.h	kWantEvent	256		no-cite	
+renderer_scene/shadow_fit_record.h	kShadowFitWrestlerBones	90		no-cite	
+renderer_scene/shadow_fit_record.h	kShadowFitStampWindow	4		no-cite	
+renderer_scene/guest_model_draw.h	kKeepRecords	600		no-cite	
+renderer_scene/guest_model_draw.h	kMaxJoinLines	16		no-cite	
+renderer_scene/stage_show.h	kStageKeyRecordsBase	6008		no-evidence	cites 824E44A8
+renderer_scene/stage_show.h	kStageSlotRecordsAt	1220		no-evidence	cites 824E7190 824E71D8
+renderer_scene/stage_show.h	kStageRecordSize	12		no-cite	
+renderer_scene/stage_show.h	kFirstArtSlot	301		no-cite	
+renderer_scene/stage_show.h	kArtSlots	4		no-cite	
+renderer_scene/stage_show.h	kFxfShown	512		no-cite	
+renderer_scene/rows_liquid.h	kScLiquidMaps	51		no-cite	
+renderer_scene/rows_liquid.h	kScLiquidItems	52		no-cite	
+renderer_scene/rows_liquid.h	kScLiquidPictures	53		no-cite	
+renderer_scene/rows_liquid.h	kSlots	32		no-cite	
+renderer_scene/rows_liquid.h	kLiquidLiveMax	16	16	file:same	4/4 in 82727F30 8279A328
+renderer_scene/rows_liquid.h	kLiquidRebuildMax	4096		no-cite	
+renderer_scene/rows_liquid.h	kLiquidRegionMax	2048		no-cite	
+renderer_scene/ui_text_ours.cpp	kVkRg32	103		no-cite	
+renderer_scene/ui_text_ours.cpp	kVkRgb32	106		no-cite	
+renderer_scene/ui_text_ours.cpp	kVkRgba32	109		no-cite	
+renderer_scene/weapon_plan.h	kStageHoldMax	30		no-evidence	cites 82C04DF0
+renderer_scene/record_frame.h	kGroupFromLabel	255		no-cite	
+renderer_scene/live_map_rope.h	kRopeMax	12		no-cite	
+renderer_scene/cam_gate.h	kSceneDrawn	4	4	file:same	9/9 in 823C8548 82C2FA10
+renderer_scene/cam_gate.h	kStageShownOff	1176		no-cite	
+renderer_scene/cam_gate.h	kCharSlotsN	9		no-cite	
+renderer_scene/cam_gate.h	kCharNodeOn	1208	1144	file:changed	2/2 in 823CBC50 8251E510
+renderer_scene/cam_gate.h	kCharGateA	224		no-cite	
+renderer_scene/cam_gate.h	kCharGateB	232		no-cite	
+renderer_scene/light_install.h	kInstallOverrideId	10010		no-cite	
+renderer_adapter/skips_auto.h	kWarmFrames	8		no-cite	
+renderer_adapter/live.cpp	kMaxCatchUp	16	16	file:same	22/22 in 827EEAE0 82812E90 82813EB0 82BF22C8
+renderer_adapter/live.cpp	kCatchUpTexels	64		no-cite	
+renderer_adapter/live.cpp	kMaxPicJobs	4	4	file:same	17/17 in 82813EB0 82BF22C8
+renderer_adapter/origin_intern.h	kChunkBits	12	12	file:same	3/3 in 82BDED40
+renderer_adapter/origin_intern.h	kMaxLabelWidgets	4096		no-cite	
+renderer_adapter/origin_intern.h	kLabelUnitsRun	512		no-evidence	cites 82BD06B8 82C7C5C8 82BC3518 82BC8180
+renderer_adapter/origin_intern.h	kLabelUnits	40		no-cite	
+renderer_adapter/origin_intern.h	kMaxRuns	8192		no-cite	
+renderer_adapter/geo_forget_test.cpp	kKeep	600		no-cite	
+renderer_adapter/geo_forget_test.cpp	kThresholdMs	5		no-cite	
+renderer_adapter/prelight_compute.h	kStripW	384		no-cite	
+renderer_adapter/prelight_compute.h	kStripH	64		no-cite	
+renderer_adapter/prelight_compute.h	kFace	64		no-cite	
+renderer_adapter/prelight_compute.h	kFaces	6		no-cite	
+renderer_adapter/prelight_compute.h	kTagGroups	8		no-cite	
+renderer_adapter/prelight_compute.h	kMaxGroups	5		no-cite	
+renderer_adapter/prelight_compute.h	kVertices	726		no-cite	
+renderer_adapter/prelight_compute.h	kIndices	1380		no-cite	
+renderer_adapter/prelight_compute.h	kVertexBytes	726		no-cite	
+renderer_adapter/prelight_compute.h	kIndexBytes	1380		no-cite	
+renderer_adapter/d3_guest_core.h	kMaxCalls	4	4	file:same	120/120 in 82BB4AE0 82BB4B98 82BD7B50 82BD8680
+renderer_adapter/d3_guest_core.h	kMaxRingCalls	16	16	file:same	111/111 in 82BD7B50 82BDED40 82BF22C8 82BF9878
+renderer_adapter/d3_guest_core.h	kMaxCasterPlaneCalls	16	16	file:same	111/111 in 82BD7B50 82BDED40 82BF22C8 82BF9878
+renderer_adapter/d3_guest_core.h	kCallSlots	16	16	file:same	111/111 in 82BD7B50 82BDED40 82BF22C8 82BF9878
+renderer_adapter/d3_guest_core.h	kPlaneMaxParts	32	32	same	1/1 in 82BF22C8
+renderer_adapter/dead_work.h	kPhantomFrame	10		no-cite	
+renderer_adapter/d3_binder.h	kRetireFrames	8	8	file:same	8/8 in 82C01FE0
+renderer_adapter/d3_binder.h	kFreezeFrames	16	16	file:same	64/64 in 82C01FE0
+renderer_adapter/prelight_layered.h	kStripW	384		no-cite	
+renderer_adapter/prelight_layered.h	kStripH	64		no-cite	
+renderer_adapter/prelight_layered.h	kFace	64		no-cite	
+renderer_adapter/prelight_layered.h	kFaces	6		no-cite	
+renderer_adapter/shadows_ours.h	kStreamMapSize	512		no-cite	
+renderer_adapter/frame_shape.h	kPlanners	5		no-cite	
+renderer_adapter/d3_record.h	kPlaneMaxParts	16	16	file:same	32/32 in 82C01FE0
+renderer_adapter/d3_record.h	kCasterMaxSlots	21		no-cite	
+renderer_adapter/d3_record.h	kNoNode	255		no-cite	
+renderer_adapter/d3_record.h	kSpherePickReads	64		no-cite	
+renderer_adapter/low_levers.h	kLowShadowMapSize	256		no-cite	
+renderer_adapter/reader.h	kDevFetch	1152		no-cite	
+renderer_adapter/reader.h	kDevVsFloat	1920		no-cite	
+renderer_adapter/reader.h	kDevPsFloat	6016		no-cite	
+renderer_adapter/reader.h	kDevBoolLoop	10112		no-cite	
+renderer_adapter/reader.h	kDevVgtMax	10444		no-cite	
+renderer_adapter/reader.h	kDevVgtMin	10448		no-cite	
+renderer_adapter/reader.h	kDevReset	10456		no-cite	
+renderer_adapter/reader.h	kDevColorMask	10460		no-cite	
+renderer_adapter/reader.h	kDevBlendRgba	10464		no-cite	
+renderer_adapter/reader.h	kDevStencilBack	10492		no-cite	
+renderer_adapter/reader.h	kDevStencilFront	10496		no-cite	
+renderer_adapter/reader.h	kDevAlphaRef	10500		no-cite	
+renderer_adapter/reader.h	kDevVport	10504		no-cite	
+renderer_adapter/reader.h	kDevDepthControl	10548		no-cite	
+renderer_adapter/reader.h	kDevBlend0	10552		no-cite	
+renderer_adapter/reader.h	kDevColorControl	10556		no-cite	
+renderer_adapter/reader.h	kDevClipCntl	10564		no-cite	
+renderer_adapter/reader.h	kDevScreenTl	10424		no-cite	
+renderer_adapter/reader.h	kDevScreenBr	10428		no-cite	
+renderer_adapter/reader.h	kDevVtxCntl	10688		no-cite	
+renderer_adapter/reader.h	kDevPolyOffset	10832		no-cite	
+renderer_adapter/reader.h	kDevDecl	12240		no-cite	
+renderer_adapter/reader.h	kDevScissorOn	12288		no-cite	
+renderer_adapter/reader.h	kDevStrides	12904	12904	file:same	3/3 in 82CB1520
+renderer_adapter/reader.h	kDevIb	12812	12812	file:same	3/3 in 82CB19E0
+renderer_adapter/reader.h	kDevRt0	12816		no-cite	
+renderer_adapter/reader.h	kDevDs	12832	12832	file:same	2/2 in 82CAEA30
+renderer_adapter/reader.h	kDevTexObj	12920		no-cite	
+renderer_adapter/reader.h	kDevViewport	13024		no-cite	
+renderer_adapter/reader.h	kDevScissor	13052		no-cite	
+renderer_adapter/reader.h	kDevPs	13068		no-cite	
+renderer_adapter/reader.h	kDevVs	13072		no-cite	
+renderer_adapter/reader.h	kDevInlinePtr	13848		no-cite	
+renderer_adapter/reader.h	kDevInlineDwords	13856		no-cite	
+renderer_adapter/reader.h	kDevPresentInterval	14000		no-cite	
+renderer_adapter/reader.h	kTopoTriStrip	4	4	file:same	301/301 in 82750580 827FB540 82CA7EB8 82CA8B40
+renderer_adapter/reader.h	kTopoTriFan	5		no-cite	
+renderer_adapter/reader.h	kVkRGBA8Unorm	37		no-cite	
+renderer_adapter/reader.h	kVkRGBA8Snorm	38		no-cite	
+renderer_adapter/reader.h	kVkRGBA8Uint	41		no-cite	
+renderer_adapter/reader.h	kVkRGBA8Sint	42		no-cite	
+renderer_adapter/reader.h	kVkRGB10A2Unorm	64	64	file:same	20/20 in 82D04608
+renderer_adapter/reader.h	kVkRG16Unorm	77		no-cite	
+renderer_adapter/reader.h	kVkRG16Snorm	78		no-cite	
+renderer_adapter/reader.h	kSlowFrameMs	15	15	file:same	4/4 in 82D04608
+renderer_adapter/reader.h	kLiveGeometryKeepFrames	600		no-cite	
+renderer_adapter/reader.h	kFullReadEvery	60	60	file:same	2/2 in 82D04608
+renderer_adapter/reader.h	kExtent	8192		no-cite	
+renderer_adapter/reader.h	kSmallGeoBytes	8192		no-cite	
+renderer_adapter/reader.h	kGeoProbeEvery	32	32	file:same	40/40 in 82750580 82CA6BE0 82CA7EB8 82CA87C0
+renderer_adapter/particle_runs.h	kTopologyStrip	4	4	file:same	20/23 in 82A0D0E0 82A0DAC8 82A0E3D8
+renderer_adapter/particle_runs.h	kVertexBytes	32	32	file:same	4/4 in 82A0D0E0 82A0DAC8 82A0E3D8
+renderer_adapter/particle_runs.h	kQuadVertices	4	4	file:same	20/23 in 82A0D0E0 82A0DAC8 82A0E3D8
+renderer_adapter/particle_runs.h	kMergedStride	96		no-cite	
+renderer_adapter/particle_runs.h	kLocalWorldOffset	32	32	file:same	4/4 in 82A0D0E0 82A0DAC8 82A0E3D8
+renderer_adapter/particle_runs.h	kLocalWorldFormat	109		no-cite	
+renderer_adapter/particle_runs.h	kLocalWorldReg	228		no-cite	
+renderer_adapter/particle_runs.h	kZOffsetReg	200		no-cite	
+renderer_adapter/particle_runs.h	kSoftVertexBytes	24	24	file:same	4/4 in 82A0D0E0 82A0DAC8 82A0E3D8
+renderer_adapter/particle_runs.h	kSoftMergedStride	152	152	file:same	12/12 in 82A0D0E0 82A0DAC8 82A0E3D8
+renderer_adapter/particle_runs.h	kSoftViewOffset	88		no-cite	
+renderer_adapter/particle_runs.h	kLocalWorldViewReg	203		no-cite	
+renderer_adapter/particle_runs.h	kMaxParticlesPerDraw	16000		no-cite	
+renderer_adapter/lasting_prune.h	kMaxRects	16		no-cite	
+renderer_adapter/lasting_prune.h	kKept	255		no-cite	
+renderer_adapter/frame_handoff.h	kMaxSections	32		no-cite	
+renderer_adapter/reader_thin.h	kSlots	1024		no-cite	
+renderer_adapter/prelight_analytic.h	kStripW	384		no-cite	
+renderer_adapter/prelight_analytic.h	kStripH	64		no-cite	
+renderer_adapter/prelight_analytic.h	kFace	64		no-cite	
+renderer_adapter/prelight_analytic.h	kFaces	6		no-cite	
+renderer_adapter/prelight_analytic.h	kReaderSlot	13		no-cite	
+renderer_adapter/prelight_analytic.h	kRegisterBase	232		no-cite	
+renderer_adapter/prelight_analytic.h	kVec4	18		no-cite	
+renderer_adapter/prelight_analytic.h	kNoGroup	255		no-cite	
+renderer_adapter/prelight_analytic.h	kMaxGroups	8		no-cite	
+renderer_adapter/photo_save.h	kMaxTries	90		no-cite	
+renderer_adapter/copy_alias.h	kDirectMaxEdge	128		no-cite	
+renderer_adapter/copy_alias.h	kFullsizePixels	1280		no-cite	
+renderer_adapter/stage_mirror.h	kMaxPerRole	4	4	file:same	6/6 in 827EA098 827EA4F0
+renderer_adapter/draw_replace_hook.h	kReplaceUnset8	255		no-cite	
+renderer_adapter/names.h	kRunUnits	512		no-evidence	cites 82BD06B8
+renderer_adapter/image_content_feed.h	kMaxFeedBytes	16		no-cite	
+renderer_adapter/d3_arena.h	kStaleMs	250		no-cite	
+renderer_adapter/d3_arena.h	kMaxStates	64	64	file:same	6/6 in 82BB4AE0 82BB4B98
+renderer_adapter/d3_arena.h	kMarkerPrim	6		no-evidence	cites 82BB41E8 82001B78
+renderer_adapter/d3_arena.h	kLatchWindowMs	10000		no-cite	
+renderer_adapter/d3_arena.h	kHistory	64	64	file:same	6/6 in 82BB4AE0 82BB4B98
+renderer_adapter/d3_arena.h	kKeyedRing	256	240	file:changed	64/64 in 82BF22C8 82BF9878 82C01FE0
+renderer_adapter/d3_arena.h	kCachedMax	128		no-cite	
+renderer_adapter/d3_arena.h	kRingModelSlots	25		no-evidence	cites 836F4C74
+renderer_adapter/thin_draw.h	kProofK	32		no-cite	
+renderer_adapter/thin_draw.h	kReleaseFrames	300		no-cite	
+renderer_adapter/thin_draw.h	kProofOverdue	4		no-cite	
+renderer_adapter/slot_geo_memo.h	kSlotWays	4		no-cite	
+renderer_adapter/slot_geo_memo.h	kEntries	32		no-cite	
+renderer_adapter/plane_bake.h	kBankRows	256		no-cite	
+renderer_adapter/plane_bake.h	kPaletteFirst	76		no-cite	
+renderer_adapter/plane_bake.h	kPaletteRows	63		no-cite	
+renderer_adapter/plane_bake.h	kEyeRow	72		no-cite	
+renderer_adapter/plane_bake.h	kFadeRows	9		no-cite	
+renderer_adapter/join_ticket.h	kSlots	8		no-cite	
+renderer_adapter/draw_memos.h	kSets	128		no-cite	
+renderer_adapter/draw_memos.h	kText	48		no-cite	
+renderer_adapter/draw_memos.h	kSets	128		no-cite	
+renderer_adapter/draw_memos.h	kMaxBytes	8192		no-cite	
+renderer_adapter/bake_hook.h	kBakeBoneReg	76		no-cite	
+renderer_adapter/bake_hook.h	kBakeMaxBones	20		no-cite	
+renderer_adapter/crowd_rank.h	kTrackRadius	24		no-cite	
+renderer_adapter/map_turns.h	kWarmDrawn	8	8	file:same	6/6 in 82812E90 82BF9878 82C01FE0
+renderer_adapter/map_turns.h	kPrelightRun	4	4	file:same	26/26 in 82813EB0 82BF9878 82C01FE0
+renderer_adapter/binder.h	kFateWrestlersOurs	4	4	file:same	15/15 in 82815840 82BF22C8
+renderer_adapter/binder.h	kFateCawOurs	22		no-cite	
+renderer_adapter/binder.h	kFateUiQuadsOurs	20	20	file:same	20/20 in 827EEAE0 82BF22C8
+renderer_adapter/binder.h	kFateFrameIdentity	25		no-cite	
+renderer_adapter/binder.h	kFateFrameCut	24	24	file:same	6/6 in 82BF22C8
+renderer_adapter/binder.h	kFateDeadWork	23		no-cite	
+renderer_adapter/binder.h	kFateSmallPassesOurs	18	18	file:same	5/5 in 82BF22C8
+renderer_adapter/binder.h	kFateRimChainOurs	21		no-cite	
+renderer_adapter/binder.h	kGeometryKeepFrames	120		no-cite	
+renderer_game/readback_ours.h	kWhyCount	14		no-cite	
+renderer_game/readback_ours.h	kOtherSlots	128		no-cite	
+renderer_game/node_switch.h	kScOwnedPasses	28		no-cite	
+renderer_game/thumb_defer_off.h	kSize	128		no-cite	
+renderer_game/frame_tick.h	kDevPresentInterval	14000		no-cite	
+renderer_game/frame_tick.h	kObjFetch	28		no-evidence	cites 82CB37C0
+renderer_game/scene_kind.h	kCawSequence	76		no-evidence	cites 833979B8 839400F8
+renderer_game/scene_kind.h	kInfo	8		no-cite	
+renderer_game/scene_kind.h	kWalkBit	128		no-cite	
+renderer_game/scene_kind.h	kKindMask	7		no-cite	
+renderer_game/scene_kind.h	kCodeInputs	16		no-cite	
+renderer_game/scene_kind.h	kCodeFlat	48		no-cite	
+renderer_game/scene_kind.h	kCodes	64		no-cite	
+renderer_game/caw_portrait_core.h	kWidth	736		no-cite	
+renderer_game/caw_portrait_core.h	kHeight	1280		no-cite	
+renderer_game/caw_portrait_core.h	kTexel	4	4	file:same	2/2 in 8259FAE8
+renderer_game/caw_portrait_core.h	kCharSkeletonOff	48	48	same	22/22 in 8259FAE8
+renderer_game/caw_portrait_core.h	kStateQueueJob	4	4	file:same	2/2 in 8259FAE8
+renderer_game/caw_portrait_core.h	kWaitTicks	120		no-evidence	cites 8341C600
+renderer_game/fallback_census.h	kWindow	600		no-cite	
+renderer_game/fallback_census.h	kPendCap	4096		no-cite	
+renderer_game/scene_frame.h	kStreamHooks	16		no-cite	
+renderer_game/scene_frame.h	kSkipSlots	64		no-cite	
+renderer_game/scene_frame.h	kCensusPlaneConstantsBit	9		no-cite	
+renderer_game/caw_portrait.h	kStateOff	48		no-cite	
+renderer_game/caw_portrait.h	kTextureOff	64		no-cite	
+renderer_host/overlay_mailbox.h	kToastEachNs	5		no-cite	
+renderer_host/host_core.h	kMaxTickVblanks	8		no-cite	
+renderer_host/host_core.h	kEyeJump	200		no-cite	
+renderer_host/host_core.h	kMaxHold	60		no-cite	
+renderer_host/scene_host.h	kStrikeWhys	12		no-cite	
+renderer_host/store_progress.h	kOwnerMinFrame	120		no-cite	
+renderer_host/refused_row_note.h	kQuietFrames	30		no-cite	
+renderer_host/refused_row_note.h	kMaxKeys	12		no-cite	
+renderer/light_cubes.h	kLightCubeSize	64		no-cite	
+renderer/light_cubes.h	kLightCubeGroups	8		no-cite	
+renderer/copy_batch.h	kMaxBatch	16		no-cite	
+renderer/arena_fragments.h	kFactorSrcAlpha	6		no-cite	
+renderer/arena_fragments.h	kFactorOneMinusSrcAlpha	7		no-cite	
+renderer/depth_nostencil.h	kDepthCensusSlots	16384		no-cite	
+renderer/surface_lifecycle.h	kRetryFrames	30		no-cite	
+renderer/group_stamps.h	kGroupPoolCap	384		no-cite	
+renderer/layered_targets.h	kMaxViews	6		no-cite	
+renderer/texture_alpha.h	kUnknown	256		no-cite	
+renderer/texture_alpha.h	kSwizzleA	6		no-cite	
+renderer/half_trans.h	kFactorSrcAlpha	6		no-cite	
+renderer/half_trans.h	kCompareGreater	4		no-cite	
+renderer/half_trans.h	kCompareGreaterOrEqual	6		no-cite	
+renderer/half_trans.h	kMinTailDraws	4		no-cite	
+renderer/renderer.cpp	kBlitTag	254		no-cite	
+renderer/renderer.cpp	kChunkBits	8		no-cite	
+renderer/renderer.cpp	kMaxChunks	256		no-cite	
+renderer/renderer.cpp	kConstantRange	8192		no-cite	
+renderer/renderer.cpp	kMaxSetsPerFrame	2048		no-cite	
+renderer/renderer.cpp	kDestroyDelayFrames	12		no-cite	
+renderer/breadcrumbs.h	kFrames	8		no-cite	
+renderer/breadcrumbs.h	kSteps	320		no-cite	
+renderer/breadcrumbs.h	kBuilt	16		no-cite	
+renderer/breadcrumbs.h	kMarkerWords	512		no-cite	
+renderer/render_lean.h	kLeanHandoff	4		no-cite	
+renderer/pipeline_store.h	kMaxRecords	4096		no-cite	
+renderer/pipeline_store.h	kKeepSessions	12		no-cite	
+renderer/pipeline_store.h	kNameBytes	96		no-cite	
+renderer/api.h	kMaxColorTargets	4		no-cite	
+renderer/api.h	kFragmentTextures	16		no-cite	
+renderer/api.h	kVertexTextures	4		no-cite	
+renderer/api.h	kMaxLightCubes	5		no-cite	
+renderer/api.h	kLightCubeVec4	18		no-cite	
+renderer/api.h	kMaxVertexAttributes	16		no-cite	
+renderer/api.h	kConstantAlign	256		no-cite	
+renderer/problem.h	kMaxProblemNames	128		no-cite	
+renderer/problem.h	kMaxShortfallLines	64		no-cite	
+renderer/problem.h	kMaxNoteLines	64		no-cite	
+renderer/problem.h	kMaxShortfallKeys	4096		no-cite	
+renderer/frame_pump.h	kSlots	10		no-cite	
+renderer/colour_cuts.h	kCompareGreater	4		no-cite	
+renderer/colour_cuts.h	kCompareGreaterOrEqual	6		no-cite	
+renderer/colour_cuts.h	kFactorSrcAlpha	6		no-cite	
+renderer/colour_cuts.h	kFactorOneMinusSrcAlpha	7		no-cite	
+renderer/colour_cuts.h	kOpaqueAlpha	254		no-cite	
+renderer/shaders/spv/fx_registry.h	kMaxFragmentBlockBytes	1184		no-cite	
+renderer/player/rplay.cpp	kCompareAlways	7		no-cite	
+renderer/player/rplay.cpp	kFormatR32G32Sfloat	103		no-cite	
+renderer/player/stage_selftest.h	kBig	1024		no-cite	
+scene_live/props_light_read.h	kPropsRecOff	1312		no-cite	
+scene_live/ring_recompute_core.h	kGateOff	96	96	file:same	27/27 in 825CD8D0 825CECE0 825CF2F8
+scene_live/ring_recompute_core.h	kAltOff	100	100	file:same	77/77 in 825CCFE0 825CD8D0 825CECE0 825CF2F8
+scene_live/ring_recompute_core.h	kTableOff	104	104	file:same	53/53 in 825CD8D0 825CECE0 825CF2F8
+scene_live/ring_recompute_core.h	kEntriesOff	10692		no-cite	
+scene_live/ring_recompute_core.h	kCountsOff	29124		no-cite	
+scene_live/ring_recompute_core.h	kBufOff	29184		no-cite	
+scene_live/ring_recompute_core.h	kBufStride	8192		no-cite	
+scene_live/ring_recompute_core.h	kRowStride	64	64	file:same	24/24 in 82595CB0 825CF2F8
+scene_live/ring_recompute_core.h	kRows	128	128	file:same	23/23 in 825CF2F8
+scene_live/ring_recompute_core.h	kSides	4	4	file:same?	62/108 in 825CD8D0 825CECE0 825CF2F8
+scene_live/ring_recompute_core.h	kLayerOff	64	64	file:same	24/24 in 82595CB0 825CF2F8
+scene_live/ring_recompute_core.h	kLayerBuf	440		no-cite	
+scene_live/ring_recompute_core.h	kRecStride	80	80	file:same	3/3 in 825CD8D0
+scene_live/ring_recompute_core.h	kRecCount	96	96	file:same	27/27 in 825CD8D0 825CECE0 825CF2F8
+scene_live/ring_recompute_core.h	kPerSide	24	24	file:same	27/27 in 82595CB0 825CD8D0 825CF2F8
+scene_live/ring_recompute_core.h	kMaxDesc	128	128	file:same	23/23 in 825CF2F8
+scene_live/ring_recompute_core.h	kTableElems	64	64	file:same	24/24 in 82595CB0 825CF2F8
+scene_live/ring_recompute_core.h	kSpan	288		no-evidence	cites 8276DF28
+scene_live/ring_recompute_core.h	kSegHalf	12		no-evidence	cites 8276DF28
+scene_live/ring_recompute_core.h	kTbModelOff	44	44	file:same	8/8 in 825CD8D0 825D0340
+scene_live/ring_recompute_core.h	kPaletteOff	200	184	file:changed	26/26 in 82595CB0 825CCFE0
+scene_live/ring_recompute_core.h	kInvBindOff	224		no-evidence	cites 82595C50
+scene_live/ring_recompute_core.h	kTbCorners	4	4	file:same?	62/108 in 825CD8D0 825CECE0 825CF2F8
+scene_live/ring_recompute_core.h	kTbMaxNodes	8	8	file:same?	87/134 in 82595CB0 825CCFE0 825CD8D0 825CECE0
+scene_live/ring_recompute_core.h	kCvDescStride	12		no-evidence	cites 837632FA 82595CB0
+scene_live/ring_recompute_core.h	kCvAlphaOff	9368		no-evidence	cites 837632FA 82595CB0
+scene_live/ring_recompute_core.h	kCvOvrFlagOff	9456		no-evidence	cites 837632FA 82595CB0
+scene_live/ring_recompute_core.h	kCvOvrVecOff	9392		no-evidence	cites 837632FA 82595CB0
+scene_live/ring_recompute_core.h	kCvModelHi	36	36	same	7/7 in 82595CB0
+scene_live/ring_recompute_core.h	kCvModelLo	40	40	file:same	3/3 in 825CD8D0
+scene_live/ring_recompute_core.h	kCvCorners	4	4	file:same?	62/108 in 825CD8D0 825CECE0 825CF2F8
+scene_live/ring_recompute_core.h	kPostModelHi	48	48	same	2/2 in 825CCFE0
+scene_live/ring_recompute_core.h	kPostModelLo	52	52	file:same	72/72 in 825CECE0 825CF2F8
+scene_live/ring_recompute_core.h	kPostCorners	4	4	file:same?	62/108 in 825CD8D0 825CECE0 825CF2F8
+scene_live/ring_recompute_core.h	kSkirtFirst	332	332	file:same	48/48 in 825CF2F8 825D0340
+scene_live/ring_recompute_core.h	kSkirtCount	4	4	file:same?	62/108 in 825CD8D0 825CECE0 825CF2F8
+scene_live/ring_recompute_core.h	kSkirtMaxNodes	96	96	file:same	27/27 in 825CD8D0 825CECE0 825CF2F8
+scene_live/ring_recompute_core.h	kSkirtStateOff	1248		no-evidence	cites 82020A94 836F3928 82534768 836F3AA8
+scene_live/ring_recompute_core.h	kWholeRopes	12		no-cite	
+scene_live/ring_recompute_core.h	kWholeTurnbuckles	12		no-cite	
+scene_live/ring_recompute_core.h	kWholeCovers	12		no-cite	
+scene_live/ring_recompute_core.h	kWholePosts	4	4	file:same?	62/108 in 825CD8D0 825CECE0 825CF2F8
+scene_live/piece_link.h	kDescEntries	12		no-evidence	cites 8259EA1C 8259EA20 8259EA30 8259EA4C
+scene_live/piece_link.h	kDescEntryCount	16	16	file:same	3/3 in 8259E488 82C31CB0
+scene_live/piece_link.h	kDescCustom	144		no-evidence	cites 8259EA1C 8259EA20 8259EA30 8259EA4C
+scene_live/piece_link.h	kEntryStride	24		no-evidence	cites 8259EA1C 8259EA20 8259EA30 8259EA4C
+scene_live/piece_link.h	kEntryModel	4	4	file:same	3/3 in 82C31CB0
+scene_live/piece_link.h	kEntryPach	16	16	file:same	3/3 in 8259E488 82C31CB0
+scene_live/piece_link.h	kFaultAcceptB2	4	4	file:same	3/3 in 82C31CB0
+scene_live/piece_link.h	kFaultAnyKind	8	8	file:same	2/2 in 82BD3AB8
+scene_live/piece_link.h	kMgrDescArray	8	8	file:same	2/2 in 82BD3AB8
+scene_live/piece_link.h	kDescStride	192		no-evidence	cites 837635A4 827E4A88 827E4AA0 827E4B2C
+scene_live/piece_link.h	kDescSlots	12		no-evidence	cites 837635A4 827E4A88 827E4AA0 827E4B2C
+scene_live/piece_link.h	kDescBody	4	4	file:same	3/3 in 82C31CB0
+scene_live/piece_link.h	kDescKey	28		no-evidence	cites 837635A4 827E4A88 827E4AA0 827E4B2C
+scene_live/piece_link.h	kModelCountFlag	296	280	changed	3/3 in 82BD3AB8
+scene_live/piece_link.h	kModelCount	300	284	changed	3/3 in 82BD3AB8
+scene_live/piece_link.h	kDelegateOff	220	204	changed	8/8 in 82BD3AB8
+scene_live/piece_link.h	kFaultNoRows	16	16	file:same	3/3 in 8259E488 82C31CB0
+scene_live/piece_link.h	kFaultDrawUnposed	32		no-cite	
+scene_live/model_hooks.h	kMaxPieces	96		no-evidence	cites 823EDE50 823EDF24
+scene_live/light_index_core.h	kSlots	16		no-cite	
+scene_live/light_index_core.h	kMaxAge	1200		no-cite	
+scene_live/light_index_core.h	kMaxModels	2048		no-cite	
+scene_live/card_thin_core.h	kProofK	32		no-cite	
+scene_live/card_thin_core.h	kStaleMs	250		no-cite	
+scene_live/card_thin_core.h	kLatchWindowMs	10000		no-cite	
+scene_live/circle_points.h	kCircleSlots	9		no-evidence	cites 836F38D0
+scene_live/circle_points.h	kCharWorld	48	48	file:same?	20/30 in 82812E90
+scene_live/circle_points.h	kCharGate0	1208	1144	file:changed	10/10 in 82812E90
+scene_live/circle_points.h	kCharGate1	224	532	file:changed	10/10 in 82812E90
+scene_live/circle_points.h	kCharGate2	232	548	file:changed	10/10 in 82812E90
+scene_live/circle_points.h	kCharCompCache	3112		no-cite	
+scene_live/circle_points.h	kCharCompList	1152		no-cite	
+scene_live/circle_points.h	kCompIndices	40	40	file:same	10/10 in 82812E90
+scene_live/circle_points.h	kSkelWorldArray	192	180	file:changed	10/10 in 82812E90
+scene_live/circle_points.h	kTranslationRow	48	48	file:same?	20/30 in 82812E90
+scene_live/circle_points.h	kModCircle	22692	22692	file:same	10/10 in 827E7F00 827E9740
+scene_live/circle_points.h	kModZ	264	264	file:same	3/3 in 827E7F00
+scene_live/circle_points.h	kModW	268	268	file:same	3/3 in 827E7F00
+scene_live/circle_points.h	kModViewProj	2240		no-evidence	cites 82813228 82812E90 82812E90 82812F1C
+scene_live/circle_points.h	kCircleX	16	16	same	4/4 in 82812E90
+scene_live/circle_points.h	kGhGateOff	23156		no-evidence	cites 83763544 824E6FC8 83763544 83763544
+scene_live/circle_points.h	kGhModeOff	64		no-evidence	cites 8376AAF4 827D7578 8376AAF4
+scene_live/circle_points.h	kGhTabStride	108		no-evidence	cites 836F2C34 836F2C38 822C3440 822C3838
+scene_live/circle_points.h	kGhTabIdOff	4	4	same	1/1 in 822C3440
+scene_live/circle_points.h	kGhTabClassOff	31		no-evidence	cites 836F2C34 836F2C38 822C3440 822C3838
+scene_live/skin_data.h	kSkinForwardOff	220	204	file:changed	11/11 in 82BD3AB8 82BDB460
+scene_live/skin_data.h	kSkinNodeTableOff	296	280	file:changed	5/5 in 82BD3AB8 82BDB460
+scene_live/skin_data.h	kSkinNodeCountOff	300	284	file:changed	6/6 in 82BD3AB8 82BDB460
+scene_live/skin_data.h	kSkinDataBlockOff	12	12	file:same	3/3 in 82BDB460 82C27620
+scene_live/skin_data.h	kSkinDataCountOff	24	24	file:same	13/13 in 82BDB460 82C27620
+scene_live/skin_data.h	kSkinDataTableOff	32		no-cite	
+scene_live/skin_data.h	kSkinDataPartCountOff	16	16	file:same	13/13 in 82BDB460
+scene_live/skin_data.h	kSkinDataPartsOff	20	20	file:same	12/12 in 82BDB460
+scene_live/skin_data.h	kSkinPartStride	184		no-cite	
+scene_live/skin_data.h	kSkinDataBlockGetterOff	60	60	file:same	2/2 in 82BDB460
+scene_live/ring_rows_hook.h	kMaxCalls	512		no-cite	
+scene_live/ring_rows_hook.h	kMaxPoolNodes	8192		no-cite	
+scene_live/ring_rows_hook.h	kRing	4		no-cite	
+scene_live/part_clock_read.h	kModelPartCount	372	356	file:changed	12/12 in 82BD5A98 82BD7B50 82BDB460
+scene_live/part_clock_read.h	kModelPartData	484	468	file:changed	61/61 in 82BD5A98 82BD7B50 82BDB460
+scene_live/part_clock_read.h	kModelClockStep	248	232	file:changed	20/20 in 82BD5A98
+scene_live/part_clock_read.h	kPartStride	24	24	file:same	24/24 in 82BDB460
+scene_live/part_clock_read.h	kPartTimeOff	12	12	file:same	27/27 in 82BD5A98 82BD7B50 82BDB460
+scene_live/part_clock_read.h	kPartPeriodOff	16	16	file:same	36/36 in 82BD5A98 82BD7B50 82BDB460
+scene_live/part_clock_read.h	kMaxClockParts	1024		no-cite	
+scene_live/bake_skip_core.h	kTypes	20	20	file:same	22/22 in 827FD4C8 827FD698
+scene_live/bake_skip_core.h	kMaxCapacity	256		no-cite	
+scene_live/bake_skip_core.h	kOffCount	16	16	same	2/2 in 827FD698
+scene_live/bake_skip_core.h	kOffStructs	20	20	same	7/7 in 827FD698
+scene_live/bake_skip_core.h	kOffModelCount	960	960	file:same	9/9 in 827FD698
+scene_live/bake_skip_core.h	kOffCells	964	964	file:same	6/6 in 827FD698
+scene_live/bake_skip_core.h	kAgeBuckets	6		no-cite	
+scene_live/arena_contrib.cpp	kMaxSlotFields	4096		no-cite	
+scene_live/arena_contrib.cpp	kMaxArenas	128		no-cite	
+scene_live/screen_planes_core.h	kTitanController	16		no-evidence	cites 827F9D88 827F9D9C
+scene_live/screen_planes_core.h	kTitanSlotOfChannel	32		no-evidence	cites 827F9DBC 827F9DC4
+scene_live/screen_planes_core.h	kTitanStride	84		no-cite	
+scene_live/screen_planes_core.h	kChannels	6		no-evidence	cites 827F9D88 827F9DB0 827F9DB8
+scene_live/screen_planes_core.h	kCtrlSlots	6		no-evidence	cites 827E0018
+scene_live/screen_planes_core.h	kCtrlRecords	2144		no-evidence	cites 827DFEB8 827DFEB8 827DFED0 827E0018
+scene_live/screen_planes_core.h	kCtrlStride	32		no-evidence	cites 827DFEB8 827DFEB8 827DFED0 827E0018
+scene_live/screen_planes_core.h	kRecState	4		no-evidence	cites 827DFEB8 827DFEB8 827DFED0 827E0018
+scene_live/screen_planes_core.h	kRecMovie	28		no-evidence	cites 827DFEB8 827DFEB8 827DFED0 827E0018
+scene_live/screen_planes_core.h	kMovieDisplaySet	36		no-evidence	cites 827E0018 827E00AC
+scene_live/screen_planes_core.h	kSetCount	128		no-cite	
+scene_live/screen_planes_core.h	kSetYW	132		no-cite	
+scene_live/screen_planes_core.h	kSetYH	136		no-cite	
+scene_live/screen_planes_core.h	kSetCW	140		no-cite	
+scene_live/screen_planes_core.h	kSetCH	144		no-cite	
+scene_live/screen_planes_core.h	kSetIndex	148		no-cite	
+scene_live/screen_planes_core.h	kSetPlanes	152		no-cite	
+scene_live/screen_planes_core.h	kPlaneStride	12		no-cite	
+scene_live/screen_planes_core.h	kBufferStride	48		no-cite	
+scene_live/screen_planes_core.h	kMaxDim	4096		no-cite	
+scene_live/screen_planes_core.h	kMaxPitch	8192		no-cite	
+scene_live/screen_planes_core.h	kNonMovieFlag	60		no-evidence	cites 827F9D88 827F9DD0 827F9E04
+scene_live/screen_planes_core.h	kRing	4		no-cite	
+scene_live/screen_planes_core.h	kMaxSets	12		no-cite	
+scene_live/screen_planes_core.h	kIdleFlushFrames	60		no-cite	
+scene_live/screen_planes_core.h	kStaleFrames	90		no-cite	
+scene_live/guest_model_store.h	kIdleFrames	1800		no-cite	
+scene_live/handed_camera.h	kLiveView	1488		no-evidence	cites 836F3AA8
+scene_live/handed_camera.h	kLiveFov	1552		no-evidence	cites 836F3AA8
+scene_live/handed_camera.h	kEngineCam	256	256	same	1/1 in 82BA86B8
+scene_live/handed_camera.h	kBlockBase	48	32	changed	1/1 in 823C79A8
+scene_live/handed_camera.h	kBlockStride	656		no-evidence	cites 823C79A8 82BB3090
+scene_live/handed_camera.h	kBlockView	240		no-evidence	cites 823C79A8 82BB3090
+scene_live/handed_camera.h	kBlockFovRad	512		no-evidence	cites 823C79A8 82BB3090
+scene_live/handed_camera.h	kEffectWord	1424	1408	file:changed	10/10 in 823C79A8
+scene_live/handed_camera.h	kSlotViews	24	20	file:changed	56/56 in 823C79A8 823C8548
+scene_live/handed_camera.h	kSlotCount	28	24	file:changed	11/11 in 823C79A8 823C8548
+scene_live/handed_camera.h	kSlotIndex	32	28	file:changed	13/14 in 823C79A8 823C8548 82BA86B8
+scene_live/handed_camera.h	kSlotStride	272		no-cite	
+scene_live/handed_camera.h	kSlotMirror	176	176	file:same	10/10 in 823C79A8
+scene_live/handed_camera.h	kSlotEffect	184		no-cite	
+scene_live/guest_texture.h	kMaxReadHard	8		no-cite	
+scene_live/particle_contrib.h	kMaxParticlesPerFrame	8192		no-cite	
+scene_live/flash_hold_core.h	kHoldSlots	64		no-cite	
+scene_live/char_model_desc.h	kDescCount	12		no-cite	
+scene_live/picture_source.h	kGuardBlocks	64	64	file:same	7/7 in 825BB398 827506A0
+scene_live/picture_source.h	kMaxPictureBytes	4	4	file:same	102/102 in 822951F0 825BB398 827506A0 827E8CC8
+scene_live/stage_fx_core.h	kStageModels	6164		no-cite	
+scene_live/stage_fx_core.h	kStageMotionIds	1224		no-cite	
+scene_live/stage_fx_core.h	kSlotCount	399		no-cite	
+scene_live/stage_fx_core.h	kModelPalette	200		no-cite	
+scene_live/stage_fx_core.h	kModelWorldArray	192		no-cite	
+scene_live/stage_fx_core.h	kModelInvBind	224		no-cite	
+scene_live/stage_fx_core.h	kModelParts	824		no-cite	
+scene_live/crowd_mgr_reader.h	kGroupOff	12	12	same	2/2 in 82518340
+scene_live/crowd_mgr_reader.h	kScalePtrOff	8	8	same	2/2 in 82518340
+scene_live/crowd_mgr_reader.h	kCountPtrOff	4	4	same	2/2 in 82518340
+scene_live/crowd_mgr_reader.h	kRecStride	16		no-cite	
+scene_live/crowd_mgr_reader.h	kTypeStride	12288		no-cite	
+scene_live/crowd_mgr_reader.h	kFlagTypeStride	3072		no-cite	
+scene_live/crowd_mgr_reader.h	kRequestOff	252		no-evidence	cites 825185F4
+scene_live/crowd_mgr_reader.h	kTypes	20		no-cite	
+scene_live/crowd_mgr_reader.h	kMaxPerType	768		no-cite	
+scene_live/crowd_mgr_reader.h	kSinTableEntries	16384		no-cite	
+scene_live/guest_model_reader.h	kOffExtra	232	216	file:changed	4/4 in 82BDED40
+scene_live/guest_model_reader.h	kOffTexCount	256	240	file:changed	12/12 in 82BDED40
+scene_live/guest_model_reader.h	kOffTexKeys	260	244	file:changed	24/24 in 82BDED40
+scene_live/guest_model_reader.h	kOffVB	336	320	file:changed?	7/12 in 82BDB460 82BDED40
+scene_live/guest_model_reader.h	kOffAltOn	348	332	file:changed	2/2 in 82BDED40
+scene_live/guest_model_reader.h	kOffAltMask	352	336	file:changed	2/2 in 82BDED40
+scene_live/guest_model_reader.h	kOffIB	344	328	file:changed	2/2 in 82BDED40
+scene_live/guest_model_reader.h	kOffStride	360	344	file:changed	15/15 in 82BDB460
+scene_live/guest_model_reader.h	kOffPartCount	372	356	file:changed	15/15 in 82BDB460
+scene_live/guest_model_reader.h	kOffN0	376	360	file:changed	11/11 in 82BDB460 82BDED40
+scene_live/guest_model_reader.h	kOffN1	380	364	file:changed	9/9 in 82BDB460 82BDED40
+scene_live/guest_model_reader.h	kOffLogoCb	324		no-evidence	cites 822E6DE8 822E6CC8 82C04DF0 82C09810
+scene_live/guest_model_reader.h	kOffLogoArg	328		no-evidence	cites 822E6DE8 822E6CC8 82C04DF0 82C09810
+scene_live/guest_model_reader.h	kEditComposer	2608		no-evidence	cites 822E6DE8 822E6CC8 82C04DF0 82C09810
+scene_live/guest_model_reader.h	kCompBuf	100	100	file:same	10/10 in 82BDB460
+scene_live/guest_model_reader.h	kCompLogoSet	116		no-evidence	cites 822E6DE8 822E6CC8 82C04DF0 82C09810
+scene_live/guest_model_reader.h	kLogoSetArr	4	4	same	2/2 in 822E6CC8
+scene_live/guest_model_reader.h	kLogoEntry	8	8	same	1/1 in 822E6CC8
+scene_live/guest_model_reader.h	kDescStride	184		no-cite	
+scene_live/guest_model_reader.h	kDescPalCount	8	8	file:same	126/126 in 822E6CC8 82BDB460
+scene_live/guest_model_reader.h	kDescPal	12	12	file:same	16/16 in 82BDB460 82BDED40
+scene_live/guest_model_reader.h	kDescExtraIndex	96	96	file:same	4/4 in 82BDED40
+scene_live/guest_model_reader.h	kDescEffect	124		no-cite	
+scene_live/guest_model_reader.h	kDescParamCount	148	148	file:same	5/5 in 82BDB460
+scene_live/guest_model_reader.h	kDescParams	152	152	file:same	15/15 in 82BDB460
+scene_live/guest_model_reader.h	kMaxParts	64		no-cite	
+scene_live/guest_model_reader.h	kMaxStride	256	240	file:changed	12/12 in 82BDED40
+scene_live/guest_model_reader.h	kMaxVertexBytes	32	32	file:same	5/5 in 82BDB460
+scene_live/guest_model_reader.h	kMaxNodes	20	20	file:same	82/82 in 82BDB460 82BDED40
+scene_live/guest_model_reader.h	kMaxSamplers	6		no-cite	
+scene_live/guest_model_reader.h	kMaxOverrides	64		no-cite	
+scene_live/guest_model_reader.h	kNameBytes	16	16	file:same	85/85 in 82BDB460 82BDED40
+scene_live/guest_model_reader.h	kOvDump	12	12	file:same	16/16 in 82BDB460 82BDED40
+scene_live/guest_model_reader.h	kParamSampler	15		no-cite	
+scene_live/guest_model_reader.h	kParamCountGarbage	4096		no-cite	
+scene_live/guest_model_reader.h	kFKnown	14		no-cite	
+scene_live/guest_model_reader.h	kFDeclOnly	4096		no-cite	
+scene_live/guest_model_reader.h	kMaxRefusedProbes	8	8	file:same	126/126 in 822E6CC8 82BDB460
+scene_live/guest_model_reader.h	kForceRereadCalls	241		no-cite	
+scene_live/flash_fx_core.h	kItemCount	24	24	file:same	33/33 in 823B27F0 82C0F528
+scene_live/flash_fx_core.h	kBlockStride	896		no-cite	
+scene_live/flash_fx_core.h	kBlockColors	96		no-cite	
+scene_live/flash_fx_core.h	kYDrop	40	40	file:same	13/13 in 823B27F0
+scene_live/crowd_latch_reader.h	kPaletteBasePtr	608	764	file:changed?	6/8 in 82509CB8 82BDB460
+scene_live/crowd_latch_reader.h	kPaletteStride	1408		no-cite	
+scene_live/crowd_latch_reader.h	kWriteRingOffset	548	704	file:changed?	2/3 in 82509CB8 82BDB460
+scene_live/crowd_latch_reader.h	kReadRingOffset	544	700	file:changed?	8/11 in 82512E80 82518950 82BDB460
+scene_live/crowd_latch_reader.h	kNodeObjects	32	32	file:same	10/10 in 8276E7B0 82BDB460
+scene_live/crowd_latch_reader.h	kNodeObjectCount	52		no-cite	
+scene_live/crowd_latch_reader.h	kNodeLodWord	560	716	file:changed	7/8 in 82519508 82BDB460
+scene_live/crowd_latch_reader.h	kFloorGroupsPerLod	20	20	file:same	61/61 in 825E59F0 8276EAA0 82BDB460
+scene_live/crowd_latch_reader.h	kManagerFloorFlagMode	248	248	file:same	35/35 in 82509CB8 8276E7B0 8276EAA0 82BD30E8
+scene_live/crowd_latch_reader.h	kNodeGateOff	556	556	file:same?	7/9 in 82519508 82BDB460
+scene_live/crowd_latch_reader.h	kMgrDrawGateOff	560	716	file:changed	7/8 in 82519508 82BDB460
+scene_live/crowd_latch_reader.h	kPassGateOff0	476	632	file:changed	7/8 in 82519508 82BDB460
+scene_live/crowd_latch_reader.h	kPassGateOff1	480	636	file:changed	7/8 in 82519508 82BDB460
+scene_live/crowd_latch_reader.h	kPassGateOff2	484	468	file:changed?	8/15 in 82519508 82BDB460
+scene_live/crowd_latch_reader.h	kPropObjects	144	144	file:same	9/9 in 8276E7B0
+scene_live/crowd_latch_reader.h	kPropObjectCount	32	32	file:same	10/10 in 8276E7B0 82BDB460
+scene_live/crowd_latch_reader.h	kPropPassWord	596	596	file:same	6/6 in 82518950
+scene_live/crowd_latch_reader.h	kPropFreeBase	608	764	file:changed?	6/8 in 82509CB8 82BDB460
+scene_live/crowd_latch_reader.h	kPropFreeCount	96		no-cite	
+scene_live/crowd_latch_reader.h	kPropValidOff	6240		no-cite	
+scene_live/crowd_latch_reader.h	kPropStyleOff	6144	6144	file:same	15/15 in 82518950 82518EB8
+scene_live/crowd_latch_reader.h	kEntityField1184	1184		no-cite	
+scene_live/crowd_latch_reader.h	kEntityWord832	832	360	file:changed	15/15 in 82518950 82518EB8
+scene_live/crowd_latch_reader.h	kEntityBones	48	48	file:same	30/30 in 82518950 82518EB8 82BD30E8
+scene_live/crowd_latch_reader.h	kBoneTableOff	192	180	file:changed	58/58 in 82509CB8 82518950 82518EB8 82BD30E8
+scene_live/crowd_latch_reader.h	kSignRingBase	26049		no-evidence	cites 836F3940 82C32358 8201C26C 82518CD0
+scene_live/crowd_latch_reader.h	kHandRecStride	28	28	file:same	15/15 in 8276E7B0 82BDB460
+scene_live/crowd_latch_reader.h	kHandResBase	26165		no-evidence	cites 836F3940 82C32358 8201C26C 82518CD0
+scene_live/crowd_latch_reader.h	kHandKeyBase	26277		no-evidence	cites 836F3940 82C32358 8201C26C 82518CD0
+scene_live/crowd_latch_reader.h	kSceneCamView	1488		no-cite	
+scene_live/crowd_latch_reader.h	kHandSlots	6		no-cite	
+scene_live/crowd_latch_reader.h	kHandSlotRecStride	3580		no-cite	
+scene_live/crowd_latch_reader.h	kHandSlotIdOff	780		no-cite	
+scene_live/crowd_latch_reader.h	kHandSlotAttireOff	724		no-cite	
+scene_live/crowd_latch_reader.h	kHandDataStride	3376		no-cite	
+scene_live/crowd_latch_reader.h	kHandDataHalfBase	98		no-cite	
+scene_live/crowd_latch_reader.h	kHandMaxH	19		no-cite	
+scene_live/crowd_hooks.h	kTypeStride	12288		no-cite	
+scene_live/crowd_hooks.h	kMembersPerType	768		no-cite	
+scene_live/crowd_hooks.h	kPaletteBasePtr	608	764	changed	3/3 in 82509CB8
+scene_live/crowd_hooks.h	kPaletteStride	1408		no-cite	
+scene_live/crowd_hooks.h	kReadRingOffset	544	700	file:changed	13/13 in 82518340 82518950
+scene_live/crowd_hooks.h	kWriteRingOffset	548	704	file:changed	6/6 in 82509CB8
+scene_live/belt_plate.h	kModelKeyCount	256		no-cite	
+scene_live/belt_plate.h	kModelKeys	260		no-cite	
+scene_live/belt_plate.h	kWrapperName	16		no-cite	
+scene_live/belt_plate.h	kMaxKeys	256		no-cite	
+scene_live/belt_plate.h	kMaxPlateBytes	64		no-cite	
+scene_live/ring_rids_pose.h	kFirstSlot	5		no-evidence	cites 82596040
+scene_live/ring_rids_pose.h	kLastSlot	44	44	same	1/1 in 82596040
+scene_live/ring_rids_pose.h	kCanvasSlot	56	56	file:same	2/2 in 82596040 825CF2F8
+scene_live/ring_rids_pose.h	kBitCover	4	4	file:same?	2/4 in 825CF2F8
+scene_live/ring_rids_pose.h	kBitPost	8	8	file:same?	7/9 in 82595CB0 825CF2F8
+scene_live/ring_rids_pose.h	kMaxNodesRope	128		no-cite	
+scene_live/ring_rids_pose.h	kMaxNodesTb	8	8	file:same?	7/9 in 82595CB0 825CF2F8
+scene_live/ring_rids_pose.h	kMaxNodesCover	96		no-cite	
+scene_live/ring_rids_pose.h	kMaxNodesPost	96		no-cite	
+scene_live/crowd_skip_core.h	kStaleMs	250		no-cite	
+scene_live/crowd_skip_core.h	kGroupReadMs	2000		no-evidence	cites 8276EAA0
+scene_live/crowd_skip_core.h	kGroups	60		no-cite	
+scene_live/draw_camera_core.h	kMaxAttempts	8	8	file:same	2/2 in 827E7F00 827E8080
+scene_live/draw_camera_core.h	kSampleEvery	300		no-cite	
+scene_live/draw_camera_core.h	kLightRecordA	304		no-evidence	cites 827E93D8 83924748 827E7DF0 82BA7DE0
+scene_live/draw_camera_core.h	kLightRecordB	1312		no-evidence	cites 827E93D8 83924748 827E7DF0 82BA7DE0
+scene_live/draw_camera_core.h	kModuleCamera	2320		no-evidence	cites 827E93D8 83924748 827E7DF0 82BA7DE0
+scene_live/draw_camera_core.h	kSlots	4		no-evidence	cites 82C3B4B8 82C3B640
+scene_live/plane_proxy.h	kWords	32		no-cite	
+scene_live/plane_proxy.h	kListOff	1176		no-cite	
+scene_live/plane_proxy.h	kCountOff	1304	1304	file:same	10/10 in 827EF070
+scene_live/plane_proxy.h	kMaxPending	8		no-cite	
+scene_live/caster_contrib.h	kStash	8		no-cite	
+scene_live/particle_source.h	kMaxCallsPerFrame	16		no-cite	
+scene_live/particle_source.h	kMaxEntryList	1024		no-evidence	cites 82254E30
+scene_live/particle_source.h	kSoftSwitchOn	32		no-cite	
+scene_live/particle_source.h	kSoftSwitchRange	36		no-cite	
+scene_live/particle_source.h	kCamObjView	176		no-evidence	cites 83929A40 82BA7748 82254E68
+scene_live/particle_source.h	kCamObjProj	240		no-evidence	cites 83929A40 82BA7748 82254E68
+scene_live/particle_source.h	kMaxCameraSlot	256		no-evidence	cites 83929A40 82BA7748 82254E68
+scene_live/weapon_rows_core.h	kMaxCalls	256		no-cite	
+scene_live/weapon_rows_core.h	kMaxPoolNodes	4096		no-cite	
+scene_live/weapon_rows_core.h	kWeaponMaxNodes	1024		no-evidence	cites 82BD3AB8 82C04DF0 82C0A038 82C0A04C
+scene_live/weapon_rows_core.h	kRing	4		no-cite	
+scene_live/weapon_rows_core.h	kPubSlots	128		no-cite	
+scene_live/weapon_rows_core.h	kShadowLightRecordB	1312		no-evidence	cites 83929A48 83929A40 83924748 83929A48
+scene_live/change_colour.h	kOffSwitch	604		no-cite	
+scene_live/change_colour.h	kOffCallback	324		no-cite	
+scene_live/change_colour.h	kOffCallbackArg	328		no-cite	
+scene_live/change_colour.h	kOffState	20		no-cite	
+scene_live/change_colour.h	kOffColours	92		no-cite	
+scene_live/change_colour.h	kStateEditing	10		no-cite	
+scene_live/change_colour.h	kColours	16		no-cite	
+scene_live/change_colour.h	kColourBytes	48		no-cite	
+scene_live/change_colour.h	kAgeFrames	60		no-cite	
+scene_live/change_colour.h	kMaxKeys	4096		no-cite	
+scene_live/change_colour.h	kMaxPending	64		no-cite	
+scene_live/particle_guest_sprites.h	kMaxEntries	256		no-cite	
+scene_live/crowd_floor.h	kFloorGroupCount	20	20	file:same	18/18 in 8276EAA0
+scene_live/card_thin_hook.h	kRecordSkipKnockOut	128		no-cite	
+scene_live/card_thin_hook.h	kRecordSkipObsKnockOut	256		no-cite	
+scene_live/liquid_hook.h	kMapEnable	2572	2572	file:same	6/6 in 82799A70 8279ACD8
+scene_live/liquid_hook.h	kMapLiveCount	88		no-cite	
+scene_live/liquid_hook.h	kMapLiveHead	92	92	file:same	9/9 in 82799B60 8279ACD8
+scene_live/liquid_hook.h	kMapClear	136	136	file:same	15/15 in 82727F30 82799A70 8279ACD8
+scene_live/liquid_hook.h	kMapAlt	200	200	file:same	7/7 in 82727F30 8279AC78
+scene_live/liquid_hook.h	kMapWidth	124	124	file:same	50/50 in 82799B60 8279A328 8279ACD8
+scene_live/liquid_hook.h	kMapHeight	128	128	file:same	50/50 in 82799B60 8279A328 8279ACD8
+scene_live/liquid_hook.h	kMapLevels	132	132	file:same	64/64 in 82799B60 8279A328
+scene_live/liquid_hook.h	kMapChar	48	496	file:changed	15/17 in 82799A70 8279A328
+scene_live/liquid_hook.h	kMapResources	152		no-evidence	cites 82726170
+scene_live/liquid_hook.h	kCharSkeleton	48	496	file:changed	15/17 in 82799A70 8279A328
+scene_live/liquid_hook.h	kCharDimA	5076		no-cite	
+scene_live/liquid_hook.h	kCharDimB	5072		no-cite	
+scene_live/liquid_hook.h	kItemBytes	160		no-cite	
+scene_live/liquid_hook.h	kItNext	8	8	file:same	31/31 in 82798748 8279A328
+scene_live/liquid_hook.h	kItType	20		no-cite	
+scene_live/liquid_hook.h	kItState	60	60	file:same	7/7 in 82727F30
+scene_live/liquid_hook.h	kItTex	64	72	file:changed	15/16 in 82798748 8279A328
+scene_live/liquid_hook.h	kItLocal	80		no-cite	
+scene_live/liquid_hook.h	kItWorld	112		no-cite	
+scene_live/liquid_hook.h	kItRect	128	128	file:same	50/50 in 82799B60 8279A328 8279ACD8
+scene_live/liquid_hook.h	kItPass	144		no-cite	
+scene_live/liquid_hook.h	kMapPool	84	84	same	1/1 in 8279A328
+scene_live/liquid_hook.h	kMapSweatStart	72	64	changed	1/1 in 8279A328
+scene_live/liquid_hook.h	kMapSweatCount	64	72	changed	1/1 in 8279A328
+scene_live/liquid_hook.h	kMapEntries	76		no-evidence	cites 8279A328 82798A50 82727178
+scene_live/liquid_hook.h	kMapRegionLists	160		no-evidence	cites 8279A328 82798A50 82727178
+scene_live/liquid_hook.h	kEntryBytes	20		no-cite	
+scene_live/liquid_hook.h	kEntTex	8	8	file:same	31/31 in 82798748 8279A328
+scene_live/liquid_hook.h	kEntDirty	12	12	file:same	32/32 in 82727F30 8279A328
+scene_live/liquid_hook.h	kEntFlag	16	16	file:same	32/32 in 82727F30 8279A328
+scene_live/liquid_hook.h	kRegionBytes	20		no-cite	
+scene_live/liquid_hook.h	kRegionCorners	4	4	file:same	17/17 in 82727F30 8279A328
+scene_live/liquid_hook.h	kListCount	4	4	file:same	17/17 in 82727F30 8279A328
+scene_live/liquid_hook.h	kListRecords	8	8	file:same	31/31 in 82798748 8279A328
+scene_live/liquid_hook.h	kAltPage	64	72	changed	5/5 in 8279A328
+scene_live/liquid_hook.h	kLoop1PerCall	63		no-evidence	cites 8279A328 8279A6F4 8279A7D0 8279A8B0
+scene_live/liquid_hook.h	kWrapperHeader0	80		no-evidence	cites 82BD4288
+scene_live/liquid_hook.h	kWrapperHeader1	88		no-evidence	cites 82BD4288
+scene_live/liquid_hook.h	kWrapperHeader2	84	84	file:same	18/18 in 82727F30 8279A328
+scene_live/liquid_hook.h	kMaxMaps	16	16	file:same	32/32 in 82727F30 8279A328
+scene_live/liquid_hook.h	kRing	8	8	file:same	31/31 in 82798748 8279A328
+scene_live/liquid_hook.h	kCacheMax	512		no-cite	
+scene_live/liquid_hook.h	kResendFrames	1800		no-cite	
+scene_live/sphere_hook.h	kOffReady	36	36	file:same	16/16 in 826DF8E0
+scene_live/sphere_hook.h	kOffCount	40	40	file:same	24/24 in 826DF8E0
+scene_live/sphere_hook.h	kOffChar	32	32	file:same	27/27 in 826DF8E0 82BCC888
+scene_live/sphere_hook.h	kOffTable	44	44	file:same	72/72 in 826DF8E0
+scene_live/sphere_hook.h	kOffP	48	48	file:same	72/72 in 826DF8E0
+scene_live/sphere_hook.h	kOffV	52	52	file:same	32/32 in 826DF8E0
+scene_live/sphere_hook.h	kCharSkeleton	48	48	file:same	72/72 in 826DF8E0
+scene_live/sphere_hook.h	kRowBytes	52	52	file:same	32/32 in 826DF8E0
+scene_live/sphere_hook.h	kRowNodeA	8	8	file:same	140/140 in 826DF8E0 82BCC888
+scene_live/sphere_hook.h	kRowNodeB	12	12	file:same	40/40 in 826DF8E0
+scene_live/sphere_hook.h	kMaxRows	64		no-cite	
+scene_live/sphere_hook.h	kRing	8	8	file:same	140/140 in 826DF8E0 82BCC888
+scene_live/light_state_hook.h	kRecordSize	2208		no-cite	
+scene_live/light_state_hook.h	kMaxSlot	16		no-cite	
+scene_live/light_state_hook.h	kMaxStates	64		no-cite	
+scene_live/light_state_hook.h	kMaxRefs	8192		no-cite	
+scene_live/light_state_hook.h	kObjTable	8192		no-cite	
+scene_live/light_state_hook.h	kRing	4		no-cite	
+scene_live/light_state_hook.h	kUsedA	1168		no-cite	
+scene_live/light_state_hook.h	kUsedB0	2144		no-cite	
+scene_live/light_state_hook.h	kUsedB	64		no-cite	
+scene_live/light_latch_board.h	kKeep	6		no-cite	
+scene_live/page_skip_core.h	kEditorArena	66		no-cite	
+scene_live/page_skip_core.h	kEditorSequence	76		no-cite	
+scene_live/post_settings.h	kBytes	4	4	file:same	10/10 in 82C292D0 82C29818 82C2A540 82C2A6E0
+scene_live/post_settings.h	kDisplayW	1280		no-evidence	cites 83929A68
+scene_live/post_settings.h	kDisplayH	720		no-evidence	cites 83929A68
+scene_live/slot_light_token.h	kDefaultSlotSet	100		no-cite	
+scene_live/slot_light_token.h	kDefaultFilledSlots	399		no-cite	
+scene_live/guest_tex_dirty.h	kSlots	1024		no-cite	
+scene_live/guest_tex_dirty.h	kProbe	8		no-cite	
+scene_live/arena_id_core.h	kMaxArenaId	400		no-cite	
+scene_live/arena_id_core.h	kStageArenaIdOffset	1216		no-evidence	cites 824E55B0 824E560C
+scene_live/crowd_snapshot_core.h	kSingleHiddenLod	4		no-cite	
+scene_live/crowd_snapshot_core.h	kSingleHiddenScreen	6		no-evidence	cites 8276E2C0
+scene_live/guest_model_contrib.h	kMaxRefusedLines	96		no-cite	
+scene_live/guest_model_contrib.h	kMaxOvDumpLines	8		no-cite	
+scene_live/ring_rows_core.h	kModelAlphaOffset	252	236	changed	1/1 in 82C13C88
+scene_live/ring_rows_core.h	kPaletteOffset	200		no-cite	
+scene_live/ring_rows_core.h	kFirstRowReg	76		no-cite	
+scene_live/ring_rows_core.h	kLastRowReg	138		no-cite	
+scene_live/ring_rows_core.h	kExpectedAltPosts	8	8	file:same?	8/14 in 825CF2F8 82BD3AB8
+scene_live/arena_world.h	kFirstPlaced	390		no-cite	
+scene_live/arena_world.h	kLastPlaced	397		no-cite	
+scene_live/crowd_flip_count.h	kTypes	20		no-cite	
+scene_live/crowd_flip_count.h	kMaxPerType	768		no-cite	
+scene_live/crowd_flip_count.h	kCardClass	4		no-cite	
+scene_live/plane_hook.h	kMaxPending	512		no-cite	
+scene_live/plane_hook.h	kFileRows	64		no-cite	
+scene_live/walk_single.h	kTableOff	136		no-cite	
+scene_live/walk_single.h	kBlockScaleX	16	16	same	3/3 in 82BCEC58
+scene_live/plane_eye_read.h	kPeVecOff	768		no-cite	
+scene_live/plane_eye_read.h	kPeAngleOff	896		no-cite	
+scene_live/plane_eye_read.h	kPePlanePosOff	1440		no-cite	
+scene_live/model_file_note.h	kMaxReaders	256		no-cite	
+scene_live/caster_core.h	kPlaneNodeWindow	96		no-cite	
+scene_live/caster_core.h	kPaletteOffset	200	184	file:changed	14/14 in 82BF22C8 82BF9878 82C01FE0
+scene_live/caster_core.h	kMapAOffset	408	392	changed	4/4 in 82C01FE0
+scene_live/caster_core.h	kMaxCalls	1024		no-cite	
+scene_live/caster_core.h	kMaxStates	64		no-cite	
+scene_live/caster_core.h	kRing	4	4	file:same	168/168 in 82BD8A60 82BF22C8 82BF9878 82C01FE0
+scene_live/caster_core.h	kDepthOffset0	300	300	same	2/2 in 82BD8A60
+scene_live/caster_core.h	kDepthOffset1	304	304	same	2/2 in 82BD8A60
+scene_live/caster_core.h	kPoseArrayOffset	192	180	changed	2/2 in 82C01FE0
+scene_live/caster_core.h	kPoseRowOffset	48	48	same	4/4 in 82C01FE0
+scene_live/caster_core.h	kNodeBlock	8	8	file:same	24/24 in 82BD8A60 82BF22C8 82BF9878 82C01FE0
+scene_live/prop_colour.h	kOffSwitch	604		no-cite	
+scene_live/prop_colour.h	kOffCallback	324		no-cite	
+scene_live/prop_colour.h	kOffCallbackArg	328		no-cite	
+scene_live/prop_colour.h	kOffState	20		no-cite	
+scene_live/prop_colour.h	kOffMaskLoaded	100		no-cite	
+scene_live/prop_colour.h	kOffColours	128		no-cite	
+scene_live/prop_colour.h	kColours	4		no-cite	
+scene_live/prop_colour.h	kColourBytes	12		no-cite	
+scene_live/prop_colour.h	kBlockId	4		no-evidence	cites 833A1758
+scene_live/prop_colour.h	kBlockColours	16		no-evidence	cites 833A1758
+scene_live/prop_colour.h	kBlockStride	16		no-evidence	cites 833A1758
+scene_live/prop_colour.h	kAgeFrames	60		no-cite	
+scene_live/prop_colour.h	kMaxKeys	4096		no-cite	
+scene_live/prop_colour.h	kMaxPending	64		no-cite	
+scene_live/light_latch.h	kCharSlots	9		no-evidence	cites 836F38D0 82812E90 82812E90 82813224
+scene_live/light_latch.h	kCharSkeletonOff	48	48	same	22/22 in 8259FAE8
+scene_live/light_latch.h	kCharEmbeddedOff	3936		no-evidence	cites 8259FAE8 8259FBE4 82620488 8259FBE8
+scene_live/light_latch.h	kBlockOffset	48	48	file:same	52/54 in 8259FAE8 825CCFE0 825CF2F8 82812E90
+scene_live/light_latch.h	kRingRopeIndexOff	9584	9584	same	6/6 in 825CF2F8
+scene_live/light_latch.h	kRingFixtureIndexOff	9588	9588	same	3/3 in 825D0340
+scene_live/light_latch.h	kRingCanvasIndexOff	1232		no-evidence	cites 82608CB0 82608D30 826203E8 82608D38
+scene_live/light_latch.h	kRingSkirtIndexOff	1236		no-evidence	cites 82609290 8260931C 826203E8 82609324
+scene_live/texture_registry.h	kWrapperKind	52		no-cite	
+scene_live/texture_registry.h	kWrapperTexture	80		no-cite	
+scene_live/texture_registry.h	kHeaderFetch	28	28	file:same	2/2 in 82CA8B40
+scene_live/wrestler_contrib.h	kDefaultMinNodes	60	60	file:same	8/8 in 82BD3620
+scene_live/wrestler_contrib.h	kQuietSeenWindow	60	60	file:same	8/8 in 82BD3620
+scene_live/wrestler_contrib.h	kDrawSlots	9		no-evidence	cites 82C04DF0
+scene_live/wrestler_contrib.h	kShownToSkeleton	184	184	file:same	6/7 in 82BD30E8 82BD3620 82BD3B40
+scene_live/wrestler_contrib.h	kFaultLinkInKnown	64	64	file:same	8/8 in 82BD3620
+scene_live/wrestler_contrib.h	kFaultHairCurrentSet	8192		no-cite	
+scene_live/wrestler_contrib.h	kFaultHairAnyFrame	4096		no-cite	
+scene_live/wrestler_contrib.h	kFaultKeepStaleKnown	256	256	file:same	4/4 in 82BD3620
+scene_live/wrestler_contrib.h	kFaultHideKeepsStamps	512		no-cite	
+scene_live/wrestler_contrib.h	kFaultFlagReadUnlocked	1024		no-cite	
+scene_live/wrestler_contrib.h	kFaultDetachNeedsFresh	2048		no-cite	
+scene_live/wrestler_contrib.h	kFaultNamedFailHole	128	128	file:same	4/4 in 82BD3620
+scene_live/wrestler_contrib.h	kFaultNoWalkRefuse	16384		no-cite	
+scene_live/wrestler_contrib.h	kGuardNodes	59		no-cite	
+scene_live/wrestler_contrib.h	kMaxPending	4	4	file:same	13/15 in 8259FAE8 82BD3620 82BD3B40
+scene_live/wrestler_contrib.h	kMaxSkeletons	96		no-cite	
+scene_live/wrestler_contrib.h	kBodyHeadroom	16		no-cite	
+scene_live/wrestler_contrib.h	kPruneAfter	120	120	file:same	6/6 in 82BD30E8 82BD3620
+scene_live/wrestler_contrib.h	kKnownAge	1800		no-cite	
+scene_live/wrestler_contrib.h	kConsumerFresh	4	4	file:same	13/15 in 8259FAE8 82BD3620 82BD3B40
+scene_live/wrestler_contrib.h	kMaxBodyLinks	4	4	file:same	13/15 in 8259FAE8 82BD3620 82BD3B40
+scene_live/wrestler_contrib.h	kListSlots	4096		no-cite	
+scene_live/wrestler_contrib.h	kSlotBins	10		no-cite	
+scene_live/circle_hook.h	kSlots	9		no-evidence	cites 836F38D0
+scene_live/circle_hook.h	kMeshVertexPtr	36	36	same	3/3 in 82812E90
+scene_live/circle_hook.h	kMeshIndexPtr	40	40	same	3/3 in 82812E90
+scene_live/circle_hook.h	kMeshIndexCount	44	44	same	3/3 in 82812E90
+scene_live/circle_hook.h	kMaxPending	64		no-cite	
+scene_live/circle_hook.h	kMeshTries	4	4	file:same	110/110 in 82BB0F30 82CB19E0
+scene_live/circle_hook.h	kMeshRetryCalls	600		no-cite	
+scene_live/buffer_unlock_log.h	kRing	1024		no-cite	
+scene_live/guest_model_tex.h	kWhyNoKey	9		no-cite	
+scene_live/guest_model_tex.h	kWhyGpuCreator	10		no-cite	
+scene_live/guest_model_tex.h	kWhyEngineCube	11		no-cite	
+scene_live/guest_model_tex.h	kWhyUnclassified	12		no-cite	
+scene_live/guest_model_tex.h	kOverrideRefreshFrames	61		no-cite	
+scene_live/guest_model_tex.h	kMaxEntries	256		no-cite	
+scene_live/guest_model_tex.h	kMaxNotes	48		no-cite	
+scene_live/guest_model_tex.h	kGuardSamples	64		no-cite	
+scene_live/trace_census_core.h	kKeys	16	16	file:same	35/35 in 827F10C8 82812E90 82C0F528
+scene_live/trace_census_core.h	kEvery	600		no-cite	
+scene_live/scene_skip_nodes.h	kParticleEntrySize	432		no-cite	
+scene_live/movie_planes.h	kRing	4		no-cite	
+scene_live/movie_planes.h	kMaxSets	8		no-cite	
+scene_live/movie_planes.h	kIdleFrames	120		no-cite	
+scene_live/crowd_contrib.h	kTypes	20	20	file:same	6/6 in 8276EAA0
+scene_live/crowd_contrib.h	kPaletteNodes	22		no-evidence	cites 82509CB8
+scene_live/crowd_contrib.h	kIdCacheMax	4096		no-cite	
+scene_live/span_timer.h	kThreadWord	1048		no-cite	
+scene_live/span_timer.h	kThreadIndex	32		no-cite	
+scene_live/span_timer.h	kGDescriptors	104		no-cite	
+scene_live/span_timer.h	kGIndices	156		no-cite	
+scene_live/span_timer.h	kDescriptorStride	68		no-evidence	cites 82BB1CF8
+scene_live/span_timer.h	kTags	128		no-cite	
+scene_live/span_timer.h	kClasses	6		no-cite	
+scene_live/wrestler_hook.h	kMaxNodes	1024		no-cite	
+scene_live/arena_world_hook.h	kMaxObjects	1024		no-cite	
+scene_live/arena_world_hook.h	kRing	4		no-cite	
+scene_live/arena_world_hook.h	kMaxNode	1024		no-cite	
+scene_live/particle_reader.h	kMaxEntries	255		no-evidence	cites 82254B00
+scene_live/particle_reader.h	kMaxItemsPerEntry	64		no-evidence	cites 82254B00
+scene_live/particle_reader.h	kMaxKeysPerItem	512		no-evidence	cites 82254B00
+scene_live/particle_reader.h	kMaxTextureIndex	4096		no-cite	
+scene_live/particle_reader.h	kHalfExtentPerSize	10		no-evidence	cites 82A0C758 8218B8C0 82192140
+scene_live/car_paint.h	kStageTexList	14452		no-cite	
+scene_live/car_paint.h	kListData	4		no-cite	
+scene_live/car_paint.h	kListCount	8		no-cite	
+scene_live/car_paint.h	kWrapperName	16		no-cite	
+scene_live/car_paint.h	kMaxEntries	2048		no-cite	
+scene_live/car_paint.h	kTakeBudget	4		no-cite	
+scene_live/car_paint.h	kMgrSubCat	40		no-evidence	cites 822AB370 822A2AD4 822A3738 822A3978
+scene_live/car_paint.h	kMgrLoop	48		no-evidence	cites 822AB370 822A2AD4 822A3738 822A3978
+scene_live/car_paint.h	kMgrLoad	72		no-evidence	cites 822AB370 822A2AD4 822A3738 822A3978
+scene_live/car_paint.h	kMgrEdit	76		no-evidence	cites 822AB370 822A2AD4 822A3738 822A3978
+scene_live/car_paint.h	kMgrCopied	156		no-evidence	cites 822AB370 822A2AD4 822A3738 822A3978
+scene_live/safe_guest_pages.h	kSlots	256		no-cite	
+scene_live/safe_guest_pages.h	kMax	8		no-cite	
+scene_live/safe_guest_pages.h	kLine	128		no-cite	
+scene_live/inputs_core.h	kPageClockGroup	11	11	file:same	3/3 in 825BACE0
+scene_live/inputs_core.h	kPageEntranceOff	88	88	same	1/1 in 825BB398
+scene_live/inputs_core.h	kPageClockOff	108	108	same	1/1 in 825BB398
+scene_live/inputs_core.h	kPageRunOff	112	112	same	1/1 in 825BB398
+scene_live/inputs_core.h	kPageClockRescan	8	8	same	2/2 in 825BB398
+scene_live/inputs_core.h	kModelAlphaOff	252	252	file:same	4/5 in 82BD3620 82C13C88
+scene_live/inputs_core.h	kModelRuntimeEnd	624		no-cite	
+scene_live/inputs_core.h	kPaletteOff	200	184	changed	1/1 in 82BD3620
+scene_live/inputs_core.h	kPaletteMaxNodes	256	256	same	4/4 in 82BD3620
+scene_live/inputs_core.h	kLightBlockOff	48	48	file:same	26/27 in 823C79A8 82518950 825BB0E0 826DF8E0
+scene_live/inputs_core.h	kTrackBlockOff	148		no-cite	
+scene_live/inputs_core.h	kTrackBlockWords	50		no-cite	
+scene_live/inputs_core.h	kEntranceAct	25000		no-evidence	cites 825BACE0 825BAEAC 836F38D0 825BAECC
+scene_live/inputs_core.h	kModelBlockOff	832	360	file:changed?	1/2 in 82518950 827F8808
+scene_live/inputs_core.h	kModelPartsOff	372	372	file:same	5/5 in 827F6828
+scene_live/inputs_core.h	kBlkWideTable	1132		no-cite	
+scene_live/inputs_core.h	kBlkWideCount	1136	1136	file:same	4/4 in 827EE860
+scene_live/inputs_core.h	kBlkPartTables	1140	1140	file:same	4/4 in 827EE860
+scene_live/inputs_core.h	kBlkPartCounts	1144	1144	file:same	4/4 in 827EE860
+scene_live/inputs_core.h	kOverrideEntryBytes	20	20	file:same	7/7 in 826DF8E0 827EE860 82BD5EE0
+scene_live/inputs_core.h	kOverrideMaxEntries	64	64	file:same	20/20 in 82518950 825BACE0 825BB398 8276E7B0
+scene_live/inputs_core.h	kOverrideMaxParts	64	64	file:same	20/20 in 82518950 825BACE0 825BB398 8276E7B0
+scene_live/inputs_core.h	kOverrideMaxRows	1024		no-cite	
+scene_live/inputs_core.h	kArenaOverrideMaxRows	4096		no-cite	
+scene_live/inputs_core.h	kPlFadeOff	68	68	file:same	12/12 in 825BB398 827EE860 82C302A0
+scene_live/inputs_core.h	kPlCameraOff	1072		no-evidence	cites 827EE380 82033CBC 821F6710 827EE2C0
+scene_live/inputs_core.h	kPlFitOff	1312		no-evidence	cites 827EE380 82033CBC 821F6710 827EE2C0
+scene_live/inputs_core.h	kPlEnabledOff	40	40	same	1/1 in 827EE860
+scene_live/inputs_core.h	kPlCamHolderOff	256	256	file:same	5/5 in 827EA098 82BD3620
+scene_live/inputs_core.h	kPlaneWhyCount	11	11	file:same	3/3 in 825BACE0
+scene_live/inputs_core.h	kPlOffStructA	18		no-evidence	cites 827E3520 827E3550 827E358C 827D7368
+scene_live/inputs_core.h	kPlOffStructB	19		no-evidence	cites 827E3520 827E3550 827E358C 827D7368
+scene_live/inputs_core.h	kPlOffStructC	24	20	file:changed?	11/19 in 823C79A8 823C8548 825BACE0 825BB398
+scene_live/inputs_core.h	kPlOffMode	18576	16108	changed	7/7 in 827E3520
+scene_live/inputs_core.h	kPlSlotBase	148		no-cite	
+scene_live/inputs_core.h	kPlSlotStride	56	56	file:same	23/23 in 825BB398 826DF8E0 827EA098 827EE860
+scene_live/inputs_core.h	kPlSlots	6	6	file:same	3/3 in 825BACE0
+scene_live/inputs_core.h	kPlSlotIdOff	16	16	file:same	10/10 in 823C8548 824E5340 82509CB8 82519508
+scene_live/inputs_core.h	kPlSlotStatusOff	8	8	file:same	153/153 in 823C79A8 823C8548 824E5340 82509CB8
+scene_live/inputs_core.h	kCamView	240	240	file:same?	2/3 in 824E5340 82BD30E8
+scene_live/inputs_core.h	kCamProj	176	176	file:same?	4/7 in 823C79A8 825BACE0 827F8808 82BD30E8
+scene_live/inputs_core.h	kCamNear	500		no-cite	
+scene_live/inputs_core.h	kCamFar	504		no-cite	
+scene_live/inputs_core.h	kCamMgrView	1488		no-evidence	cites 836F3AA8 823C8548 836F3AA8
+scene_live/inputs_core.h	kCamMgrFov	1552	1536	changed	1/1 in 823C8548
+scene_live/particle_namer.h	kMaxDiagLines	8		no-cite	
+scene_live/arena_contrib.h	kStageSlotRecords	399		no-evidence	cites 824E7190 824E71C8 824E71F0 836F3940
+scene_live/arena_contrib.h	kStageSlotRecordSize	12		no-evidence	cites 824E7190 824E71C8 824E71F0 836F3940
+scene_live/arena_contrib.h	kStageSlotRecordsBase	1220		no-evidence	cites 824E7190 824E71C8 824E71F0 836F3940

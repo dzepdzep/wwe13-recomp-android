@@ -1,0 +1,195 @@
+// Generated from yCh_Reflect.fx.json by tools\renderer\compile_shaders.py. Our own shaders. Declarations only: the words are in fx_yCh_Reflect_data.inc (compiled in fx_spv_data.cpp).
+#pragma once
+#include <cstdint>
+
+extern const uint32_t kFx_yCh_Reflect_view_normal_vert[1834];
+
+extern const uint32_t kFx_yCh_Reflect_skinned_view_normal_vert[2848];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_view_normal_vert[1937];
+
+extern const uint32_t kFx_yCh_Reflect_screen_convert_view_normal_vert[1907];
+
+extern const uint32_t kFx_yCh_Reflect_skinned_shadow_view_normal_vert[2951];
+
+extern const uint32_t kFx_yCh_Reflect_skinned_screen_convert_view_normal_vert[2921];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_screen_convert_view_normal_vert[2010];
+
+extern const uint32_t kFx_yCh_Reflect_skinned_shadow_screen_convert_view_normal_vert[3024];
+
+extern const uint32_t kFx_yCh_Reflect_view_normal_velocity_vert[5301];
+
+extern const uint32_t kFx_yCh_Reflect_skinned_view_normal_velocity_vert[7243];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_view_normal_velocity_vert[5467];
+
+extern const uint32_t kFx_yCh_Reflect_screen_convert_view_normal_velocity_vert[5423];
+
+extern const uint32_t kFx_yCh_Reflect_skinned_shadow_view_normal_velocity_vert[7409];
+
+extern const uint32_t kFx_yCh_Reflect_skinned_screen_convert_view_normal_velocity_vert[7365];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_screen_convert_view_normal_velocity_vert[5589];
+
+extern const uint32_t kFx_yCh_Reflect_skinned_shadow_screen_convert_view_normal_velocity_vert[7531];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_frag[2133];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_frag_alpha[2449];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_frag[2010];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_frag_alpha[2326];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_frag[2787];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_frag_alpha[3103];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_logo_frag[2333];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_logo_frag_alpha[2645];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_camo_frag[2501];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_camo_frag_alpha[2814];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_frag[2664];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_frag_alpha[2980];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_logo_frag[2210];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_logo_frag_alpha[2522];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_camo_frag[2378];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_camo_frag_alpha[2691];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_logo_frag[2987];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_logo_frag_alpha[3299];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_camo_frag[3155];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_camo_frag_alpha[3468];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_logo_debug_frag[2517];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_logo_debug_frag_alpha[2829];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_camo_debug_frag[2685];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_camo_debug_frag_alpha[2998];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_logo_frag[2864];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_logo_frag_alpha[3176];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_camo_frag[3032];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_camo_frag_alpha[3345];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_logo_debug_frag[2394];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_logo_debug_frag_alpha[2706];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_camo_debug_frag[2562];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_camo_debug_frag_alpha[2875];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_logo_debug_frag[3177];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_logo_debug_frag_alpha[3489];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_camo_debug_frag[3345];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_camo_debug_frag_alpha[3658];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_logo_debug_frag[3054];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_logo_debug_frag_alpha[3366];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_camo_debug_frag[3222];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_camo_debug_frag_alpha[3535];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_pl_frag[2944];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_pl_frag_alpha[3260];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_pl_frag[2821];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_pl_frag_alpha[3137];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_pl_frag[3598];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_pl_frag_alpha[3914];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_logo_pl_frag[3144];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_logo_pl_frag_alpha[3456];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_camo_pl_frag[3312];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_camo_pl_frag_alpha[3625];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_pl_frag[3475];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_pl_frag_alpha[3791];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_logo_pl_frag[3021];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_logo_pl_frag_alpha[3333];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_camo_pl_frag[3189];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_camo_pl_frag_alpha[3502];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_logo_pl_frag[3798];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_logo_pl_frag_alpha[4110];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_camo_pl_frag[3966];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_camo_pl_frag_alpha[4279];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_logo_debug_pl_frag[3328];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_logo_debug_pl_frag_alpha[3640];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_camo_debug_pl_frag[3496];
+
+extern const uint32_t kFx_yCh_Reflect_env_light_camo_debug_pl_frag_alpha[3809];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_logo_pl_frag[3675];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_logo_pl_frag_alpha[3987];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_camo_pl_frag[3843];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_camo_pl_frag_alpha[4156];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_logo_debug_pl_frag[3205];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_logo_debug_pl_frag_alpha[3517];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_camo_debug_pl_frag[3373];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_env_light_camo_debug_pl_frag_alpha[3686];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_logo_debug_pl_frag[3988];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_logo_debug_pl_frag_alpha[4300];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_camo_debug_pl_frag[4156];
+
+extern const uint32_t kFx_yCh_Reflect_shadow_env_light_camo_debug_pl_frag_alpha[4469];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_logo_debug_pl_frag[3865];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_logo_debug_pl_frag_alpha[4177];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_camo_debug_pl_frag[4033];
+
+extern const uint32_t kFx_yCh_Reflect_cube_specular_shadow_env_light_camo_debug_pl_frag_alpha[4346];

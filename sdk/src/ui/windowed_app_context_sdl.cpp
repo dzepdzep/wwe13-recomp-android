@@ -72,6 +72,13 @@ bool SDLWindowedAppContext::Initialize() {
   if (!requested_driver.empty()) {
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, requested_driver.c_str());
   }
+#if REX_PLATFORM_ANDROID
+  // S105 A10: SDL 3.5.0 (pin 8bf3b72) on Android busy-loops SDL_WaitEvent: every pass pushes a poll sentinel whose add
+  // posts a lifecycle WAKE that the next pump takes at once (libsdl-org/SDL #16713, fixed by 8dc8694). It pegged the
+  // SDLThread (this UI loop). Sentinel off = the wait blocks. Drop when the SDL pin passes 8dc8694.
+  SDL_SetHint(SDL_HINT_POLL_SENTINEL, "0");
+  REXLOG_INFO("Android: SDL poll sentinel off (SDL #16713 busy-wait workaround)");
+#endif
   if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
     REXLOG_ERROR("SDL_InitSubSystem(SDL_INIT_VIDEO) failed: {}", SDL_GetError());
     return false;

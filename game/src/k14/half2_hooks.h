@@ -266,6 +266,9 @@ inline void AroundWriter(uint32_t kind, PPCContext& ctx, uint8_t* base) {
 #include "d3d_noring.h"        // Session 87 stage 2 (2a / 2b): no ring for the scene (hooks 0x82B9AE20, 0x82B9E030, 0x82B9DEF0, 0x82B9DA10)
 #include "d3d_textures.h"      // Session 87 stage 4: texture objects (registry hooks; the draw writers above call d3d_tex::OnDraw), glued last
 #include "renderer_adapter/reader.h"  // Session 100: the adapter reader (the one guarded call in each hook below)
+#if defined(WWE13_K14_READER) && WWE13_K14_READER
+#include "../../k14rdr/src/thumb_defer.h"  // WWE13: lane 232 deferred thumbnails (2K14 includes it from its app header)
+#endif
 #include "owner_timing.h"            // Session 100 (strip-360 B4/B5): owner mode answers fences, interrupts and flips itself
 
 REX_EXTERN(__imp__sub_82B99500);
