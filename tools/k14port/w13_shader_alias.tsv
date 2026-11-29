@@ -7,9 +7,14 @@
 2C022659F16A4B6B	yCh_skin_cube_specular_shadow_bss_sweat_fragment	0.967	yCh_skin_cube_specular_shadow_bss_blood_tint_sweat_blood_fragment 0.923
 46942CA06E0EF860	yCh_skin_cube_specular_shadow_wrinkles_bss_blood_tint_sweat_blood_fragment	0.970	yCh_skin_cube_specular_shadow_bss_blood_tint_sweat_blood_fragment 0.919
 C48DB2B31A4425A5	yCh_gear_cube_specular_shadow_blood_blood_bump_fragment	0.976	yCh_cloth_cube_specular_shadow_pl_fragment 0.908
+# (2026-11-29, owner-mode demos: the muscle-flex skins)
+60A560EF9F2E67A7	yCh_skin_flex_muscle_cube_specular_shadow_bss_blood_tint_sweat_blood_fragment	0.970	yCh_skin_flex_muscle_cube_specular_shadow_bss_sweat_fragment 0.929
+C8CC36833B9D2E9F	yCh_skin_flex_muscle_cube_specular_shadow_bss_sweat_fragment	0.970	yCh_skin_flex_muscle_cube_specular_shadow_bss_blood_tint_sweat_blood_fragment 0.929
 #
 # By hand (the tool scores them 0.50-0.65: 2K14's yRect also reads fUseProjMatrix / matProj at c28-c32). Decoded microcode: a 2D quad,
 # pixel position -> NDC through c0 (PosScale) and c255, colour c1 (Color); 2AD3 also passes a UV. 2AD3 draws the crowd sprites
 # (~80 draws a frame in a match) and the menus' 2D; D7B1 untextured rects.
-2AD35AE2F91E8376	yRect_texcoord_vertex	hand
-D7B13A1DE5C5BE76	yRect_base_vertex	hand
+# zero=28-32: WWE '13's quads never read 2K14's fUseProjMatrix / matProj (c28-c32); in a match the 3D scene leaves values there and
+# the aliased yRect placed the HUD off the screen (owner mode, 2026-11-29). The reader feeds them as 0 for these two programs.
+2AD35AE2F91E8376	yRect_texcoord_vertex	hand	zero=28-32
+D7B13A1DE5C5BE76	yRect_base_vertex	hand	zero=28-32

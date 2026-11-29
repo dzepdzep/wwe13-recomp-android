@@ -13,6 +13,7 @@
 
 #include "../thread_name.h"  // S102 H1
 #include "w13_shader_dump.h"  // WWE '13 port: wwe13_k14_shader_dump_dir
+#include "w13_shader_alias.h"  // WWE '13 port: zero= registers of aliased programs (PushBanks)
 #include "../dev_build.h"    // S103 P4F: wwe2k14::IsDevBuild()
 #include "../start_settings.h"   // S103 SPB: ApplyStartSettings / PlayerQuality (both start paths)
 #include "../renderer_game/scene_frame.h"   // S103 SPB review L2: scene_frame::g_mode_cvar (cleared when the start fails)
@@ -5167,6 +5168,14 @@ inline uint32_t PushBanks(uint8_t* base, uint32_t dev, const VertexShaderInfo* v
       lc.lits.clear();
       c.bd.OnLitRebuild();  // S102 T12: the literal table changed (same block as the clear that starts the rebuild)
       if (vs_lit) LiteralList(base, vs_lit + 872, key[2], lc.lits);
+      // WWE '13 port: registers an aliased program never reads but its 2K14 variant does (w13_shader_alias.h zero=) read as 0, as literals
+      // after the shader's own (a later entry wins). Keyed with the vertex shader object like the rest of this cache.
+      if (vs_lit && vs) {
+        if (const auto* zero = rdr_adapter::w13_shader_alias::ZeroRegisters(vs->original_hash)) {
+          for (uint32_t r = zero->first; r <= zero->last; ++r)
+            for (uint32_t k = 0; k < 4; ++k) lc.lits.push_back(LitEntry{r * 4 + k, 0u});
+        }
+      }
       if (ps_lit) LiteralList(base, ps_lit + 40, key[3], lc.lits);
       lc.mask[0] = lc.mask[1] = 0;
       uint32_t count[2][64] = {};

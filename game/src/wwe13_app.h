@@ -21,6 +21,15 @@
 #include "scene_resolution.h"
 #include "shader_cache_seed.h"
 
+#if defined(WWE13_K14_READER)
+// 2K14's owner mode (--wwe2k14_rdr_owner): their renderer (the live reader, k14rdr) draws and presents to the window, the SDK's
+// presentation is detached and its command processor only answers the game's fences and flips (gpu_no_draw). The glue below is
+// 2K14's wwe2k14_app.h (android-v0.4.4) OnPreSetup / OnPostSetup owner blocks, stream build, without the 2K14-only extras.
+#include <rex/ui/window.h>
+#include "../k14rdr/src/android_surface_events.h"
+#include "../k14rdr/src/renderer_game/owner_globals.h"
+#endif
+
 namespace rex::ui { class ImGuiDialog; class ImGuiDrawer; }
 namespace wwe13 {
 rex::ui::ImGuiDialog* CreateModsHint(rex::ui::ImGuiDrawer* drawer);
@@ -46,6 +55,14 @@ class Wwe13App : public rex::ReXApp {
 
   void OnPreSetup(rex::RuntimeConfig& config) override {
     (void)config;
+#if defined(WWE13_K14_READER)
+    if (K14Owner()) {
+      config.present_detached = true;
+      rex::cvar::SetFlagByName("wwe2k14_rdr_capture", "true");
+      rex::cvar::SetFlagByName("wwe2k14_rdr_live", "true");
+      REXLOG_INFO("[rdr][owner] owner mode: 2K14's renderer presents; the SDK's presentation is detached");
+    }
+#endif
     wwe13::InitializeSceneResolutionOption();
     wwe13::InitializeEdramTilesForSceneResolution();
     wwe13::InitializeSceneAaOption();
@@ -57,6 +74,33 @@ class Wwe13App : public rex::ReXApp {
     wwe13::ApplyNativeRendererSettings();
     wwe13::StartFrameStats();
   }
+
+#if defined(WWE13_K14_READER)
+  void OnPostSetup() override {
+    if (!K14Owner()) return;
+    if (window()) {
+      // The window the new renderer presents to; on Android its ANativeWindow is replaced after the background, so the swapchain asks
+      // for the current one (g_owner_window_source) and follows SDL's app-state events.
+      wwe2k14::rdr_reader::g_owner_window = window()->GetNativeWindowHandle();
+#if defined(__ANDROID__)
+      wwe2k14::rdr_reader::g_owner_window_source = [](void* user) -> void* {
+        return static_cast<rex::ui::Window*>(user)->GetNativeWindowHandle();
+      };
+      wwe2k14::rdr_reader::g_owner_window_source_user = window();
+#endif
+      wwe2k14::android_surface_events::Install();
+      REXLOG_INFO("[rdr][owner] window {} handed to the new renderer", wwe2k14::rdr_reader::g_owner_window);
+    } else {
+      REXLOG_ERROR("[rdr][owner] no window: the new renderer has nothing to present to");
+    }
+    // The old path keeps answering the game's fences and flips but draws nothing. Here, not in OnPreSetup: the GPU plugin that
+    // defines the switch is loaded after OnPreSetup. Left alone if set on the command line.
+    if (rex::cvar::GetFlagSource("gpu_no_draw") == rex::cvar::Source::kDefault) {
+      const bool set = rex::cvar::SetFlagByName("gpu_no_draw", "true");
+      REXLOG_INFO("[rdr][owner] the old path draws nothing (gpu_no_draw {})", set ? "on" : "NOT FOUND: the old path still draws");
+    }
+  }
+#endif
 
   void OnCreateDialogs(rex::ui::ImGuiDrawer* drawer) override { mods_hint_.reset(wwe13::CreateModsHint(drawer)); }
 
@@ -71,6 +115,9 @@ class Wwe13App : public rex::ReXApp {
   }
 
  private:
+#if defined(WWE13_K14_READER)
+  static bool K14Owner() { return rex::cvar::GetFlagByName("wwe2k14_rdr_owner") == "true"; }
+#endif
   std::unique_ptr<rex::ui::ImGuiDialog> mods_hint_;
   std::filesystem::path game_data_root_;
   std::filesystem::path user_data_root_;

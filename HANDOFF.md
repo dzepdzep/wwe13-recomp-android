@@ -86,6 +86,19 @@ device yet. How it was built (Linux; on the PC this needs WSL, which is not set 
   "not selected" dialog vs create), compare with real XAM's answer for a missing save on a selected device (and the selector's
   content_flags 0x100). Run with `--log_level=debug` (the `[content]` lines), inject buttons via `sendevent /dev/input/event9`.
   Workaround meanwhile: put a save on the device (launcher SAVES import / backup restore).
+- **Owner mode WIRED (step 4 of next steps, first picture):** `--wwe2k14_rdr_owner=true` (reader builds) now makes 2K14's renderer
+  draw AND present: `wwe13_app.h` OnPreSetup (present_detached, capture + live on) and OnPostSetup (g_owner_window + Android window
+  source, `k14rdr/src/android_surface_events.h` copied unchanged, gpu_no_draw). 2K14's shipping (stream) build presents through the
+  same live reader WWE '13 already runs, so renderer_host/ is not needed. Flip 2 demo, with `--wwe13_k14_shader_alias=<tools/k14port/
+  w13_shader_alias.tsv on the device>`: title 60 fps; match **51-55 fps** shown (our renderer 37-48), its GPU ~10.9 ms a frame;
+  0 draws missing a shader; wrestlers, crowd, arena, referee, HUD ("DEMO", "Press START") all drawn; no crash in 6 runs.
+  Fixed on the way: two more skins aliased (60A560EF9F2E67A7, C8CC36833B9D2E9F); the HUD was off the screen in matches because the
+  aliased yRect reads 2K14's fUseProjMatrix / matProj (c28-c32), which WWE '13's quads never set (left over from the 3D scene): alias
+  rows take `zero=28-32` (w13_shader_alias.h), fed as literal 0 by reader.h PushBanks. Still open in owner mode: movies black (plane
+  flush 0x827FB540 unmapped), no ImGui overlays (FPS counter, dialogs: overlay_drawer.h ~180 lines from 2K14), menus past the title
+  untested (save loop), owner_timing still the 8-line stub (2K14's is ~1,500 lines), and frame time beyond the GPU (51-55, not 60).
+  New skins in other matches: dump (`--wwe13_k14_shader_dump_dir`), run shader_match.py, add rows. Not the default: the owner's
+  Flip 2 plays with our renderer (empty options).
 
 ## Getting this branch
 

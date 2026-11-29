@@ -40,7 +40,9 @@ REXCVAR_DEFINE_STRING(wwe13_k14_shader_alias, "", "wwe2k14",
 #else
 REXCVAR_DEFINE_INT32(wwe2k14_d3d_textures, 0, "wwe2k14", "(2K14 stage 4 texture objects; not in the WWE '13 port)");
 #endif
-REXCVAR_DEFINE_BOOL(wwe2k14_rdr_owner, false, "wwe2k14", "(2K14 owner mode; not in the WWE '13 port)");
+REXCVAR_DEFINE_BOOL(wwe2k14_rdr_owner, false, "wwe2k14",
+                    "2K14's owner mode (builds with WWE13_K14_READER): their renderer draws and presents, the SDK's presentation detached "
+                    "(wwe13_app.h). Experimental: no ImGui overlays (FPS counter) yet");
 
 #include "k14/half2_hooks.h"
 #include "k14/owner_timing.h"
