@@ -612,7 +612,7 @@ void PadFilter(uint32_t player, uint16_t* buttons) {
 uint32_t wwe13_heap_start(uint8_t* base, uint32_t heap);  // heap_diag.cpp
 void wwe13_unlock_select_build(bool begin);                // unlock_all.cpp
 
-// The game's frames (flips) so far: the FPS counter (mods_hint.cpp).
+// The game's frames (flips) so far (the FPS counter used it until 2026-11-29; it now counts shown frames).
 uint32_t wwe13_game_frames() { return g_frame_no.load(); }
 
 void wwe13_roster_frame(uint8_t* base) {

@@ -1,17 +1,23 @@
 // wwe13 - on-screen text drawn over the game:
 // - the R3 mods hint on the character select screen (only when a mod adds superstars), next to the game's own button
 //   legends at the bottom (A SELECT, B BACK, HELP MENU), without a box;
-// - the FPS counter (launcher setting "Show an FPS counter in the game": WWE13_SHOW_FPS=1), the game's own frames
-//   per second, top left.
+// - the FPS counter (launcher setting "Show an FPS counter in the game": WWE13_SHOW_FPS=1), the frames per second that
+//   reached the screen, top left. (It counted the game's flips until 2026-11-29: on the Flip 2 that read ~40 while
+//   ~25 were shown, the rest dropped on the way to the display.)
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <imgui.h>
+#include <rex/perf/frame_events.h>
 #include <rex/ui/imgui_dialog.h>
 
 bool wwe13_roster_hint(int* page, int* pages);  // roster_mods.cpp
-uint32_t wwe13_game_frames();                   // roster_mods.cpp
+
+namespace {
+// Distinct game frames that reached vkQueuePresentKHR (the Vulkan presenter counts each guest frame once).
+uint64_t ShownFrames() { return rex::perf::frame_events::Get().presents.load(std::memory_order_acquire); }
+}  // namespace
 
 namespace wwe13 {
 namespace {
@@ -64,7 +70,7 @@ class OverlayText final : public rex::ui::ImGuiDialog {
 
     if (FpsOn()) {
       const auto now = std::chrono::steady_clock::now();
-      const uint32_t frames = wwe13_game_frames();
+      const uint64_t frames = ShownFrames();
       if (last_.time_since_epoch().count() == 0) {
         last_ = now;
         last_frames_ = frames;
@@ -83,7 +89,7 @@ class OverlayText final : public rex::ui::ImGuiDialog {
 
  private:
   std::chrono::steady_clock::time_point last_{};
-  uint32_t last_frames_ = 0;
+  uint64_t last_frames_ = 0;
   int fps_ = 0;
 };
 

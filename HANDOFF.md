@@ -69,6 +69,23 @@ device yet. How it was built (Linux; on the PC this needs WSL, which is not set 
   so the owner's Flip 2 is now on "720p (original)". To fix 480/576 for everyone: implement the remap (UI VS c0 == 2/640, 2/480 ->
   1/640, 1/360; the 2D VS hashes include 2AD35AE2F91E8376 / D7B13A1DE5C5BE76, several constant upload paths in the Vulkan command
   processor) or drop those choices on CPU-bound devices.
+- **What limits the Flip 2 (demo, `WWE13_FRAME_STATS=1`):** the GPU. `[wwe13-stats]` gpu_busy ~26.5 ms a frame in a tag match
+  (~37 fps), the command thread waits ~16 ms a frame for it; no CPU thread is saturated (`top -H`: "GPU Commands" 42%, game
+  threads 31/19/15%). 480 vs 720 changes nothing, so the cost is per pass / draw (~11 passes a frame), not pixels. Turnip v27.0.0-R3:
+  ~23.8 ms (+~10%), no fault in a 3-minute demo. **2K14's renderer (the step-5 mirror, all shaders aliased) draws the same match in
+  ~4 ms GPU a frame** (`[rdr][gpu]` median 4.25 ms; its picture is 640x480 and the walls are still dark): the owner mode (next step 4)
+  is the real route to 60 fps. Until then the game runs below 60 and therefore in slow motion (1/60 s of game time a frame).
+- **FPS counter fixed** (`game/src/mods_hint.cpp`): counts the frames that reached the screen (`rex::perf::frame_events::presents`),
+  not the game's flips. Checked: counter 40, SurfaceFlinger 39.9-40.5.
+- **Fresh-install save loop (Flip 2 has no save):** title: enumerate saves (type 1, device 0) -> 0 -> "There is no WWE '13 save ...
+  create one?" YES -> `XamShowDeviceSelectorUI(0, 1, 0x100, ...)` (SDK stub answers device 1) -> one `XamContentCreateEx`
+  'SaveDrive' / 'SaveData.dat' flags 0x13 (OPEN_EXISTING), synchronous -> X_ERROR_PATH_NOT_FOUND (3) -> "You have not selected a
+  storage device ... continue?" and the two dialogs loop; no CREATE call ever comes. The game's routine `sub_8281B0B8`
+  (wwe13_recomp.106.cpp) maps result 3 to state 6 (when the caller's param word 0 is non-zero) or 12, stored at +80; other errors
+  6 / 10; 0 opens the file (sub_82B759B0). 10 callers of sub_8281B0B8. Next: find what reads state +80 (which value leads to the
+  "not selected" dialog vs create), compare with real XAM's answer for a missing save on a selected device (and the selector's
+  content_flags 0x100). Run with `--log_level=debug` (the `[content]` lines), inject buttons via `sendevent /dev/input/event9`.
+  Workaround meanwhile: put a save on the device (launcher SAVES import / backup restore).
 
 ## Getting this branch
 
