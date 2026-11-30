@@ -116,6 +116,63 @@ def world(nodes):
     return out
 
 
+def joint_pairs(tmpl, src, bones, tix):
+    """WWE '13 node index -> SvR node index, for joints whose pivot means the same in both rigs (same-named face joints first;
+    not SvR's helpers, and not the root / pelvis / lower spine: SvR's koshi is the lower back, WWE '13's Bip Pelvis is at hips)."""
+    sidx = {nname(n): i for i, n in enumerate(src.nodes)}
+    inv = {n: n for n in tix if n in sidx}
+    keep = {'Bip', 'Bip Pelvis', 'Bip Spine'}
+    for s, w in bones.items():  # (file order: the body joints come before the face lines that also point at Bip Head)
+        if s.endswith('*') or s.startswith(('k_', 'kl_', 'kr_')) or w not in tix or s not in sidx or w in keep:
+            continue
+        inv.setdefault(w, s)
+    return {tix[w]: sidx[s] for w, s in inv.items()}
+
+
+def retarget(meshes, tmpl, src, bones, tix, H):
+    """Move the converted skin onto WWE '13's skeleton (kept as it is): each vertex by the weighted offsets between its bones'
+    WWE '13 joints and the source's joints. WWE '13 animates the bones where its animations (scaled by the record's body size)
+    put them, not where a model's node table says; a model whose joints were moved instead (fit_skeleton, 2026-11-30) got a
+    pinched neck, a fold across the collarbones and a hump on the upper back (Flip 2)."""
+    tw = world(tmpl.nodes)
+    sw = world(src.nodes)
+    pairs = joint_pairs(tmpl, src, bones, tix)
+    # Only the limbs: the two rigs' spine / neck / head pivots differ in meaning (SvR's kubi sits 6.5 units below WWE '13's
+    # Bip Neck), so moving that skin by the pivot offsets would push the neck into the chin. They keep a zero offset.
+    names = [nname(n) for n in tmpl.nodes]
+    limb = ('Thigh', 'Calf', 'Foot', 'Toe', 'Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Finger', 'Wrist', 'Elbow', 'Shoulder')
+    pairs = {j: s for j, s in pairs.items() if any(k in names[j] for k in limb)}
+    delta = [None] * len(tmpl.nodes)
+    for j, s in pairs.items():
+        p = sw[s][1]
+        q = tw[j][1]
+        delta[j] = (q[0] - 10 * p[0], q[1] - (10 * p[1] - H), q[2] - 10 * p[2])
+    for j, n in enumerate(tmpl.nodes):  # unmatched joints take their nearest matched ancestor's offset
+        if delta[j] is None:
+            par = struct.unpack('>i', n[48:52])[0]
+            delta[j] = delta[par] if 0 <= par < j and delta[par] is not None else (0.0, 0.0, 0.0)
+    for me in meshes:
+        s0 = bytearray(me.s0)
+        n = me.infl
+        for v in range(me.vc):
+            d = [0.0, 0.0, 0.0]
+            wsum = 0.0
+            for k in range(n):
+                q = 8 * (n * v + k)
+                slot = struct.unpack('<I', me.s1[q:q + 4])[0]
+                w = struct.unpack('>f', me.s1[q + 4:q + 8])[0]
+                if slot == 255 or slot >= me.npal or not (w > 0):
+                    continue
+                dj = delta[me.pal[slot]]
+                for c in range(3):
+                    d[c] += w * dj[c]
+                wsum += w
+            if wsum > 0:
+                x, y, z = struct.unpack('>3f', s0[28 * v:28 * v + 12])
+                struct.pack_into('>3f', s0, 28 * v, x + d[0] / wsum, y + d[1] / wsum, z + d[2] / wsum)
+        me.s0 = bytes(s0)
+
+
 def fit_skeleton(tmpl, src, bones, tix, H):
     """The template's skeleton (WWE '13's names, hierarchy and bone orientations, which its animations are made for) with its
     joints moved to the source superstar's own joint positions (SvR x10, shifted): a joint that is not where the skin was
@@ -276,8 +333,9 @@ def convert(src, tmpl, bones, H=None, piece=None):
         me.sphere = struct.pack('>4f', 10 * cx, 10 * cy - H, 10 * cz, 10 * rad)
         out.append(me)
     neutral_params(out, tmpl.textures)
+    retarget(out, tmpl, src, bones, tix, H)
     m = jboy.Model()
-    m.hdr, m.nodes, m.textures, m.tail, m.meshes = tmpl.hdr, fit_skeleton(tmpl, src, bones, tix, H), tmpl.textures, b'', out
+    m.hdr, m.nodes, m.textures, m.tail, m.meshes = tmpl.hdr, tmpl.nodes, tmpl.textures, b'', out
     m.second = []
     if piece is not None:
         e = piece.second[0] if piece.second else b'hair'.ljust(16, b'\0') + struct.pack('>IIII', 1, 0, 1, 0)
