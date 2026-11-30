@@ -125,4 +125,16 @@ if(WWE13_K14RDR AND WWE13_K14_READER)
   target_include_directories(wwe13 PRIVATE ${REXSDK_DIR}/thirdparty)
   target_sources(wwe13 PRIVATE src/k14_cvars.cpp k14rdr/src/dev_build.cpp k14rdr/src/start_settings.cpp)
   target_link_libraries(wwe13 PRIVATE k14live k14rdr)
+  # The shader alias table (tools/k14port/w13_shader_alias.tsv) built in as a string: the reader uses it when
+  # --wwe13_k14_shader_alias is empty (w13_shader_alias.h). Every target that includes the header gets the same file.
+  set(W13_ALIAS_TSV ${CMAKE_CURRENT_SOURCE_DIR}/../tools/k14port/w13_shader_alias.tsv)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${W13_ALIAS_TSV})
+  file(READ ${W13_ALIAS_TSV} W13_ALIAS_TEXT)
+  file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/k14gen/w13_shader_alias_builtin.inc.tmp "R\"W13TSV(${W13_ALIAS_TEXT})W13TSV\"\n")
+  file(COPY_FILE ${CMAKE_CURRENT_BINARY_DIR}/k14gen/w13_shader_alias_builtin.inc.tmp
+       ${CMAKE_CURRENT_BINARY_DIR}/k14gen/w13_shader_alias_builtin.inc ONLY_IF_DIFFERENT)
+  foreach(t wwe13 k14rdr k14live)
+    target_include_directories(${t} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/k14gen)
+    target_compile_definitions(${t} PRIVATE WWE13_K14_ALIAS_BUILTIN=1)
+  endforeach()
 endif()

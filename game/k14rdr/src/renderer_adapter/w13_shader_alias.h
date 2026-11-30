@@ -7,7 +7,8 @@
 // Two dev switches, both empty by default (nothing changes then):
 //  - wwe13_k14_shader_dump_dir (w13_shader_dump.h, the reader): each guest program's microcode, for tools/k14port/shader_match.py.
 //  - wwe13_k14_shader_alias: a TSV file, one "<hash hex><TAB><variant name>" per line ('#' starts a comment). A hash 2K14's table does
-//    not know is looked up here; the name must be one of fx_registry.h kVariants (e.g. yCh_skin_skinned_vertex).
+//    not know is looked up here; the name must be one of fx_registry.h kVariants (e.g. yCh_skin_skinned_vertex). Empty (the default):
+//    the table built into the game (tools/k14port/w13_shader_alias.tsv, as a string by CMakeLists.txt: WWE13_K14_ALIAS_BUILTIN). "-": none.
 #pragma once
 #include <cstdint>
 #include <cstdio>
@@ -15,6 +16,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 #include <string>
 #include <unordered_map>
 
@@ -48,13 +50,29 @@ struct Tables {
 inline const Tables& AllTables() {
   static const Tables tables = [] {
     Tables t;
-    const std::string path = REXCVAR_GET(wwe13_k14_shader_alias);
-    if (path.empty()) return t;
-    std::ifstream in(path);
-    if (!in) {
-      REXLOG_WARN("[rdr][w13-alias] could not open {}", path);
+    std::string path = REXCVAR_GET(wwe13_k14_shader_alias);
+    if (path == "-") return t;
+    std::ifstream file;
+    std::istringstream builtin;
+    std::istream* src = &file;
+    if (path.empty()) {
+#if defined(WWE13_K14_ALIAS_BUILTIN)
+      builtin.str(
+#include "w13_shader_alias_builtin.inc"
+      );
+      src = &builtin;
+      path = "the built-in table";
+#else
       return t;
+#endif
+    } else {
+      file.open(path);
+      if (!file) {
+        REXLOG_WARN("[rdr][w13-alias] could not open {}", path);
+        return t;
+      }
     }
+    std::istream& in = *src;
     std::string line;
     [[maybe_unused]] uint32_t rows = 0, bad = 0, zero_rows = 0;
     while (std::getline(in, line)) {

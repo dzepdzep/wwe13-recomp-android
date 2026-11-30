@@ -31,6 +31,7 @@
 #include <functional>
 #include <rex/ui/immediate_drawer.h>
 namespace wwe13 {
+void ApplyK14RendererChoice();                                       // d3d_layer_glue.cpp
 std::unique_ptr<rex::ui::ImmediateDrawer> CreateK14OverlayDrawer();  // d3d_layer_glue.cpp
 void InstallK14OverlayPaint(std::function<void(std::function<void()>)> post, rex::ui::Window* window, rex::ui::ImGuiDrawer* imgui);
 }
@@ -62,6 +63,7 @@ class Wwe13App : public rex::ReXApp {
   void OnPreSetup(rex::RuntimeConfig& config) override {
     (void)config;
 #if defined(WWE13_K14_READER)
+    wwe13::ApplyK14RendererChoice();  // the launcher's switch (WWE13_RENDERER_2K14=1) and owner mode's option set
     if (K14Owner()) {
       config.present_detached = true;
       rex::cvar::SetFlagByName("wwe2k14_rdr_capture", "true");

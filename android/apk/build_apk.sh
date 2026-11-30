@@ -19,6 +19,7 @@ rm -rf "$W"; mkdir -p "$W/classes" "$W/dex" "$W/res" "$W/apk/lib/arm64-v8a"
 # EXTRAS=1: the development build with mods, custom music, save sync and the testing options (Features.java).
 cp -r "$HERE/java" "$W/src"
 [ "${EXTRAS:-0}" = 1 ] && sed -i 's/EXTRAS = false/EXTRAS = true/' "$W/src/com/toni/wwe13/Features.java"
+[ "${K14:-0}" = 1 ] && sed -i 's/K14 = false/K14 = true/' "$W/src/com/toni/wwe13/Features.java"
 javac -nowarn -encoding UTF-8 --release 8 -cp "$ANDROID_JAR" -d "$W/classes" \
   $(find "$SDLJAVA" "$W/src" -name '*.java') 2>&1 | grep -v "^Note:\|warning: \[options\]\|JAVA_TOOL_OPTIONS" || true
 [ -f "$W/classes/com/toni/wwe13/LauncherActivity.class" ] || { echo "javac failed"; exit 1; }

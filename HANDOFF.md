@@ -154,6 +154,17 @@ device yet. How it was built (Linux; on the PC this needs WSL, which is not set 
   - Still before a default: the alias table is a file pushed to /sdcard (it should ship in the APK or be built in); every new
     wrestler / arena may bring unaliased skins (then that body is invisible, where our renderer draws it); the bundle-3 options
     and owner_timing / no_ring would need to become owner mode's defaults.
+- **Launcher switch (2026-11-30, the owner: "if the performance wouldn't break for better chips, gladly"):** Graphics ->
+  "2K14 renderer (beta)" checkbox, off by default, shown only when `build_apk.sh K14=1` (Features.K14; the reader APK). It writes
+  `WWE13_RENDERER_2K14=1` to env.txt; the game (`d3d_layer_glue.cpp` ApplyK14RendererChoice, first in OnPreSetup) then sets
+  `wwe2k14_rdr_owner` plus owner_timing, owner_no_ring and the 8 bundle-3 switches this build has (each only if left at default).
+  **37 of 2K14's 45 bundle-3 switches do not exist in this port** (their code was not copied; as launch options they were silently
+  unknown), so the 60 fps never depended on them. The alias table is now built in: CMakeLists.txt turns
+  tools/k14port/w13_shader_alias.tsv into `k14gen/w13_shader_alias_builtin.inc` (a raw string), used when
+  `--wwe13_k14_shader_alias` is empty ("-" = none). Checked on the Flip 2 through the launcher itself: switch on -> "10 of 10
+  owner options applied", "14 aliases read from the built-in table", demo and CM Punk vs Mankind from the menus at 60 fps, 0 late;
+  switch off -> no owner mode, our renderer as before (~40 fps). NOT checked on a faster chip (the Odin 2 Portal was not
+  connected): run the same there before calling it safe for every device.
 
 ## Getting this branch
 

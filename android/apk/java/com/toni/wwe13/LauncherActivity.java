@@ -280,6 +280,12 @@ public class LauncherActivity extends Activity {
                 c -> prefs.edit().putBoolean("stretch", c).apply()));
         settings.addView(checkbox("Show an FPS counter in the game", prefs.getBoolean("show_fps", false),
                 c -> prefs.edit().putBoolean("show_fps", c).apply()));
+        if (Features.K14) {
+            settings.addView(checkbox("2K14 renderer (beta): smoother, 60 FPS on Snapdragon 865 handhelds", prefs.getBoolean("renderer_2k14", false),
+                    c -> prefs.edit().putBoolean("renderer_2k14", c).apply()));
+            settings.addView(text("Draws the game with WWE 2K14 Recomp's renderer (by Jarrod). A few superstars may show without a body; "
+                    + "turn it off if one does.", 13, DIM));
+        }
         settings.addView(text("The first start prepares the game's graphics shaders (about 25 seconds on a black screen) so "
                 + "menus and matches don't stutter. Later starts reuse them and take about a second.", 13, DIM));
 
@@ -636,6 +642,7 @@ public class LauncherActivity extends Activity {
             env.append("WWE13_PS_PROMPTS=").append(prefs.getInt("button_icons", 0) == 1 ? "1" : "").append('\n');
             env.append("WWE13_AI_KICKOUT=").append(new String[] {"", "55", "10"}[Math.max(0, Math.min(2, prefs.getInt("cpu_kickouts", 0)))]).append('\n');
             env.append("WWE13_SHOW_FPS=").append(prefs.getBoolean("show_fps", false) ? "1" : "").append('\n');
+            env.append("WWE13_RENDERER_2K14=").append(Features.K14 && prefs.getBoolean("renderer_2k14", false) ? "1" : "").append('\n');
             write(new File(root, "env.txt"), env.toString());
 
             File drivers = new File(getFilesDir(), "drivers");

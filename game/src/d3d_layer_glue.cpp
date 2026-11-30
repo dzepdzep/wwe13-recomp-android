@@ -12,6 +12,7 @@ int AbPhase(const char* what);
 #include <chrono>
 #include <thread>
 #include <cstdlib>
+#include <cstring>
 #include <rex/logging.h>
 #include <rex/cvar.h>
 #include <rex/perf/timeline.h>
@@ -187,6 +188,42 @@ void InstallK14OverlayPaint(std::function<void(std::function<void()>)> post, rex
   wwe2k14::rdr_reader::g_on_present = [post = std::move(post), window, imgui] {
     wwe2k14::rdr_overlay::RequestPaint(post, window, imgui, /*skip_idle=*/true);
   };
+}
+}  // namespace wwe13
+#endif
+
+#if defined(WWE13_K14_READER) && WWE13_K14_READER
+// The launcher's "2K14 renderer" switch (env WWE13_RENDERER_2K14=1, LauncherActivity.java) turns owner mode on, with the option set measured
+// at 60 fps on the Retroid Flip 2 (HANDOFF.md, 2026-11-29 / 30): owner_timing + owner_no_ring (the old command processor idles) and the
+// switches of 2K14's "bundle 3" (their speed levers) that this build has (the other 37 name code not copied here). Each only if left
+// at default (a launch option still wins). Called first in OnPreSetup.
+namespace wwe13 {
+void ApplyK14RendererChoice() {
+  const char* env = std::getenv("WWE13_RENDERER_2K14");
+  const bool asked = env && std::strcmp(env, "1") == 0;
+  if (asked && rex::cvar::GetFlagSource("wwe2k14_rdr_owner") == rex::cvar::Source::kDefault)
+    rex::cvar::SetFlagByName("wwe2k14_rdr_owner", "true");
+  if (rex::cvar::GetFlagByName("wwe2k14_rdr_owner") != "true") return;
+  struct Kv { const char* k; const char* v; };
+  static const Kv kOwner[] = {
+      {"wwe2k14_owner_timing", "true"}, {"wwe2k14_owner_no_ring", "true"},
+      {"wwe2k14_rdr_card_cut", "true"}, {"wwe2k14_rdr_fb_fast", "true"}, {"wwe2k14_rdr_pack_once", "true"},
+      {"wwe2k14_rdr_low_no_fullsize_copies", "true"}, {"wwe2k14_rdr_low_present_noclear", "true"},
+      {"wwe2k14_rdr_low_shadow_small", "true"}, {"wwe2k14_rdr_skip_dead_prelight", "true"}, {"wwe2k14_rdr_prelight_compute", "true"},
+  };
+
+  int set = 0, missing = 0;
+  for (const auto& kv : kOwner) {
+    if (rex::cvar::GetFlagSource(kv.k) != rex::cvar::Source::kDefault) continue;
+    if (rex::cvar::SetFlagByName(kv.k, kv.v)) {
+      ++set;
+    } else {
+      ++missing;
+      REXLOG_WARN("[rdr][owner] owner option {} is not in this build", kv.k);
+    }
+  }
+  REXLOG_INFO("[rdr][owner] 2K14 renderer ({}): {} of {} owner options applied, {} unknown", asked ? "launcher" : "launch option", set,
+              std::size(kOwner), missing);
 }
 }  // namespace wwe13
 #endif
