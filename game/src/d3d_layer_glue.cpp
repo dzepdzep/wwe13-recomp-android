@@ -81,6 +81,8 @@ REXCVAR_DEFINE_BOOL(wwe2k14_rdr_owner, false, "wwe2k14",
 REXCVAR_DEFINE_BOOL(wwe2k14_draw_origin, true, "wwe2k14",
                     "S101: tag every draw record with the code that submitted it (renderer names, docs/renderer/NAMES.md); false = all draws unnamed");
 #include "../k14rdr/src/draw_origin_w13.h"
+// 2K14's vertex / index buffer unlock report (k14rdr/src/vb_unlock_report_w13.h): CPU-rewritten buffers (the Havok cloth) re-read.
+#include "../k14rdr/src/vb_unlock_report_w13.h"
 uint64_t wwe13_origin_tag_open(PPCContext& ctx, uint8_t* base, uint32_t op) {
   return wwe2k14::draw_origin_w13::OpenTag(ctx, base, op);
 }

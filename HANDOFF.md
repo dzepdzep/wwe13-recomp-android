@@ -3,6 +3,45 @@
 Written 2026-11-29 at the end of a Cowork session. Branch `k14-renderer-port`, based on the public release
 v1.0.6 (commit 7e1b7a3 of github.com/dzepdzep/wwe13-recomp-android). Nothing in this branch is pushed or released.
 
+## FOR THE OTHER PORTS (WWE All Stars, UFC Undisputed 3): what to take from WWE '13
+
+Written for the chats working on the owner's other ReXGlue ports, to reuse what worked here; they do not continue this port.
+All paths are in this repo (`D:\Ports Work\WWE 13\wwe13-recomp-android`). Measure each change on the Retroid Flip 2 before and after,
+keep only what helps without picture glitches. UFC Undisputed 3 is Yuke's (the same engine family as WWE '13 / 2K14), so the
+2K14-renderer items (C) can apply there; WWE All Stars is a different engine: the SDK / app items (A, B) only.
+
+A. Speed and pacing (any port on this SDK)
+1. 60 fps blocker, the music player's sleeps: `sdk/src/kernel/xam/apps/xmp_app.cpp` (XMPGetStatus 1 ms / XMPGetPlaybackController
+   10 ms on every call off the main thread; here: sleep only when the same thread repeats the call within 2 ms). Find thread waits
+   with `simpleperf record --trace-offcpu --call-graph fp` through `run-as` (debuggable APK).
+2. Honest FPS: SurfaceFlinger's frame times (`dumpsys SurfaceFlinger --latency <SurfaceView layer>`), not the game's flip count;
+   `StartFrameStats` in `game/src/native_settings.cpp` and the FPS counter on presented frames.
+3. Dead wiring: settings read by name that no build defines, per-frame refreshes never called. Here 2K14's switch table
+   (`rdr_sw::RefreshFromCvars`) was never refreshed and 34 of its switches were undefined: `game/src/d3d_layer_glue.cpp`
+   (VdSwapOverride, ApplyK14RendererChoice), `game/src/k14_cvars_switches.cpp`. Log what each subsystem really sees at runtime.
+
+B. Features (any port)
+4. PlayStation button icons: `game/src/ps_prompts.cpp`, `game/src/ps_prompts_small_data.h`,
+   `game/tools/ps_prompts/make_ps_prompts_small.py`. Hook the game's texture unpack, match icon textures by size + pixel hash, blend
+   our own artwork, re-encode DXT5. Find them by dumping every unpacked texture (`WWE13_DDS_DUMP`); check in-match prompts too.
+5. 480p / 576p without zoomed menus: `game/src/scene_resolution.cpp` (the menus' own scene-size request kept at 720p, by caller) and
+   the SDK's 2D constant remap `wwe13_ui_c0_remap` in `sdk/src/graphics/vulkan/command_processor.cpp` (UI vertex shaders' c0
+   rewritten from 2/w,2/h to 1/640,1/360).
+6. Launcher switch for an optional renderer / feature: `android/apk/java/com/toni/wwe13/Features.java`, `LauncherActivity.java`,
+   `android/apk/build_apk.sh` (an env variable the app reads in OnPreSetup).
+
+C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
+7. Address mapping 2K14 -> this game: `tools/k14port/` (`mapall.py`, `fmatch.py`, `simcheck.py`, `rest_map_v2.tsv` style output;
+   check every mapped function's listing by hand before hooking it).
+8. Shader aliases (the game's own programs -> 2K14's fx variants): `tools/k14port/shader_match.py`, `w13_shader_alias.tsv`, built
+   in by `game/CMakeLists.txt` (WWE13_K14_ALIAS_BUILTIN) and read by `game/k14rdr/src/renderer_adapter/w13_shader_alias.h`.
+9. Owner mode (their renderer presents): `game/src/wwe13_app.h` (OnPreSetup / OnPostSetup / OnCreateImmediateDrawer),
+   movies = the plane flush hook in `game/k14rdr/src/d3d_textures.h`, the ImGui overlay = `renderer_adapter/overlay_drawer.h`.
+10. Draw origins (needed by 2K14's per-object switches): `game/k14rdr/src/draw_origin_w13.h` (+ the op-15 hook in
+    `game/src/crowd_options.cpp`).
+11. CPU-written vertex buffers (cloth, anything rewritten in place): 2K14's reader re-reads a buffer only when told. Port the vertex /
+    index buffer unlock report: `game/k14rdr/src/vb_unlock_report_w13.h`. Without it the Undertaker's cloth coat was invisible.
+
 ## STATUS AT THE END OF 2026-11-30 (read this first; details in the dated notes further down)
 
 Branch `k14-build` on the owner's PC (`D:\Ports Work\WWE 13\wwe13-recomp-android`), all local commits, NOTHING pushed or released.
@@ -16,19 +55,16 @@ Done (all checked on the Retroid Flip 2):
 3. PlayStation icons everywhere incl. the in-match prompts (reversal R2, Y, B, LB textures).
 4. 480p / 576p zoomed menus fixed (menus keep 720p; reduced-scene 2D remapped through the SDK's new wwe13_ui_c0_remap).
 5. Save loop: not reproducible any more ("Yes" creates the save). The Flip 2 now has its own test save.
+6. 2K14 renderer: the Undertaker's cloth coat (shoulders / back were missing) fixed: the reader never heard of CPU-rewritten vertex
+   buffers; 2K14's vertex / index buffer unlock report ported (`game/k14rdr/src/vb_unlock_report_w13.h`).
 
 Open (in priority order):
-- **2K14 renderer: the Undertaker's leather coat draws only its sleeves** (shoulders / back missing; the tank top shows). Its
-  draws are bound and drawn (no missing shader; switching the two cloth aliases 4974F68A9FCAB1B3 / 60066F33D490C64D to the _trans_
-  variants did not help). The coat is Havok cloth: its vertices are rewritten on the CPU every frame (src/cloth_handshake.cpp). Next:
-  find the coat torso's draw (vertex shader hash, vertex buffer address, whether the reader's copy of its vertices is current or
-  zero) - suspects: geometry captured before the cloth job writes it, or a content memo keeping the first (empty) copy.
 - **Our own renderer in the Undertaker's foggy entrance: 9-20 fps on the Flip 2** (GPU-bound overdraw; probably long-standing, never
   measured before). The 2K14 renderer does the same entrance at ~60.
 - The last unaliased program 9926BF42E48EFDBB (an HSL 2D sprite, mostly Capitol Punishment): aliasing it cost late frames, left out.
 - `WWE13_UNLOCK_ALL=1` showed locked cells as offered but still LOCKED before the Flip 2 had a save: recheck with the save.
 - Not tested on the AYN Odin 2 Portal (b92036fb; the owner's real saves are there: never modify them).
-- Release v1.0.7: not started (ask the owner first; GitHub token only in the owner's secret store; the release APK bundles the
+- Next release (v1.0.7 by the tags so far, or "v1.7" if the owner prefers): not started (ask the owner first; GitHub token only in the owner's secret store; the release APK bundles the
   owner's Turnip driver zip; keep game/k14rdr/LICENSE-wwe2k14-recomp and credit Jarrod).
 - Requests from players (2026-11-30): a save file that "doesn't work with the recomp" (Google Drive link from the owner: download only
   with the owner's OK); the Hardys (not in WWE '13: see the note below).
@@ -392,14 +428,21 @@ The owner's claude.ai project "wwe 13 port revolution an dorid" holds the detail
   frames a second on the Flip 2; without it 0, and no screenshot showed it missing. If wanted later: find what it samples (probably a
   scene copy) before aliasing. Test-tool note: with a save on the device the title flow is Start, the Attention notice, A, the menu;
   the scripted arena / Play presses sometimes drop a press (check a screenshot before measuring).
-- **Undertaker coat in the 2K14 renderer (2026-11-30, open).** Sleeves draw, shoulders / back / torso of the leather coat do not
-  (screenshots tk6_n13 / dv2_n13). Ruled out: a missing shader (all its draws bound in the live census) and the cloth alias choice
-  (trans.tsv overriding 4974F68A9FCAB1B3 / 60066F33D490C64D to yCh_cloth_trans_*: same picture). Our own renderer draws the coat
-  whole. The coat is Havok cloth (CPU vertex rewrite every frame, src/cloth_handshake.cpp), and the parts that move with the cloth are
-  the ones missing, so the next look is the vertex data the reader sees for those draws (stale / first copy kept / zero) and then
-  depth / blend state.
+- **Undertaker coat in the 2K14 renderer (2026-11-30): fixed.** Sleeves drew, the cloth parts (shoulders, back, lapels) did not.
+  Not a shader (all bound; the _trans_ cloth variants changed nothing). `--wwe2k14_rdr_page_watch=true` showed the coat whole: the
+  reader kept its first copy of buffers the CPU rewrites, because in WWE '13 nothing ever reported a CPU write to it (2K14 reports
+  file reads, its native memcpys / crowd skinning and the game's vertex-buffer unlock; none were ported). Ported the unlock report:
+  `game/k14rdr/src/vb_unlock_report_w13.h` (VB unlock sub_82B94970 = k14 sub_82CACE50, IB unlock sub_82B94A30 = k14 sub_82CACF10).
+  Census: ~62 unlocks a frame, ~620 KB, the biggest 48 KB (lr 0x82B0F9E4). Flip 2: coat whole (tkV_n13), match 60 fps with 0 late;
+  the fog entrance 58.8 fps mean (60.0 before, when those buffers were never re-read). Page watch itself costs far more (not used).
+  Still not reported to the reader: file reads into reused memory, LZX decompression; if something else ever shows stale, port
+  2K14's file_trace.h / lzx_probe.h reports the same way.
 - **Our renderer: the Undertaker's fog entrance runs 9-20 fps on the Flip 2** (GPU-bound overdraw); the 2K14 renderer ~60.
-- **The Hardys (asked by players, 2026-11-30): not in WWE '13's roster.** Options: (a) Create-a-Superstar / Community Creations
-  (in-game moves, no glitches, works now); (b) porting models from an older game the owner owns (e.g. SvR 2011 / WWE '12): a large
-  reverse-engineering job (different model / skeleton / texture formats, move sets and entrances re-mapped), and the result could not
-  be shipped in the repo or APK (game-derived data). Not started.
+- **The Hardys (asked by players, 2026-11-30): not in WWE '13 or 2K14.** The owner wants them as ready-made mods (players should not
+  need the other game). Existing pieces: the mod overlay folders + `game/src/roster_mods.cpp` (new ids in free slots, a record copied
+  from an existing wrestler: moveset, name, music, titantron, entrance) and `game/tools/k14port` (2K14 wrestler -> WWE '13 mod folder,
+  same Xbox 360 formats; designed to run on each player's own 2K14 disc). Games with the Hardys on the owner's PC: WWE 2K18 / 2K19 /
+  2K20 PC (`D:\Games`, new-gen x64 formats, a different skeleton, far more polygons), SvR 2007 / SvR 2011 Xbox 360 (`D:\Games\svr2007`,
+  `D:\Games\wwe decomp`; old formats and animation system), SvR 2006-2011 PS2 (RetroBat; low detail). Using the game's own animations
+  on a model rigged to WWE '13's skeleton is what keeps the moves glitch-free. Ready-made packs contain the other game's art: keep them
+  out of the repo and APK (rule in section 0); distributing them is the owner's call. Not started.
