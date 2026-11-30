@@ -30,6 +30,8 @@ The steps, each also usable on its own:
 | `bpe.py` | BPE expand / store (the owner's own pac tools). |
 | `renders.py` | Select pictures as PNGs to edit by hand: `export <portraits dir> <folder> [<menuHD unpack> <ref id>] [<source dds>...]` writes SSFA (512), SSFC (256), icon (64) + a WWE '13 reference and the source's; `apply <folder> <portraits dir>` takes the edited PNGs back (any size, scaled). `charport.py` applies `<work>/renders/<name>_<id>/` when present. |
 | `music13.py`, `yaf09.py` | Entrance music: SvR 2009 SFAY entry (music id - 100) -> PCM WEM on a free WWE '13 Music.pck carrier. |
+| `svrmot09.py` | Reads SvR 2009 motions (`pac/m.pac` blocks): per-bone keys of the 21 animated bones + root positions. `svrmot09.py <block> [motion id]` lists them. |
+| `taunt09.py` | One SvR 2009 motion -> a WWE '13 motion (retargeted onto the WWE '13 skeleton), put in place of a WWE '13 motion in a mot pac: `taunt09.py <m.pac> <SvR body JBOY> <WWE '13 body JBOY> <mot pac> <SvR id> <WWE '13 id> <out pac>`. Tested: Jeff's taunt 9594 in place of 37120. |
 
 SvR 2009 findings (2026-11-30): Jeff Hardy = id 111 (`ch111.pac`, attires 6F02 ring / 6F04 entrance), Matt Hardy = id 112
 (`ch112.pac`, 7002). See `docs/CHARACTER_MODS.md` section 6.

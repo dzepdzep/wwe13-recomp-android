@@ -271,29 +271,48 @@ Left:
 5. Several character mods at once: the launcher must merge `plist360*` and `menuHD.pac` (today each mod ships whole copies).
 6. Mods are off in the public build (`Features.EXTRAS`): shipping the Hardys means turning mods on for release, or a separate build.
 
-## 9. Animations from SvR 2009 (research, 2026-11-30): taunts first
+## 9. Animations from SvR 2009: taunts (2026-11-30: one converted and played in the game)
 
-What is missing: the Hardys' own taunts (SvR move ids 9594 Jeff; 9286 / 9750 / 9761 Matt), their entrance motions, and 16 / 21
-moves WWE '13 has no version of. WWE 2K14 has none of them either (checked by name), so `mvwork/newmoves.py` (2K14 -> WWE '13,
-same formats) cannot help; the SvR motions themselves have to be converted.
+What is missing without this: the Hardys' own taunts (SvR move ids 9594 Jeff; 9286 / 9750 / 9761 Matt), their entrance
+motions, and 16 / 21 moves WWE '13 has no version of (WWE 2K14 has none of them either, so `mvwork/newmoves.py` cannot help).
+Tools: `svrmot09.py` (reads SvR motions), `taunt09.py` (one SvR motion -> a WWE '13 motion record, written into a mot pac).
 
-**SvR 2009 side** (`pac/m.pac`, groups MOT / MVMT / MOTP / CAF ...; the same blocks are shared between groups):
-- A block (PACH entry) = a fixed 0x100-byte header starting `01 02 03 05` (the same bytes in every block; looks like a table
-  of small values 0..0x0b), then u32 count at 0x100, then 16-byte entries: u8 part (0 attacker, 1 victim, 31/32, 50-52 ...),
-  u8 variant, u16 **motion id = move id**, u32 offset (from the end of the table), u32 frame count, u32 extra; then the data.
-- SvR 2011 uses the same thing behind a 16-byte `YMKs` header ("YMKS" in the modding community; SvR Anim Editor reads it).
-- Records: per key a short command header, then the root position as 3 little-endian floats, then 16-bit values per animated
-  bone (quaternion components), then event markers (`63 82 01 00` ...). Which bones a key covers and the command bits are
-  still unknown. Jeff's taunt 9594: 61 frames, 1190 bytes in MOT D00 (534 in the MOTP preview copy).
-- SvR 2011's code is generated in WSL (`~/svr11cg/project/generated/default`, the port project's manifest, the owner's
-  default.xex) to find the game's own decoder; not found yet (no `YMKs` constant compare; offset-276 / byte-swap searches
-  hit other code).
+**SvR 2009 motions** (`pac/m.pac`, groups MOT / MVMT / MOTP / CAF; MOT D00 = the wrestlers' motions):
+- A block (PACH entry): a 0x100-byte table, u32 count at 0x100, 16-byte entries (u8 part: 0 attacker / 1 victim / ...,
+  u8 variant, u16 **motion id = move id**, u32 offset from the table end, u32 frame count, u32 0), then the records.
+  (SvR 2011 has the same behind a 16-byte `YMKs` header.)
+- A record is a stream of frames: a byte < 0x60 = that many empty frames; a byte H >= 0x60 = one frame's block of
+  H - 0x5f bytes (H included). In a block: a byte >= 0x80 = an event group of (byte - 0x7f) bytes (sound / face / prop
+  events, skipped); `7d dt` = full key: root position (3 little-endian floats, mm, Y down) + all 48 values;
+  `0x50 + dt` = masked key: root position, a 24-bit little-endian bone mask, the masked bones' values; `7a dt` = the same with
+  dt in its own byte; `7f dt` = root position only; `bone dt values` = one bone's key (bone < 21). A key's dt = frames to that
+  bone's next key minus one (checked: every bone of the test motions lands exactly on its next key). Values: LE s16 angles,
+  pi / 32768. 11,737 of 13,780 MOT records read through; the rest are face / hand / weapon / rule sets (other bone lists).
+- The 21 animated bones and their value counts: root 3, koshi 3, mune 3, kubi 2, atama 3, then left arm (sakotsu 2,
+  ninoude 3, kote 2, te 2), right arm (same), left leg (momo 3, sune 1, ashi 3, tsumasaki 1), right leg (same).
+- Pose: local rotation = bind rotation, then the motion's Euler (row vectors `B * Rx(v0) Ry(v1) Rz(v2)`; two-value bones x y,
+  one-value bones y). Found by forward kinematics on Jeff's body: the first frames stand (feet under the hips, knees forward,
+  arms down), and CM Punk's taunt (SvR 9557 / WWE '13 37160, 151 frames in both: the same capture, retimed by WWE '13) moves
+  the hands the same way in both games with this reading. Bodies are in 10 cm units (thigh 4.35 vs WWE '13's 43.5).
 
-**WWE '13 side** (`mot06.pac` ZMVM BASE bank 45 holds the taunts, two versions each, x 2/3, 4/5 ...): a big-endian record
-header (`00 00 00 78`, bone "root", the move id as text) wrapping a **YANM** animation: `YANM`, size, u16 version 0x0400,
-u16 track count, then variable-size track entries whose type word's low byte is the entry length (0x10 / 0x18 / 0x20 / 0x28 /
-0x30): type, bone-name hash, then (offset, key count) pairs and a few floats; then the key data. YANM has no public decoder.
-Plan for writing: keep a WWE '13 taunt's own track list (its bones / hashes / types) and replace only the key data.
+**WWE '13 motions (YANM)**: the format is the one our 2K14 reader decodes (`game/k14rdr/src/assets/motion.h`, reference
+tool `tools/assets/yanm.py` of the 2K14 port): node hash `h = rotl7(h) ^ c` over the WWE '13 node name, tracks with flag
+bits per component (bit 14 coarse byte Euler pi/128, bit 12 fine pi/4608, multiplied as quaternions coarse * fine; bit 8
+position: scale, base, s16 running steps; ...). mot06.pac ZMVM BASE bank 45 holds the taunts, each in two slots: the even
+slot BPE-packed (often the "indirect" form), the odd slot ZLIB (direct form).
 
-Order of work: (1) SvR record decoding (find the decoder in SvR 2011's code, or finish it from the data), (2) the YANM key
-formats, (3) one taunt converted and played on the device, (4) entrances (EVZ), (5) two-person moves (victim part, PRM timing).
+**Writing one** (`taunt09.py`): per frame the SvR pose is run through forward kinematics, each bone's world rotation change
+from its bind pose is carried into WWE '13's axes (both are Y down; the turn between them is snapped to whole axes) and put
+on the WWE '13 bind pose, then made local along WWE '13's own hierarchy. Record = the replaced record's name table and event
+chunk (YAT2) + a new direct-form YANM: a coarse + fine track per Biped bone, `Bip` also a position track (an offset on the
+bind position, as WWE '13's taunts store it: ~+7 for a stance), and two still tracks the game's own motions always have.
+Rules learned on the device:
+- Without a `vector` track (the model's root node) the wrestler plays the motion turned 180 degrees. Written all zero.
+- The even slot must stay BPE-packed: the game reads it as BPE without looking at the tag (a ZLIB part there crashed the
+  BPE decoder, sub_82B29CA0, on entering the move-set editor).
+- Test: Creations > Move-Set > a superstar > Standard Actions > Taunts, pick the taunt, X = preview.
+
+Result: Jeff's taunt (9594, 61 frames) in place of "Christian 1" (37120) played facing the camera, smooth, no broken joints
+(2026-11-30, Flip 2). Next: give it its own move id (new ZMVM entry + move record, as `mvwork/newmoves.py` adds 2K14 moves)
+instead of replacing Christian 1, put it in the Hardys' profiles; then Matt's three, the entrances (EVZ), the two-person
+moves (victim part, PRM timing).
