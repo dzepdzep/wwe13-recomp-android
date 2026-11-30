@@ -156,3 +156,36 @@ record line (copy record = the superstar it replaced). PS3 pacs need the PS3 tex
 3. First new adapter on one character: the Hardys from the 360 SvR 2009 (or 2008): EPAC/EPK8 read, that year's JBOY read, bone
    map to WWE '13, rig, budget, writer; check in-game: select screen, entrance, a full match of moves, no stretched joints.
 4. More 360 adapters (WWE '12 / 2K15 first: closest), then PC 2K16+ (Oodle payloads, x64 YOBJ) only for superstars no 360 game has.
+
+## 6. SvR 2009 -> WWE '13: what the files show (2026-11-30, tools in `game/tools/charport/`)
+
+Source: the owner's `WWE SmackDown vs. Raw 2009 (USA, Europe).iso`, read only; extracted parts in the owner's
+`E:\...\wwe13_tl\charport\svr09` (never in the repo).
+
+- **The Hardys:** `pac\ch\chEtc.pac` CHAR/DAT names id 111 = Jeff Hardy, id 112 = Matt Hardy. `ch111.pac` holds attires `6F02`
+  (ring) and `6F04` (entrance); `ch112.pac` holds `7002`. Attire entry names are `<id in hex><attire>`, the same scheme as WWE '13's
+  `000<id><attire>`.
+- **Container:** `EPAC` (u32 directory length at +4, 12-byte records `name4, offset/0x800, size/0x100` from 0x800; a record with
+  size 0 opens a group; data from 0x4000) -> `PACH` -> `BPE `. No LZX layer (WWE '13 adds XCTD on top).
+- **Attire parts (decimal ids), next to WWE '13's:** 0 body model (both), 10 texture pack (both), 11 (SvR) / 12-15 (WWE '13)
+  more textures, 50 (531 bytes in both), 100 a PACH (both), 10000 hair model (both), 20000-30001 (SvR) / 20002, 40000 DUMY (WWE '13).
+- **Texture packs: the same container in both** (`count, 0x100, 0, 0x10`, then per texture `name[16]`, `"dds\0"`, size, offset)
+  holding DDS textures: they should copy over (names change: SvR `1102_color` vs WWE '13 `color`).
+- **Models: the same JBOY lineage, one record layout apart.**
+  - Same body header (mesh count / table at 0x40 / node count / texture-name count / node table / texture-name table).
+  - Mesh record: 180 bytes (SvR) vs 184 (WWE '13). SvR has 3 vertex streams (no tangent stream), WWE '13 4; material name at
+    +0x78 vs +0x7C; the rest in the same order (palette of up to 20 nodes, parameter count / list, index block, vertex count,
+    bounding sphere).
+  - Vertex data identical: S0 28 B (position, normal, colour), S1 8 B per influence (palette slot + weight), S2 8 B UV, the same
+    triangle-strip index block. Tangents (S3, 12 B) are computed from positions / UVs / normals.
+  - Materials differ: SvR `yBumpMap` / `yReflect` / `pMap` (~23 parameters) vs WWE '13 `yCh_skin` / `yCh_gear` / `yCh_Reflect`
+    (~57 parameters). The converter takes each WWE '13 material's parameter block from a WWE '13 template attire and points its
+    samplers at the converted textures.
+  - Node record 80 bytes in both. Skeleton: SvR 142 nodes, Japanese body names + helper bones (`k*`); WWE '13 109 nodes, 3ds Max
+    Biped body names, **the same face bone names**. Map: `game/tools/charport/bones_svr09_to_w13.tsv`. The converted skeleton keeps
+    WWE '13's names and hierarchy (what the animations drive) with the source's bone positions (the superstar's proportions).
+- **Still to learn before writing a model:** the `POF0` relocation list (the game turns offsets into pointers from it, so the
+  writer must emit it), WWE '13's per-class parameter sets, and part 100's sub-pack (SvR `JUDE` entries; WWE '13 `0100.pach` /
+  `0110.anim`).
+- **Verdict:** no format barrier found for the Hardys. The work is a model rewriter (records, tangents, materials, skeleton,
+  POF0) plus the existing k14port steps for names, select pictures, music and titantrons.

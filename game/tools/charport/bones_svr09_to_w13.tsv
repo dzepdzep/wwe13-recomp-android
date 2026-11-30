@@ -1,0 +1,81 @@
+# SvR 2009 (360) bone -> WWE '13 bone. Draft 2026-11-30 from Jeff Hardy's ch111 (142 nodes) and WWE '13 ch322 (109 nodes).
+# Rules: body bones are renamed (Japanese -> 3ds Max Biped); face bones keep their names (both games share the face rig names);
+# SvR's helper bones (k*, kl_*, kr_*) are not in WWE '13: their weights go to the nearest mapped parent (the converter walks the
+# parent chain). yubiNM -> FingerN + M (M = 0 -> no suffix): yubi00 = thumb = Finger0.
+# svr09	w13
+root	Bip
+koshi	Bip Pelvis
+k_waist	Bip Spine
+k_stomach	Bip Spine
+mune	Bip Spine1
+l_momo	Bip L Thigh
+l_momo_x	L_Thigh_x
+l_sune	Bip L Calf
+l_ashi	Bip L Foot
+l_tsumasaki	Bip L Toe0
+r_momo	Bip R Thigh
+r_momo_x	R_Thigh_x
+r_sune	Bip R Calf
+r_ashi	Bip R Foot
+r_tsumasaki	Bip R Toe0
+l_mune_dummy	L_Chest_Dummy
+r_mune_dummy	R_Chest_Dummy
+l_sakotsu_m	L_Clavicle_m
+r_sakotsu_m	R_Clavicle_m
+l_sakotsu	Bip L Clavicle
+r_sakotsu	Bip R Clavicle
+l_kata_m	L_Shoulder_m
+r_kata_m	R_Shoulder_m
+l_ninoude	Bip L UpperArm
+r_ninoude	Bip R UpperArm
+l_ninoude_x	L_UpperArm_x
+r_ninoude_x	R_UpperArm_x
+l_ninoude_m	L_UpperArm_m
+r_ninoude_m	R_UpperArm_m
+l_kote_m	L_Elbow_m
+r_kote_m	R_Elbow_m
+l_kote	Bip L Forearm
+r_kote	Bip R Forearm
+l_kote_x	L_Wrist_x
+r_kote_x	R_Wrist_x
+l_kote_x2	L_Wrist_x2
+r_kote_x2	R_Wrist_x2
+l_te	Bip L Hand
+r_te	Bip R Hand
+kubi	Bip Neck
+kubi_x	Neck_x
+atama	Bip Head
+# fingers (l_ and r_ alike)
+l_yubi00	Bip L Finger0
+l_yubi01	Bip L Finger01
+l_yubi02	Bip L Finger02
+l_yubi10	Bip L Finger1
+l_yubi11	Bip L Finger11
+l_yubi12	Bip L Finger12
+l_yubi20	Bip L Finger2
+l_yubi21	Bip L Finger21
+l_yubi22	Bip L Finger22
+l_yubi30	Bip L Finger3
+l_yubi31	Bip L Finger31
+l_yubi32	Bip L Finger32
+l_yubi40	Bip L Finger4
+l_yubi41	Bip L Finger41
+l_yubi42	Bip L Finger42
+r_yubi00	Bip R Finger0
+r_yubi01	Bip R Finger01
+r_yubi02	Bip R Finger02
+r_yubi10	Bip R Finger1
+r_yubi11	Bip R Finger11
+r_yubi12	Bip R Finger12
+r_yubi20	Bip R Finger2
+r_yubi21	Bip R Finger21
+r_yubi22	Bip R Finger22
+r_yubi30	Bip R Finger3
+r_yubi31	Bip R Finger31
+r_yubi32	Bip R Finger32
+r_yubi40	Bip R Finger4
+r_yubi41	Bip R Finger41
+r_yubi42	Bip R Finger42
+# face: same names in both (d_kuchi, d_kuchi_00/01, u_kuchi, u_kuchi_00, l_/r_kuchi, l_/r_u_kuchi, hana, l_/r_hoho, l_/r_mayu_00-02,
+# l_/r_eye, l_/r_mabuta, l_/r_meziri). k_jaw, k_face, k_thead, k_bhead, kl_head, kr_head, k_throat, k_neck: helpers (-> parent).
+# WWE '13 only (no SvR source, left unweighted): R_/L_Thigh_u, r_/l_Elbow_j, miken, l_/r_hoho01/02, l_/r_mayu_03, d_kuchi_t.
