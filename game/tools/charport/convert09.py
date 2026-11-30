@@ -12,7 +12,20 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jboy  # noqa: E402
 
-SKIN_GROUPS = ('Jeff', 'Matt', 'body', 'face')  # SvR's 'hand' group is Jeff's arm sleeves: clothing
+TEETH = ('ha', 'mouth', 'teeth', 'tooth')
+
+
+def kind(group):
+    """eye / teeth / skin / gear for a SvR mesh group name (Jeff: 'Jeff', 'ha'; Matt: 'objmatt_body', 'mouth'). SvR's 'hand'
+    groups are sleeves / gloves: clothing."""
+    g = group.lower()
+    if g == 'eye':
+        return 'eye'
+    if g in TEETH:
+        return 'teeth'
+    if 'body' in g or g in ('jeff', 'matt', 'face', 'skin'):
+        return 'skin'
+    return 'gear'
 
 
 def nname(n):
@@ -193,11 +206,11 @@ def convert(src, tmpl, bones, H=None, piece=None):
     def tmpl_mesh(group):
         if piece is not None:
             return piece.meshes[0]
-        if group == 'eye' and 'eye' in tgroups:
+        if kind(group) == 'eye' and 'eye' in tgroups:
             return tmpl.meshes[tgroups.index('eye')]
-        if group == 'ha' and 'tooth' in tgroups:
+        if kind(group) == 'teeth' and 'tooth' in tgroups:
             return tmpl.meshes[tgroups.index('tooth')]
-        want = b'yCh_skin' if group in SKIN_GROUPS else b'yCh_gear'
+        want = b'yCh_skin' if kind(group) == 'skin' else b'yCh_gear'
         return tmpl.meshes[tmats.index(want)] if want in tmats else tmpl.meshes[0]
 
     if H is None:
@@ -205,8 +218,9 @@ def convert(src, tmpl, bones, H=None, piece=None):
     if piece is not None:
         order = [i for i in range(len(src.meshes)) if src.meshes[i].vc > 1]
     else:
-        order = ([i for i, g in enumerate(groups) if g == 'eye'] + [i for i, g in enumerate(groups) if g not in ('eye', 'ha')] +
-                 [i for i, g in enumerate(groups) if g == 'ha'])
+        order = ([i for i, g in enumerate(groups) if kind(g) == 'eye'] +
+                 [i for i, g in enumerate(groups) if kind(g) not in ('eye', 'teeth')] +
+                 [i for i, g in enumerate(groups) if kind(g) == 'teeth'])
     out = []
     for i in order:
         s = src.meshes[i]
@@ -246,7 +260,7 @@ def convert(src, tmpl, bones, H=None, piece=None):
         e = piece.second[0] if piece.second else b'hair'.ljust(16, b'\0') + struct.pack('>IIII', 1, 0, 1, 0)
         m.second = [e[:24] + struct.pack('>I', len(out)) + e[28:32]]
         return m, H, moved
-    for name, sel in (('eye', lambda g: g == 'eye'), ('body', lambda g: g not in ('eye', 'ha')), ('tooth', lambda g: g == 'ha')):
+    for name, sel in (('eye', lambda g: kind(g) == 'eye'), ('body', lambda g: kind(g) not in ('eye', 'teeth')), ('tooth', lambda g: kind(g) == 'teeth')):
         n = sum(1 for i in order if sel(groups[i]))
         if n:
             m.second.append(name.encode().ljust(16, b'\0') + struct.pack('>IIII', 1, 0, n, 0))

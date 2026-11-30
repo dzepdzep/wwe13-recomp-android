@@ -227,3 +227,35 @@ a forehead-to-chin crop on the select screen's grey. `menu13.py` adds them to an
 Look: SvR's pictures are in-game-model renders at a quarter of WWE '13's resolution (WWE '13's are sharp photo renders); for
 a closer match the official renders of WWE 2K18 / 2K19 (PC; HSPC containers, Oodle payloads, `pac/menu/win` + Chunk0.arc)
 would be the source - not read yet.
+
+## 8. The Hardys mod (2026-11-30, Flip 2): both superstars in, what is left
+
+`game/tools/charport/make_hardys.sh` (WSL) builds one mod folder from the owner's SvR 2009 files: `pac/ch/ch111.pac` (Jeff, ring
++ entrance attire), `ch112.pac` (Matt; his one attire serves both), `pac/menu/menuHD.pac` (renders + grid faces for both),
+`plist360*.def/.arc` (both added; menuHD's record regenerated), `roster.txt`. Output and the zip stay on the owner's drive
+(`E:\...\wwe13_tl\charport\out\hardys`, `hardys.zip`); nothing game-derived in the repo. Needs a mods-enabled (`EXTRAS=1`) build.
+
+Checked in matches: select screen (mod page, renders, grid faces, names, overall), full entrances, grapples and moves, no
+crash; Jeff's hair, piercings, tattoos, sleeves; Matt's hair, camo pants, pads.
+
+What made it work (in order of the bugs found on the device):
+- file index: new pacs listed in `plist360*` (else a black screen before the match); both attires present;
+- body size: the copied record's DAT bytes 0x2c-0x2f (runtime 0x28-0x2b) set to the template's (Del Rio): Rey's small values
+  stretched necks and fingers; the record base is now Christian (276, 6'1", all-rounder);
+- skeleton: the template's joints moved to the source's joint positions (not the pelvis / root / lower spine);
+- helpers: k_jaw -> d_kuchi, k_throat -> Neck_x, kami* (hair) -> head; lips / cheeks / brows / eyelids -> head (WWE '13's
+  expressions tore the source's mouth corners; the eyeballs rode the eyelids);
+- region mask from the model's own UV layout (eyes / skin / clothing), SvR 'hand' groups (sleeves) as clothing;
+- moveset by move NAME (SvR 2009 and WWE '13 move tables decoded, section 2) plus named finisher / signature slots.
+
+Left:
+1. Entrance music, titantron: still the record base's (Christian's). SvR 2009: FMOD events `4023_JeffHardy_01-04`,
+   `4029_HardyBoys_01-04` (svr09.fev), audio in `music1.yaf` / `music2.yaf` (Yuke's SFAY container) -> must become WWE '13
+   Wwise entries in Music.pck; titantrons `movies/titantron/111.bik` / `112.bik` are Bink 1 -> WWE '13's Bink 2 (KB2d; k14port has
+   an encoder, a Bink 1 decoder is needed).
+2. Entrance motions: Christian's (a WWE '13 equivalent, as the design says).
+3. Renders: SvR's are 256 px in-game renders, upscaled; WWE 2K18 / 2K19 PC have sharp official ones (needs an HSPC + Oodle
+   reader using the owner's own oo2core DLL).
+4. Matt's back / shoulders look too bright in some light (skin shading); some jaw pull remains in big expressions.
+5. Several character mods at once: the launcher must merge `plist360*` and `menuHD.pac` (today each mod ships whole copies).
+6. Mods are off in the public build (`Features.EXTRAS`): shipping the Hardys means turning mods on for release, or a separate build.

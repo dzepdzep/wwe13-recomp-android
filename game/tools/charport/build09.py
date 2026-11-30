@@ -27,11 +27,13 @@ def src_textures(src_dir):
     return out
 
 
-def pick(tex, suffix):
-    for k, v in tex.items():
-        if k.endswith(suffix):
-            return v
-    raise SystemExit('source has no *%s texture' % suffix)
+def pick(tex, *suffixes):
+    """The source's texture by name ending (Jeff: 1102_color / 1102_normal / 1102_ao; Matt: 1202color / 1202bump / 1202ao)."""
+    for suffix in suffixes:
+        for k, v in tex.items():
+            if k.endswith(suffix) and not k.startswith('blood'):
+                return v
+    raise SystemExit('source has no *%s texture' % '/'.join(suffixes))
 
 
 def main(tmpl_dir, cid, work, specs):
@@ -56,7 +58,7 @@ def main(tmpl_dir, cid, work, specs):
                 e['parts'] = [p for p in e['parts'] if p[0] != pid] + [[pid, fn]]
         e['parts'].sort(key=lambda p: p[0])
         tex = src_textures(src_dir)
-        colour, normal, ao = pick(tex, '_color'), pick(tex, '_normal'), pick(tex, '_ao')
+        colour, normal, ao = pick(tex, 'color'), pick(tex, 'normal', 'bump'), pick(tex, 'ao')
         mask = open(extra['mask'], 'rb').read() if 'mask' in extra else ao  # maskgen.py's region mask (AO: eyes glow)
         for fn, swap in (('0010.bin', {'normal': normal, 'mask': mask}), ('0012.bin', {'color': colour})):
             p = os.path.join(new, fn)
