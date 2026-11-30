@@ -103,3 +103,19 @@ l_meziri	Bip Head
 r_meziri	Bip Head
 l_mayu*	Bip Head
 r_mayu*	Bip Head
+# jaw, 2026-11-30 (Flip 2, second look): WWE '13's open-mouth expressions dropped the converted chin far down (its jaw rotates
+# about axes made for its own heads). Static jaw: the face follows the head, the eyes still turn. (Later lines win.)
+k_jaw	Bip Head
+d_kuchi	Bip Head
+d_kuchi_00	Bip Head
+d_kuchi_01	Bip Head
+# shoulder helpers, 2026-11-30 (Flip 2): with the parent rule the back of Jeff's top followed the upper arm's twist bone and
+# ballooned into a hump when the arm went up. WWE '13's own shoulder / upper-arm muscle helpers take them instead.
+kl_shoulder	L_Shoulder_m
+kr_shoulder	R_Shoulder_m
+kl_uarmback	L_Shoulder_m
+kr_uarmback	R_Shoulder_m
+kl_uarmfront	L_UpperArm_m
+kr_uarmfront	R_UpperArm_m
+k_back	Bip Spine1
+k_chest	Bip Spine1

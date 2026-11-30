@@ -167,6 +167,28 @@ def fit_skeleton(tmpl, src, bones, tix, H):
     return out
 
 
+LAYOUT_TEXTURES = ('mf12', 'sweat_bump')  # WWE '13's shared muscle-flex / sweat bump maps: drawn for its own wrestlers' UVs
+
+
+def neutral_params(meshes, textures):
+    """Samplers of textures made for WWE '13's own body UV layout (muscle flex, sweat bumps) point at 'wrinkles_n' instead,
+    which build09.py replaces with a flat normal map: on a converted model's UVs those bumps land anywhere (2026-11-30: blotchy,
+    lumpy skin)."""
+    names = [t[:16].split(b'\0')[0].decode('latin1') for t in textures]
+    if 'wrinkles_n' not in names:
+        return
+    flat = names.index('wrinkles_n')
+    bad = {i for i, n in enumerate(names) if n in LAYOUT_TEXTURES}
+    for me in meshes:
+        params = []
+        for p in me.params:
+            ts = struct.unpack('>I', p[16:20])[0]
+            if ts >> 16 == 0x0F and struct.unpack('>i', p[20:24])[0] in bad:
+                p = p[:20] + struct.pack('>i', flat) + p[24:]
+            params.append(p)
+        me.params = params
+
+
 def group_list(second):
     out = []
     for e in second:
@@ -253,6 +275,7 @@ def convert(src, tmpl, bones, H=None, piece=None):
         cx, cy, cz, rad = struct.unpack('>4f', s.sphere)
         me.sphere = struct.pack('>4f', 10 * cx, 10 * cy - H, 10 * cz, 10 * rad)
         out.append(me)
+    neutral_params(out, tmpl.textures)
     m = jboy.Model()
     m.hdr, m.nodes, m.textures, m.tail, m.meshes = tmpl.hdr, fit_skeleton(tmpl, src, bones, tix, H), tmpl.textures, b'', out
     m.second = []

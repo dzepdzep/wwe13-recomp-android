@@ -15,8 +15,8 @@ star() {  # star <id> <name> <ring attire dir> <entrance attire dir>
   local H=$(python3 -I "$R/convert09.py" $a02/0.JBOY $W/00032202/0000.model "$B" /tmp/_b.model | head -1 | sed 's/.*y shift \([0-9.-]*\).*/\1/')
   python3 -I "$R/convert09.py" $a02/2710.JBOY $W/00032202/0000.model "$B" $O/${n}_hair.model --piece $W/00032202/10000.model --shift $H | head -1
   python3 -I "$R/convert09.py" $a02/4e20.JBOY $W/00032202/0000.model "$B" $O/${n}_piece.model --piece $W/00032202/20002.model --shift $H | head -1
-  python3 -I "$R/maskgen.py" $O/${n}_body02.model $O/${n}_mask.dds
-  local X="hair=$O/${n}_hair.model,piece=$O/${n}_piece.model,mask=$O/${n}_mask.dds"
+  python3 -I "$R/maskgen.py" $O/${n}_mask.dds $O/${n}_body02.model $O/${n}_hair.model
+  local X="hair=$O/${n}_hair.model,mask=$O/${n}_mask.dds"  # (the SvR face piece 20000 drew as a stray flap: left out)
   python3 -I "$R/build09.py" $C/w13/ch322 $id $O/work$id 02=$a02,$O/${n}_body02.model,$X 04=$a04,$O/${n}_body04.model,$X
   (cd /tmp && python3 $T/ptools6/pactool.py pack $O/work$id $MOD/pac/ch/ch$id.pac)
   python3 -I "$R/portraits.py" $C/svr09/ssf/SSFA_$id.dds $C/svr09/ssf/SSFC_$id.dds $O/portraits$id

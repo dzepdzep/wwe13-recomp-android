@@ -9,6 +9,7 @@ import copy
 import json
 import os
 import shutil
+import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -36,6 +37,13 @@ def pick(tex, *suffixes):
     raise SystemExit('source has no *%s texture' % '/'.join(suffixes))
 
 
+def flat_normal(n):
+    """A flat tangent-space normal map (128, 128, 255), DXT5, n x n, no mipmaps."""
+    from portraits import dds_header
+    block = bytes((255, 255)) + bytes(6) + struct.pack('<HHI', (16 << 11) | (32 << 5) | 31, (16 << 11) | (32 << 5) | 31, 0)
+    return dds_header(n, n) + block * ((n // 4) * (n // 4))
+
+
 def main(tmpl_dir, cid, work, specs):
     if os.path.exists(work):
         shutil.rmtree(work)
@@ -60,12 +68,22 @@ def main(tmpl_dir, cid, work, specs):
         tex = src_textures(src_dir)
         colour, normal, ao = pick(tex, 'color'), pick(tex, 'normal', 'bump'), pick(tex, 'ao')
         mask = open(extra['mask'], 'rb').read() if 'mask' in extra else ao  # maskgen.py's region mask (AO: eyes glow)
-        for fn, swap in (('0010.bin', {'normal': normal, 'mask': mask}), ('0012.bin', {'color': colour})):
+        flat = flat_normal(256)
+        for fn, swap in (('0010.bin', {'normal': normal, 'mask': mask, 'wrinkles_n': flat}), ('0012.bin', {'color': colour})):
             p = os.path.join(new, fn)
             d = open(p, 'rb').read()
             t = texpack.read(d)
             t2 = [(n, swap.get(n.lower(), b)) for n, b, _ in t]
             open(p, 'wb').write(texpack.build(t2, d[:16]))
+        # Mask1-3 (parts 13-15, A4R4G4B4 2048x1024): mostly zero, marks drawn on the template's UV layout: blanked
+        for pid in (13, 14, 15):
+            fn = next((f for i, f in e['parts'] if i == pid), None)
+            if fn:
+                p = os.path.join(new, fn)
+                d = open(p, 'rb').read()
+                t = texpack.read(d)
+                if t:
+                    open(p, 'wb').write(texpack.build([(n, b[:128] + bytes(len(b) - 128)) for n, b, _ in t], d[:16]))
         print('entry', e['name'], 'from template', te['name'], 'parts', [p[0] for p in e['parts']])
         out_entries.append(e)
     g['entries'] = out_entries

@@ -1,4 +1,4 @@
-"""maskgen.py <converted WWE '13 body JBOY> <out dds> [size]
+"""maskgen.py <out dds> <converted body JBOY> [<converted hair JBOY> ...]
 
 WWE '13's attire "Mask" texture marks what each texel is (template ch322's, 512x512): white = skin, yellow (blue 0) = clothing /
 gear, magenta (green 0) = eyes. A source game's AO or nothing in its place made the eyes glow and the skin shine (2026-11-30).
@@ -13,7 +13,8 @@ import jboy  # noqa: E402
 from convert09 import strip_tris  # noqa: E402
 from portraits import write_dds  # noqa: E402
 
-COLOURS = {b'yCh_skin': (255, 255, 255), b'yCh_Reflect': (255, 0, 255), b'yCh_gear': (255, 255, 0)}
+COLOURS = {b'yCh_skin': (255, 255, 255), b'yCh_Reflect': (255, 0, 255), b'yCh_gear': (255, 255, 0),
+           b'yCh_Aniso_trans': (255, 255, 0)}  # hair: yellow like the template's (white gave Matt's hair a yellow sheen)
 
 
 def paint(img, n, tri, col):
@@ -33,12 +34,12 @@ def paint(img, n, tri, col):
                 img[y][x] = col + (255,)
 
 
-def main(model_path, out, n=512):
-    m = jboy.read(open(model_path, 'rb').read())
+def main(model_paths, out, n=512):
+    models = [jboy.read(open(p, 'rb').read()) for p in model_paths]
     img = [[(255, 255, 255, 255)] * n for _ in range(n)]
     # skin first, then gear, eyes last (they win where UV islands touch)
-    for cls in (b'yCh_skin', b'yCh_gear', b'yCh_Reflect'):
-        for me in m.meshes:
+    for cls in (b'yCh_skin', b'yCh_gear', b'yCh_Aniso_trans', b'yCh_Reflect'):
+        for me in [x for m in models for x in m.meshes]:
             if me.material.split(b'\0')[0] != cls:
                 continue
             uv = [struct.unpack('>2f', me.s2[8 * v:8 * v + 8]) for v in range(me.vc)]
@@ -51,4 +52,5 @@ def main(model_path, out, n=512):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 512)
+    # maskgen.py <out dds> <model> [<model> ...]  (the body and its hair)
+    main(sys.argv[2:], sys.argv[1])
