@@ -37,3 +37,6 @@ ACD7C8A4A9A2C955	yCh_gear_blood_blood_bump_fragment	0.977	yCh_gear_blood_fragmen
 # The Undertaker entrance's ground fog (~3,300 draws a frame; WWE '13's reads c209 / c211, 2K14's also c207 / c208, score 0.65):
 # checked on the device, the fog looks right (entrance 42-58 fps with it on the Flip 2, the match 60).
 EE0152F16AD2D52F	ySoftParticle_base_fragment	0.650	checked
+# Not aliased (2026-11-30): 9926BF42E48EFDBB, a 2D sprite's hue / saturation / lightness shift (c2 + constants at c244-c255; nearest
+# 2K14 variant ySprite_hsl_fragment, score 0.354), drawn mostly at the Capitol Punishment arena, 1-3 draws a frame. Aliased, that arena
+# ran ~3.5 late frames a second (764 in 215 s, Flip 2) where it had none without it, and no screenshot showed the effect missing.

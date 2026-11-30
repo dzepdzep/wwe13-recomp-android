@@ -357,3 +357,8 @@ The owner's claude.ai project "wwe 13 port revolution an dorid" holds the detail
   particle code is the cost): left off, as in 2K14.
 - Test-tool note: earlier sessions' `nohup adb logcat` captures were never stopped (64 found and stopped); a capture file's tail is
   still the newest run's.
+- **The last missing program (9926BF42E48EFDBB, 2026-11-30): left unaliased on purpose.** A 2D sprite's HSL shift (c2 + constants at
+  c244-c255), nearest 2K14 variant ySprite_hsl_fragment. Aliased, the Capitol Punishment arena (where it mostly draws) ran ~3.5 late
+  frames a second on the Flip 2; without it 0, and no screenshot showed it missing. If wanted later: find what it samples (probably a
+  scene copy) before aliasing. Test-tool note: with a save on the device the title flow is Start, the Attention notice, A, the menu;
+  the scripted arena / Play presses sometimes drop a press (check a screenshot before measuring).
