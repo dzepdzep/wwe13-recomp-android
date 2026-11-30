@@ -189,3 +189,32 @@ Source: the owner's `WWE SmackDown vs. Raw 2009 (USA, Europe).iso`, read only; e
   `0110.anim`).
 - **Verdict:** no format barrier found for the Hardys. The work is a model rewriter (records, tangents, materials, skeleton,
   POF0) plus the existing k14port steps for names, select pictures, music and titantrons.
+
+## 7. First in-game result: Jeff Hardy (SvR 2009) in WWE '13 (2026-11-30, Retroid Flip 2, our renderer)
+
+**Works:** the converted body loads and plays WWE '13's own animations (the copied record's entrance, Del Rio's); the select
+screen's mod page (RT) shows "JEFF HARDY, OVERALL 89"; the entrance name card reads JEFF HARDY; clothes, arm sleeves, belt, boots
+textured correctly; no crash.
+
+**How the test mod was made** (tools in `game/tools/charport`, the owner's pac tools in `wwe13_tl/ptools6`):
+1. `iso_extract.ps1` the SvR 2009 `pac\ch\*` (read only) -> `unpack09.py ch111.pac`.
+2. `convert09.py` each attire's body (6F02 ring, 6F04 entrance) onto WWE '13 ch322's skeleton / materials.
+3. `build09.py ch322-unpack 111 work 02=<6F02 dir>,<body02> 04=<6F04 dir>,<body04>` -> `pactool.py pack` -> `ch111.pac`
+   (both attires: with only the ring attire the game hangs on a black screen before the match).
+4. **Add the new pac to the game's file index**: `plist.py add` on the title update's `plist360.def/.arc` and
+   `plist360_4x3.def/.arc` (from `tu_x`), shipped at the mod's root. Without it the game hangs loading (a renamed, unchanged
+   WWE '13 attire hung the same way: the index, not the model).
+5. `roster.txt`: `111|322|Jeff Hardy|Jeff|457` (copy record 322, attire table id = id*10+1 = 0x457).
+6. Mods only load in an `EXTRAS=1` build (`Features.EXTRAS`; the public build ignores mods).
+
+**Open, in order:**
+1. Face: the lower face / jaw deforms (chin pulled forward) under WWE '13's face animation; eyes glow yellow (the template's eye
+   material on SvR's eye UVs). Next: compare the face bones' bind positions (SvR x10 vs the template), bind the face to Jeff's own
+   face bone positions (move the template's face nodes) or weight the jaw-only helpers differently; give the eyes their own texture.
+2. Hair: convert part 10000 (SvR hair JBOY, its own small node table) the same way; then parts 20000 / 30000 / 30001.
+3. Skeleton fit: move the template's joints to the source's joint positions (neck / head differ by ~7 units).
+4. Matt Hardy (ch112: one attire 7002; the entrance attire must be supplied: reuse 02).
+5. Moveset / attributes from SvR 2009's CHAR/PRO + DAT (k14port's learn-the-field-map approach over shared wrestlers), entrance /
+   music / titantron (SvR Bink titantrons -> KB2d; FMOD music -> Wwise), select portraits (SSF entries).
+6. Shared index files (`plist360*`) are whole-file replacements: two character mods would overwrite each other's. The launcher
+   must merge them at install (section 4.2) before more than one character mod can be enabled.

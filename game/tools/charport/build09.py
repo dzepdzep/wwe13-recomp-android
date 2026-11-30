@@ -1,0 +1,73 @@
+"""build09.py <WWE '13 template unpack dir (pactool unpack)> <id> <work dir> <attire>=<svr09 unpacked attire dir>,<converted body> ...
+
+Makes a pactool-packable folder for one superstar: per attire (02 ring, 04 entrance, ...) the WWE '13 template's attire of
+the same number (else its first) with the body model, colour map, normal map and mask replaced by the source's, and the
+template's own hair / pieces removed. Pack it afterwards with the owner's pactool (`pactool.py pack <work dir> chNNN.pac`),
+which BPE-compresses every changed part.
+"""
+import copy
+import json
+import os
+import shutil
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texpack  # noqa: E402
+
+DROP = {10000, 20002}  # the template's hair and extra piece (its own look); the source's hair is added when converted
+
+
+def src_textures(src_dir):
+    out = {}
+    for fn in os.listdir(src_dir):
+        if fn.startswith('a.') or fn.startswith('b.'):
+            t = texpack.read(open(os.path.join(src_dir, fn), 'rb').read())
+            for name, dds, _ in t or []:
+                out[name.lower()] = dds
+    return out
+
+
+def pick(tex, suffix):
+    for k, v in tex.items():
+        if k.endswith(suffix):
+            return v
+    raise SystemExit('source has no *%s texture' % suffix)
+
+
+def main(tmpl_dir, cid, work, specs):
+    if os.path.exists(work):
+        shutil.rmtree(work)
+    man = json.load(open(os.path.join(tmpl_dir, 'manifest.json')))
+    g = man['groups'][0]
+    tdir = os.path.join(tmpl_dir, '00_%s' % g['tag'])
+    out_entries = []
+    for attire, (src_dir, body) in specs:
+        te = next((e for e in g['entries'] if e['name'].endswith(attire)), g['entries'][0])
+        e = copy.deepcopy(te)
+        e['name'] = '000%d%s' % (cid, attire)
+        new = os.path.join(work, '00_%s' % g['tag'], e['name'])
+        shutil.copytree(os.path.join(tdir, te['name']), new)
+        e['parts'] = [p for p in e['parts'] if p[0] not in DROP]
+        shutil.copy(body, os.path.join(new, '0000.model'))
+        tex = src_textures(src_dir)
+        colour, normal, ao = pick(tex, '_color'), pick(tex, '_normal'), pick(tex, '_ao')
+        for fn, swap in (('0010.bin', {'normal': normal, 'mask': ao}), ('0012.bin', {'color': colour})):
+            p = os.path.join(new, fn)
+            d = open(p, 'rb').read()
+            t = texpack.read(d)
+            t2 = [(n, swap.get(n.lower(), b)) for n, b, _ in t]
+            open(p, 'wb').write(texpack.build(t2, d[:16]))
+        print('entry', e['name'], 'from template', te['name'], 'parts', [p[0] for p in e['parts']])
+        out_entries.append(e)
+    g['entries'] = out_entries
+    man['groups'] = [g]
+    json.dump(man, open(os.path.join(work, 'manifest.json'), 'w'), indent=1)
+
+
+if __name__ == '__main__':
+    specs = []
+    for s in sys.argv[4:]:
+        attire, rest = s.split('=', 1)
+        src_dir, body = rest.split(',', 1)
+        specs.append((attire, (src_dir, body)))
+    main(sys.argv[1], int(sys.argv[2]), sys.argv[3], specs)
