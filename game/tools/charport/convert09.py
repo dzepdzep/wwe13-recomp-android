@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jboy  # noqa: E402
 
-SKIN_GROUPS = ('Jeff', 'Matt', 'body', 'face', 'hand')
+SKIN_GROUPS = ('Jeff', 'Matt', 'body', 'face')  # SvR's 'hand' group is Jeff's arm sleeves: clothing
 
 
 def nname(n):
@@ -76,6 +76,84 @@ def tangents(s0, s2, idx, vc):
     return bytes(out)
 
 
+def _rot(e):
+    """Row-vector rotation of the JBOY node euler angles (R = Rz Ry Rx; game/k14rdr/src/assets/asset_model.h)."""
+    cx, sx, cy, sy, cz, sz = math.cos(e[0]), math.sin(e[0]), math.cos(e[1]), math.sin(e[1]), math.cos(e[2]), math.sin(e[2])
+    rx = [[1, 0, 0], [0, cx, sx], [0, -sx, cx]]
+    ry = [[cy, 0, -sy], [0, 1, 0], [sy, 0, cy]]
+    rz = [[cz, sz, 0], [-sz, cz, 0], [0, 0, 1]]
+    mul = lambda a, b: [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    return mul(mul(rx, ry), rz)
+
+
+def world(nodes):
+    """(rotation, position) in model space per node."""
+    out = []
+    for i, n in enumerate(nodes):
+        t = struct.unpack('>3f', n[16:28])
+        r = _rot(struct.unpack('>3f', n[32:44]))
+        p = struct.unpack('>i', n[48:52])[0]
+        if 0 <= p < i:
+            pr, pt = out[p]
+            wr = [[sum(r[a][k] * pr[k][b] for k in range(3)) for b in range(3)] for a in range(3)]
+            wt = [sum(t[k] * pr[k][b] for k in range(3)) + pt[b] for b in range(3)]
+        else:
+            wr, wt = r, list(t)
+        out.append((wr, wt))
+    return out
+
+
+def fit_skeleton(tmpl, src, bones, tix, H):
+    """The template's skeleton (WWE '13's names, hierarchy and bone orientations, which its animations are made for) with its
+    joints moved to the source superstar's own joint positions (SvR x10, shifted): a joint that is not where the skin was
+    modelled around makes that skin turn about the wrong point (2026-11-30: the neck stretched in Rey's crouch, the source neck
+    sits 6.5 units lower than the template's). Template joints without a source joint keep their offset to their parent."""
+    tw = world(tmpl.nodes)
+    sw = world(src.nodes)
+    sidx = {nname(n): i for i, n in enumerate(src.nodes)}
+    inv = {n: n for n in tix if n in sidx}  # same-named joints first (face): k_jaw -> d_kuchi must not move the jaw pivot
+    # Joints whose pivot means the same in both rigs. Not placed: SvR's helpers (k_ / kl_ / kr_), and the root / pelvis / lower
+    # spine (SvR's koshi is the lower back, 19 units above WWE '13's Bip Pelvis at hip height).
+    keep = {'Bip', 'Bip Pelvis', 'Bip Spine'}
+    for s, w in bones.items():
+        if (not s.endswith('*') and w in tix and s in sidx and w not in keep and
+                not s.startswith(('k_', 'kl_', 'kr_'))):
+            inv.setdefault(w, s)
+    want = []
+    for i, n in enumerate(tmpl.nodes):
+        name = nname(n)
+        if name in inv:
+            p = sw[sidx[inv[name]]][1]
+            want.append([10 * p[0], 10 * p[1] - H, 10 * p[2]])
+        else:
+            want.append(None)
+    out, new_world = [], []
+    for i, n in enumerate(tmpl.nodes):
+        par = struct.unpack('>i', n[48:52])[0]
+        if want[i] is None:
+            # keep the local offset: the joint moves with its parent
+            if 0 <= par < i:
+                t = struct.unpack('>3f', n[16:28])
+                pr, pt = tw[par][0], new_world[par]
+                wt = [sum(t[k] * pr[k][b] for k in range(3)) + pt[b] for b in range(3)]
+            else:
+                wt = list(tw[i][1])
+            new_world.append(wt)
+            out.append(n)
+            continue
+        new_world.append(want[i])
+        if 0 <= par < i:
+            pr, pt = tw[par][0], new_world[par]
+            d = [want[i][k] - pt[k] for k in range(3)]
+            t = [sum(d[k] * pr[b][k] for k in range(3)) for b in range(3)]  # d * transpose(parent rotation)
+        else:
+            t = want[i]
+        nb = bytearray(n)
+        struct.pack_into('>3f', nb, 16, *t)
+        out.append(bytes(nb))
+    return out
+
+
 def group_list(second):
     out = []
     for e in second:
@@ -83,17 +161,25 @@ def group_list(second):
     return out
 
 
-def convert(src, tmpl, bones):
+def convert(src, tmpl, bones, H=None, piece=None):
+    """src: SvR model; tmpl: the WWE '13 body (its skeleton is used, for pieces too: their node names are matched to the
+    owner's by name); piece: a WWE '13 piece model (hair...) whose first mesh's material every mesh takes; H: the body's y
+    shift (a piece must use its body's)."""
     tnames = [nname(n) for n in tmpl.nodes]
     tix = {n: i for i, n in enumerate(tnames)}
     snames = [nname(n) for n in src.nodes]
     spar = [struct.unpack('>i', n[48:52])[0] for n in src.nodes]
+
+    prefixes = [(k[:-1], v) for k, v in bones.items() if k.endswith('*')]  # "kami*<TAB>Bip Head": every hair bone
 
     def target(i):
         while i >= 0:
             n = snames[i]
             if n in bones and bones[n] in tix:
                 return tix[bones[n]]
+            for p, v in prefixes:
+                if n.startswith(p) and v in tix:
+                    return tix[v]
             if n in tix:
                 return tix[n]
             i = spar[i]
@@ -105,6 +191,8 @@ def convert(src, tmpl, bones):
     tmats = [me.material.split(b'\0')[0] for me in tmpl.meshes]
 
     def tmpl_mesh(group):
+        if piece is not None:
+            return piece.meshes[0]
         if group == 'eye' and 'eye' in tgroups:
             return tmpl.meshes[tgroups.index('eye')]
         if group == 'ha' and 'tooth' in tgroups:
@@ -112,9 +200,13 @@ def convert(src, tmpl, bones):
         want = b'yCh_skin' if group in SKIN_GROUPS else b'yCh_gear'
         return tmpl.meshes[tmats.index(want)] if want in tmats else tmpl.meshes[0]
 
-    H = 10.0 * ymax(src) - ymax(tmpl)
-    order = ([i for i, g in enumerate(groups) if g == 'eye'] + [i for i, g in enumerate(groups) if g not in ('eye', 'ha')] +
-             [i for i, g in enumerate(groups) if g == 'ha'])
+    if H is None:
+        H = 10.0 * ymax(src) - ymax(tmpl)
+    if piece is not None:
+        order = [i for i in range(len(src.meshes)) if src.meshes[i].vc > 1]
+    else:
+        order = ([i for i, g in enumerate(groups) if g == 'eye'] + [i for i, g in enumerate(groups) if g not in ('eye', 'ha')] +
+                 [i for i, g in enumerate(groups) if g == 'ha'])
     out = []
     for i in order:
         s = src.meshes[i]
@@ -125,7 +217,8 @@ def convert(src, tmpl, bones):
         me.material, me.params, me.prim, me.infl = t.material, t.params, s.prim, s.infl
         pal, slot_map = [], {}
         for k in range(s.npal):  # source palette slots -> WWE '13 nodes (merged when two map to one)
-            w = node_to[s.pal[k]] if s.pal[k] < len(node_to) else tix.get('Bip', 0)
+            # (SvR hair 2710 uses index 66 with 66 nodes, one past its table: the last strand bone's -> its target)
+            w = node_to[s.pal[k]] if s.pal[k] < len(node_to) else node_to[-1]
             if w not in pal:
                 pal.append(w)
             slot_map[k] = pal.index(w)
@@ -147,8 +240,12 @@ def convert(src, tmpl, bones):
         me.sphere = struct.pack('>4f', 10 * cx, 10 * cy - H, 10 * cz, 10 * rad)
         out.append(me)
     m = jboy.Model()
-    m.hdr, m.nodes, m.textures, m.tail, m.meshes = tmpl.hdr, tmpl.nodes, tmpl.textures, b'', out
+    m.hdr, m.nodes, m.textures, m.tail, m.meshes = tmpl.hdr, fit_skeleton(tmpl, src, bones, tix, H), tmpl.textures, b'', out
     m.second = []
+    if piece is not None:
+        e = piece.second[0] if piece.second else b'hair'.ljust(16, b'\0') + struct.pack('>IIII', 1, 0, 1, 0)
+        m.second = [e[:24] + struct.pack('>I', len(out)) + e[28:32]]
+        return m, H, moved
     for name, sel in (('eye', lambda g: g == 'eye'), ('body', lambda g: g not in ('eye', 'ha')), ('tooth', lambda g: g == 'ha')):
         n = sum(1 for i in order if sel(groups[i]))
         if n:
@@ -157,9 +254,18 @@ def convert(src, tmpl, bones):
 
 
 if __name__ == '__main__':
-    src = jboy.read(open(sys.argv[1], 'rb').read())
-    tmpl = jboy.read(open(sys.argv[2], 'rb').read())
-    m, H, moved = convert(src, tmpl, load_map(sys.argv[3]))
+    # convert09.py <src> <body template> <bones tsv> <out> [--piece <WWE '13 piece template> --shift <body's y shift>]
+    args = sys.argv[1:]
+    opt = {}
+    while '--piece' in args or '--shift' in args:
+        k = next(i for i, a in enumerate(args) if a in ('--piece', '--shift'))
+        opt[args[k]] = args[k + 1]
+        del args[k:k + 2]
+    src = jboy.read(open(args[0], 'rb').read())
+    tmpl = jboy.read(open(args[1], 'rb').read())
+    piece = jboy.read(open(opt['--piece'], 'rb').read()) if '--piece' in opt else None
+    m, H, moved = convert(src, tmpl, load_map(args[2]), float(opt['--shift']) if '--shift' in opt else None, piece)
+    sys.argv[4] = args[3]
     data = jboy.write(m)
     open(sys.argv[4], 'wb').write(data)
     print('meshes', len(m.meshes), 'vertices', sum(me.vc for me in m.meshes), 'y shift', round(H, 2), 'bytes', len(data))

@@ -1,4 +1,4 @@
-"""build09.py <WWE '13 template unpack dir (pactool unpack)> <id> <work dir> <attire>=<svr09 unpacked attire dir>,<converted body> ...
+"""build09.py <WWE '13 template unpack dir (pactool unpack)> <id> <work dir> <attire>=<svr09 attire dir>,<body>[,hair=..][,piece=..][,mask=..] ...
 
 Makes a pactool-packable folder for one superstar: per attire (02 ring, 04 entrance, ...) the WWE '13 template's attire of
 the same number (else its first) with the body model, colour map, normal map and mask replaced by the source's, and the
@@ -41,7 +41,7 @@ def main(tmpl_dir, cid, work, specs):
     g = man['groups'][0]
     tdir = os.path.join(tmpl_dir, '00_%s' % g['tag'])
     out_entries = []
-    for attire, (src_dir, body) in specs:
+    for attire, (src_dir, body, extra) in specs:
         te = next((e for e in g['entries'] if e['name'].endswith(attire)), g['entries'][0])
         e = copy.deepcopy(te)
         e['name'] = '000%d%s' % (cid, attire)
@@ -49,9 +49,16 @@ def main(tmpl_dir, cid, work, specs):
         shutil.copytree(os.path.join(tdir, te['name']), new)
         e['parts'] = [p for p in e['parts'] if p[0] not in DROP]
         shutil.copy(body, os.path.join(new, '0000.model'))
+        for key, pid in (('hair', 10000), ('piece', 20002)):  # converted pieces in the template's slots
+            if key in extra:
+                fn = '%d.model' % pid
+                shutil.copy(extra[key], os.path.join(new, fn))
+                e['parts'] = [p for p in e['parts'] if p[0] != pid] + [[pid, fn]]
+        e['parts'].sort(key=lambda p: p[0])
         tex = src_textures(src_dir)
         colour, normal, ao = pick(tex, '_color'), pick(tex, '_normal'), pick(tex, '_ao')
-        for fn, swap in (('0010.bin', {'normal': normal, 'mask': ao}), ('0012.bin', {'color': colour})):
+        mask = open(extra['mask'], 'rb').read() if 'mask' in extra else ao  # maskgen.py's region mask (AO: eyes glow)
+        for fn, swap in (('0010.bin', {'normal': normal, 'mask': mask}), ('0012.bin', {'color': colour})):
             p = os.path.join(new, fn)
             d = open(p, 'rb').read()
             t = texpack.read(d)
@@ -68,6 +75,7 @@ if __name__ == '__main__':
     specs = []
     for s in sys.argv[4:]:
         attire, rest = s.split('=', 1)
-        src_dir, body = rest.split(',', 1)
-        specs.append((attire, (src_dir, body)))
+        fields = rest.split(',')  # <src dir>,<body>[,hair=<model>][,piece=<model>][,mask=<dds>]
+        extra = dict(f.split('=', 1) for f in fields[2:])
+        specs.append((attire, (fields[0], fields[1], extra)))
     main(sys.argv[1], int(sys.argv[2]), sys.argv[3], specs)

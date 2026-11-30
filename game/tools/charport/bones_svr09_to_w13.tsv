@@ -79,3 +79,27 @@ r_yubi42	Bip R Finger42
 # face: same names in both (d_kuchi, d_kuchi_00/01, u_kuchi, u_kuchi_00, l_/r_kuchi, l_/r_u_kuchi, hana, l_/r_hoho, l_/r_mayu_00-02,
 # l_/r_eye, l_/r_mabuta, l_/r_meziri). k_jaw, k_face, k_thead, k_bhead, kl_head, kr_head, k_throat, k_neck: helpers (-> parent).
 # WWE '13 only (no SvR source, left unweighted): R_/L_Thigh_u, r_/l_Elbow_j, miken, l_/r_hoho01/02, l_/r_mayu_03, d_kuchi_t.
+# helpers that follow another bone than their parent in SvR (2026-11-30: mapped to their parent, the chin stayed behind
+# when WWE '13 opened the jaw and the under-chin stretched when the head tilted back):
+k_jaw	d_kuchi
+k_throat	Neck_x
+# hair strand bones (spring bones in SvR; WWE '13's hair has none): the head. ("name*" = every bone starting with name)
+kami*	Bip Head
+# face, 2026-11-30 (Flip 2): WWE '13's expression animations pulled the source's lips / cheeks / beard sideways and the
+# eyeballs (weighted to the eyelids in SvR) left a white sliver when the eyelids moved. The jaw (d_kuchi chain) and the eyes
+# stay animated; the small expression bones follow the head.
+l_mabuta	Bip Head
+r_mabuta	Bip Head
+l_kuchi	Bip Head
+r_kuchi	Bip Head
+u_kuchi	Bip Head
+u_kuchi_00	Bip Head
+l_u_kuchi	Bip Head
+r_u_kuchi	Bip Head
+l_hoho	Bip Head
+r_hoho	Bip Head
+hana	Bip Head
+l_meziri	Bip Head
+r_meziri	Bip Head
+l_mayu*	Bip Head
+r_mayu*	Bip Head
