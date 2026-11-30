@@ -1,0 +1,154 @@
+# Character mods: importing wrestlers from other WWE games (feasibility and design)
+
+Status 2026-11-30: investigation only (no other game is recompiled or run for this). Nothing here is built yet beyond what section 1 lists.
+Priority: the base WWE '13 Android port comes first; this document fixes the architecture so character mods slot in later.
+
+## 0. Rules this design keeps
+
+- WWE '13 is the only game and engine that runs. No other WWE game is recompiled, emulated or loaded at runtime.
+- Other games are used only as **asset sources**, once, on a PC (or the device), from the owner's / player's own legally obtained
+  local files. The output is plain WWE '13-format files; a finished mod never needs the source game, its executable, ISO or install.
+- Where a source feature cannot exist in WWE '13 (an animation, an entrance, a mechanic), the mod uses a WWE '13 equivalent.
+- Converted mods contain the source game's art: they never go in this repo or the APK (HANDOFF section 0). How the owner shares
+  them is the owner's decision.
+
+## 1. What already exists (shipped since v1.0.0)
+
+| Piece | Where | What it does |
+|---|---|---|
+| Mod overlays | `sdk/src/system/runtime.cpp`, `sdk/src/ui/windowed_app_main_sdl.cpp` (`REX_MOD_OVERLAYS`, `mods/enabled.txt`) | Mod folders laid over the game's files in load order; a mod is just WWE '13 files at their game paths. |
+| Launcher mod manager | `android/apk/java/com/toni/wwe13/LauncherActivity.java` (`installMod`, "Add mod (.zip)…") | Installs a .zip as a mod folder, enables / orders mods. |
+| Extra roster slots | `game/src/roster_mods.cpp` | A mod's `roster.txt` adds superstar ids 100-499 that WWE '13 does not use; the record is copied in memory from an existing wrestler and overridden field by field (name, short name, select picture id, titantron, music, entrance, moveset u16 fields, attribute bytes). No existing wrestler is replaced: extra **select-screen pages** (R3) hold the mod superstars, 43 per page. |
+| 2K14 importer | `game/tools/k14port/` (launcher: "Port from my WWE 2K14 disc") | Converts the 38 2K14 superstars WWE '13 lacks into one mod folder from the player's disc: models + attires, select pictures, names, titantrons (Bink 2 KB2f -> KB2d), entrance music (Wwise), entrances (EVP/EVZ), movesets (field map learned from the wrestlers both games share) and ratings. |
+| PC pac tools | owner's `wwe13_tl/ptools6` (not in the repo): `pactool.py`, `bpe.py`, `unxctd.py`, `plist.py`, `port_*.py` | Unpack / repack WWE '13 .pac (XCTD LZX -> EPK8 -> PACH -> BPE), DLC lists, the Python originals of k14port's steps. |
+
+So "roster integration", "extra slots without replacing anyone", "installable packages" and a working converter for one source game
+already exist. What is missing is converters for source games of **other generations**, and a package format that lets several
+independent character mods coexist safely (section 4).
+
+## 2. The file formats, by source game (checked on the owner's files, 2026-11-30)
+
+| Game (platform) | Character file | Container | Model | Textures | Distance from WWE '13 |
+|---|---|---|---|---|---|
+| WWE '13 (360) | `pac/ch/chNNN.pac`, one EPK8 entry per attire (`000NNNaa`) | XCTD (0x0FF512ED, LZX) -> EPK8 -> PACH -> BPE | `JBOY` (big-endian YOBJ), part 0 of the attire PACH (~650 KB) | XPR2 (360 tiled), parts 10-15 | - |
+| WWE 2K14 (360) | same | same | same | same | Same generation: models copy over unchanged (k14port, proven). |
+| SvR 2007 (360) | `pac/ch/chNN.pac` (2-digit ids) | `EPAC` (older layout; pactool's EPK8/EPAC reader does not parse it) -> PACH -> BPE | `JBOY`, older revision | `DDS ` (100 in one file) | Older YOBJ + older skeleton and animation system; needs a real model converter. |
+| SvR 2011 (360) | in the ISO (not extracted yet) | probably EPAC/EPK8-era | `JBOY` | XPR2 / DDS | Last game before WWE '12's animation overhaul; needs a model converter + rig. |
+| WWE 2K16 (PC) | `pac/ch/` (428 files) | `EPK8` (the same container as WWE '13 once decompressed) | PC YOBJ (little-endian, x64 era) | DDS (DX11) | New-gen: different skeleton, much heavier meshes; the container is the familiar one. |
+| WWE 2K17 / 2K18 / 2K19 (PC) | `pac/ch/chNNNNN.pac` (5-digit ids: id + attire; 371 / 848 / 1018 files) | `HSPC`: one high-entropy payload from 0x800 (not zlib), small ZLIB blocks at the end (a plugin-version string, a 7 KB table). 2K19 ships `oo2core_6_win64.dll`: the payload is very likely Oodle | PC YOBJ inside | DDS (BC1/BC3/BC5/BC7 likely) | As 2K16, plus the payload compression. |
+| WWE 2K20 (PC) | `bakedfile*.cak` archives (no `pac/ch`) | CAK; ships `oo2core_7_win64.dll` | PC YOBJ | DDS | As 2K19, different archive. |
+| SvR 2006-2011 (PS2) | ISO | PS2 formats (VIF packets, palettized textures) | not YOBJ | 4/8-bit CLUT | Very low detail; not worth converting. |
+
+**Preferred sources: the Xbox 360 era** (the owner has backups of all of them, 2026-11-30). Same console as WWE '13: big-endian
+JBOY models, XPR2 textures, PACH/BPE packing, Wwise / Bink audio and video, budgets made for the same memory. Closest first:
+WWE '12 and WWE 2K15 (360) (one generation from WWE '13), then SvR 2010 / SvR 2011, then SvR 2008 / SvR 2009, then SvR 2007.
+The PC 2K16+ games are the fallback for superstars no 360 game has. The Hardys (Jeff and Matt) are in the 360 SvR 2009 and SvR 2010
+rosters (to verify on the discs), so the first new adapter is a 360 one, not a PC one.
+Found on the owner's drives so far: SvR 2007 (`D:\Games\svr2007`, extracted), SvR 2011 (`D:\Games\wwe decomp\...iso`), 2K14
+(`D:\Games\WWE 2k14`), 360 DLC packs for SvR 2009-2011, '12, '13, 2K14-2K16 (`E:\...\wwe dlc`). Not found yet: SvR 2008 / 2009 / 2010,
+WWE '12, 2K15 (360) images.
+
+## 2b. Existing community tools and knowledge (web research 2026-11-30; links are the sources)
+
+| Tool | Author | What | Usable here? |
+|---|---|---|---|
+| X-Packer (9 ... 2019) | tekken57 | pac / PACH / texture inject, BPE / ZLIB, arc and def updates; 360, PS3, PC | Closed source: reference only. https://sf4mods.blogspot.com |
+| X-Rey | tekken57 | YOBJ viewer, OBJ export / import, bone / skeleton inject, weights | Paid, closed, ended 2017. https://sf4mods.blogspot.com/p/x-rey.html |
+| WrestleMINUS | pozzum | Container + compression browser: EPAC (old), EPK8 / PACH (2K15-2K16), HSPC / SHDC (2K17+); BPE, ZLIB, OODL (Oodle Kraken, 2K19) | MIT, open: the reference for the PC adapters' containers. https://github.com/pozzum/WrestleMINUS |
+| blender_scripts | tekken57 | Blender helpers for 2K19 models (weights, bone renames, 7-influence limit) | GPL-3.0: ideas only (keep our tool's license clean). https://github.com/tekken57/blender_scripts |
+| Wrestler-Importer | RyosSplitter | PS2 / PSP-era YOBJ skeleton reader | No license: reference only. https://github.com/RyosSplitter/Wrestler-Importer |
+| YOBJ notes | tekken57 (2014) | header counts (bones, meshes, materials), 184-byte mesh objects, shader names `ch_skin`, `ch_gear` | https://sf4mods.blogspot.com/2014/05/yobj-model-format.html |
+
+What the community found, which matches our limitations below:
+- No public spec of the 360 (big-endian) YOBJ and no published bone list for WWE '13 / 2K14 / 2K19. **We have better than a spec:**
+  `game/k14rdr/src/assets/jboy.h` / `jboy_parts.h` / `asset_load.h` (Jarrod, BSD 3-Clause, already in this repo) read 2K14 /
+  WWE '13 JBOY models, skeleton nodes, planar vertex streams, skin palettes and textures, and the game's own loader is in the
+  recompiled code to check against. The WWE '13 writer and the 360-era readers start from that.
+- X-Rey's author: converting 2010 / 2011 models to 2K14 format "will not work in game", and general old-to-new conversion is
+  "impossible" with a format conversion alone. So every source is rebuilt as a new WWE '13 model (mesh, re-rig, materials), never
+  header-patched.
+- Bone names differ by generation (WWE '13 `neck_base`, `head_base`; 2K16 `J_Hips`, `J_Head`); importing a foreign skeleton breaks
+  bone ids. Ported models in the community run on the host game's skeleton and animations (inferred from the threads).
+- 2K16 / 2K17 -> 2K14 ports that worked kept the host character's PACH and replaced only the model (`0000`), textures
+  (`000A`, `000C`) and hair (`2710` / `2715`) parts - the same as k14port's "keep the WWE '13 template parts" (`kKeepW13`).
+- Entrance files (EVP) changed format in 2K16 / 2K17: entrances are per generation (section 3, item 6).
+- Console mods ship as replaced `ch*.pac` plus edited index / data files (`plist360.arc`, the def list, `misc01_Start.pac`,
+  `strings.pac`, the save or a DLC catalog, re-signed). Our overlay + `roster_mods.cpp` needs none of those edits.
+- Select renders: `SSFA`-`SSFD` folders, 256x256 DDS (k14port already writes them).
+
+## 3. Genuine technical limitations
+
+1. **Skeleton.** WWE '13's animations (every move, entrance, taunt) drive WWE '13's skeleton. A model from another generation must be
+   re-skinned to it: map bones by name / rest position, move the vertex weights of bones WWE '13 lacks to their nearest WWE '13
+   parent, re-bind in WWE '13's rest pose. This is what keeps every move glitch-free: the game never sees a foreign skeleton.
+   Risks: shoulders / hips deform differently; long hair, coats, tassels lose their extra bones (they follow the parent bone).
+2. **Face.** The face rig and its expression / lip-sync data differ by generation; a re-rigged face keeps the mapped face bones
+   only. Expect fewer facial expressions than the source game.
+3. **Budgets.** WWE '13 attires are ~650 KB of model data with textures up to 2048 px (XPR2). 2K15+ models carry several times the
+   vertices and 4K textures: the converter decimates to WWE '13's per-attire vertex / part budget and downsizes textures. The game's
+   character memory pools are fixed (360 sizes) even on Android: an oversized attire fails to load, so the converter must enforce
+   the budget, not the device.
+4. **Materials.** WWE '13 has a fixed set of character shader programs (skin, flex skin, cloth, gear, hair, eyes, ...). A source
+   material is mapped to the closest one; effects WWE '13 has no program for (2K19's sweat / dirt layers, subsurface skin) are baked
+   into the colour texture or dropped. The 2K14 renderer's alias table must know any WWE '13 program the mod uses (it already knows
+   all of WWE '13's own).
+5. **Cloth physics.** Havok cloth (coats, dresses) is authored per asset and per engine; it cannot be carried over. Converted cloth
+   becomes skinned mesh following the body (no sway).
+6. **Animations.** Source-game moves, entrances and taunts are animation data for a different skeleton and format (YANM revisions).
+   Retargeting animation between generations is possible in principle but is a research project of its own; the first design uses
+   WWE '13's animations only: movesets are mapped to the closest WWE '13 moves (by move name / category), entrances use a WWE '13
+   entrance (another superstar's, or a Create-an-Entrance-style one), with the source game's music and titantron.
+7. **Audio / video.** Entrance music: decode the source's Wwise audio to PCM and re-encode into WWE '13's Wwise format (k14port does
+   the WWE '13 side). Titantrons: Bink 2 -> WWE '13's KB2d (k14port's `kb2d_enc`). Commentary name calls cannot be added (no
+   recorded lines); the commentators skip the name, as for created superstars.
+8. **Compression of the newest PC games.** If 2K18+ payloads are Oodle-compressed, decoding needs either the game's own Oodle DLL on
+   the converting PC (one-time, local) or an open-source decoder; the output never contains Oodle.
+9. **Save.** The roster's records live in the save (320-byte records); mod superstars are filled in memory each run, so removing a
+   mod is safe, but anything the player edits on a mod superstar (attributes, moveset in-game) needs a test of how the save keeps it.
+
+None of these needs another game at runtime.
+
+## 4. Design
+
+### 4.1 Character mod package (installable .zip)
+
+```
+<mod>.zip
+  character.json        id request, names, source game, attires, moveset map, attributes, music / titantron / entrance choices
+  pac/ch/chNNN.pac      the converted attires (WWE '13 format)
+  roster.txt            generated from character.json at install (see 4.2) - not hand-written
+  menu/...              select portrait / render (SSFA/SSFB/SSFC/SSFD entries, merged at install)
+  sound/..., movies/... music bank entries, titantron (KB2d)
+  LICENSE / CREDITS     who made / converted it
+```
+
+### 4.2 Slot allocator (launcher, at install)
+
+`character.json` asks for an id; the launcher keeps `mods/ids.json` (id -> mod) and moves a new mod to a free id in 360-499
+when two mods ask for the same one (renaming `chNNN.pac`, the menu entries and the record line). Shared files several mods add
+to (menu.pac's icon list, chEtc's DAT / PRO records, music banks) are **merged** by the launcher from each mod's own entries,
+never shipped whole, so mods do not overwrite each other. (Today k14port ships whole merged copies: fine for one mod, not for many.)
+
+### 4.3 Converter (`charport`, PC first)
+
+One tool, one **source adapter** per game generation, one **WWE '13 writer**:
+
+- adapters: `k14` (exists: k14port), `svr07` / `svr11` (360 EPAC/JBOY), `2k15-2k19` (PC YOBJ, DDS; HSPC payload decode), `2k20`
+  (CAK). Each yields a neutral character: meshes, bones, weights, materials, textures, plus metadata (names, moves, music, video).
+- rig step: bone map table per generation (`bones_<gen>_to_w13.tsv`), weight transfer, rest-pose rebind, budget / decimation.
+- writer: JBOY + XPR2 + PACH/EPK8 (+ BPE), select pictures, `character.json`.
+- a Blender round trip (export the neutral character as glTF, import back) so modders can fix weights by hand.
+
+### 4.4 Community WWE '13 mods
+
+Xbox 360 / PS3 WWE '13 character mods are replaced `pac/ch/chNNN.pac` files (same format as ours): they work as a mod folder today.
+To add one as a NEW superstar instead of replacing one, the launcher's "Add as new superstar" renames it to a free id and writes its
+record line (copy record = the superstar it replaced). PS3 pacs need the PS3 texture variant check (to verify).
+
+## 5. Plan (after the base port)
+
+1. Package format + slot allocator + merged shared files in the launcher; move k14port's output to it. (No new source game.)
+2. Community-mod import ("add as new superstar").
+3. First new adapter on one character: the Hardys from the 360 SvR 2010 (or 2009): EPAC/EPK8 read, that year's JBOY read, bone
+   map to WWE '13, rig, budget, writer; check in-game: select screen, entrance, a full match of moves, no stretched joints.
+4. More 360 adapters (WWE '12 / 2K15 first: closest), then PC 2K16+ (Oodle payloads, x64 YOBJ) only for superstars no 360 game has.

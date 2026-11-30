@@ -445,4 +445,5 @@ The owner's claude.ai project "wwe 13 port revolution an dorid" holds the detail
   2K20 PC (`D:\Games`, new-gen x64 formats, a different skeleton, far more polygons), SvR 2007 / SvR 2011 Xbox 360 (`D:\Games\svr2007`,
   `D:\Games\wwe decomp`; old formats and animation system), SvR 2006-2011 PS2 (RetroBat; low detail). Using the game's own animations
   on a model rigged to WWE '13's skeleton is what keeps the moves glitch-free. Ready-made packs contain the other game's art: keep them
-  out of the repo and APK (rule in section 0); distributing them is the owner's call. Not started.
+  out of the repo and APK (rule in section 0); distributing them is the owner's call. Not started. Feasibility and design (no other
+  game is recompiled; Xbox 360-era sources first; base port first): `docs/CHARACTER_MODS.md`.
