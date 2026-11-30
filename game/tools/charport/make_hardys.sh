@@ -20,6 +20,8 @@ star() {  # star <id> <name> <ring attire dir> <entrance attire dir>
   python3 -I "$R/build09.py" $C/w13/ch322 $id $O/work$id 02=$a02,$O/${n}_body02.model,$X 04=$a04,$O/${n}_body04.model,$X
   (cd /tmp && python3 $T/ptools6/pactool.py pack $O/work$id $MOD/pac/ch/ch$id.pac)
   python3 -I "$R/portraits.py" $C/svr09/ssf/SSFA_$id.dds $C/svr09/ssf/SSFC_$id.dds $O/portraits$id
+  # hand-edited select pictures: renders.py export -> $C/renders/<name>_<id>/*.png, edited by the owner, picked up here
+  if [ -d $C/renders/${n}_$id ]; then python3 -I "$R/renders.py" apply $C/renders/${n}_$id $O/portraits$id; fi
 }
 rm -rf $MOD; mkdir -p $MOD/pac/ch $MOD/pac/menu
 for id in 111 112; do python3 -I "$R/ssf09.py" $C/svr09/pac/DLC_HD.pac $id $C/svr09/ssf > /dev/null; done

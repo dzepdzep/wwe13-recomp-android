@@ -16,3 +16,5 @@ on the owner's own files; nothing from any game is in this folder. Python 3 (run
 
 SvR 2009 findings (2026-11-30): Jeff Hardy = id 111 (`ch111.pac`, attires 6F02 ring / 6F04 entrance), Matt Hardy = id 112
 (`ch112.pac`, 7002). See `docs/CHARACTER_MODS.md` section 6.
+| `renders.py` | Select pictures as PNGs to edit by hand: `export <portraits dir> <folder> [<menuHD unpack> <ref id>] [<source dds>...]` writes SSFA (512), SSFC (256), icon (64) + a WWE '13 reference and the source's; `apply <folder> <portraits dir>` takes the edited PNGs back (any size, scaled). `make_hardys.sh` applies `charport/renders/<name>_<id>/` when present. |
+| `music13.py`, `yaf09.py` | Entrance music: SvR 2009 SFAY entry (music id - 100) -> PCM WEM on a free WWE '13 Music.pck carrier. |
