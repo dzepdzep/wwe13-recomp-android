@@ -247,6 +247,12 @@ What made it work (in order of the bugs found on the device):
   expressions tore the source's mouth corners; the eyeballs rode the eyelids);
 - region mask from the model's own UV layout (eyes / skin / clothing), SvR 'hand' groups (sleeves) as clothing;
 - moveset by move NAME (SvR 2009 and WWE '13 move tables decoded, section 2) plus named finisher / signature slots.
+  2026-11-30 (later): every WWE '13 field gets one of the superstar's own SvR moves that WWE '13's superstars have in that same
+  field (same move family, else a WWE '13 move sharing half its name words; never in/out, front/back... opposites), so the
+  game always takes it there: Jeff 179, Matt 184 of the 226 fields WWE '13 uses (was 66 / 72). The rest keep the record base's
+  (Christian's), including the taunts (SvR's are the superstar's own animations, WWE '13 has none of them). 0x2a and 0x3a hold a
+  copy of the finisher in most WWE '13 movesets. SvR's DAT names are scrambled for many superstars, but both games share ids
+  (104 Jericho, 123 Rey, 139 Cena...). Flip 2: a full match, Jeff wins by pinfall, no glitches seen.
 
 Left:
 1. Done (2026-11-30, Flip 2): own entrance music and titantron. SvR 2009 music id (profile u16 114; 111 Jeff, 112 Matt)

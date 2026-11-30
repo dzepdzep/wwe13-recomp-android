@@ -44,8 +44,13 @@ for s in ('', '_4x3'):
         plist.replace(d, a, 'pac\\menu\\menuHD.pac', f'{M}/pac/menu/menuHD.pac', a)
 PY
 python3 /tmp/plist_hardys.py
+# signatures / finishers by name (WWE '13 fields 0x22 / 0x24 signatures, 0x26 / 0x28 finishers; 0x2a and 0x3a hold a copy of
+# the finisher in most of its movesets); every other field from the SvR moveset (moveset09.py, report in moves<id>.txt)
+FIN111="22=Whisper in the Wind,26=Twist of Fate,28=Swanton Bomb,2a=Twist of Fate,3a=Swanton Bomb"
+FIN112="22=Side Effect,24=Diving Leg Drop,26=Twist of Fate,28=Twist of Fate,2a=Twist of Fate,3a=Twist of Fate"
 for id in 111 112; do
-  (cd /tmp && python3 "$R/moveset09.py" $C/svr09/pac/misc.pac $C/svr09/pac/ch/chEtc.pac $C/w13iso/waze.bin $T/pacs/chEtc.pac $T/ptools6 $id $O/moves$id.txt "--set=$(cat $O/finishers$id.txt)" | tail -1 > $O/moves$id.patch)
+  eval "FIN=\$FIN$id"
+  (cd /tmp && python3 "$R/moveset09.py" $C/svr09/pac/misc.pac $C/svr09/pac/ch/chEtc.pac $C/w13iso/waze.bin $T/pacs/chEtc.pac $T/ptools6 $id $O/moves$id.txt "--set=$FIN" | tail -1 > $O/moves$id.patch)
 done
 # entrance music: SvR music id 111 / 112 = music1.yaf entries 11 / 12 (XMA in RIFF) -> PCM -> WWE '13's Music.pck carriers;
 # titantrons: SvR movies/titantron/<id>.bik (Bink 1, 320x320) -> raw YUV -> KB2d (k14port's kb2d_enc). ffmpeg: the PC's (WSL interop).

@@ -80,38 +80,72 @@ def main(svr_misc, svr_etc, w13_waze, w13_etc, ptools, sid, report=None, overrid
             (key(snames.get(i)) == key(wnames.get(i)) or key(snames.get(i)) in key(wnames.get(i)) or key(wnames.get(i)) in key(snames.get(i)))]
     if len(sys.argv) > 8 and sys.argv[8] == '--roster':
         print('\n'.join('%d %s' % (i, wnames[i]) for i in sorted(wnames) if 100 <= i < 500 and wnames[i]))
-    # slot map: WWE '13 field -> SvR field
+    # Slot map, WWE '13 field -> SvR field, from what kind of moves each field holds across both whole rosters (2026-11-30;
+    # same-superstar name votes alone placed 66-134 of 288: the movesets changed a lot between the games). A field's "pool" =
+    # the move names (number suffix dropped) every superstar of that game has there; fields match by the cosine of their pools.
     def sn(v):
         return base_name(s_name[v]) if v in s_name else None
     def wn(v):
         return base_name(w_name[v]) if v in w_name else None
-    fmap = {}
+    real_w = [i for i in W if i >= 100 and i < 500 and wnames.get(i) and not re.search(r'test|move-set|crew|referee', wnames[i])]
+    real_s = [i for i in S if i >= 100 and i < 500 and sum(1 for v in S[i][:104] if v in s_name) > 40]
+    wpool = [collections.Counter(wn(W[i][wi]) for i in real_w if wn(W[i][wi])) for wi in range(0x120)]
+    wids = [collections.Counter(W[i][wi] for i in real_w if W[i][wi] in w_name) for wi in range(0x120)]  # moves the field takes
+    spool = [collections.Counter(sn(S[i][si]) for i in real_s if sn(S[i][si])) for si in range(248)]
+    def cos(a, b):
+        num = sum(a[k] * b[k] for k in a if k in b)
+        return num / ((sum(v * v for v in a.values()) * sum(v * v for v in b.values())) ** .5 or 1)
+    fmap, fscore = {}, {}
     for wi in range(0x120):
-        votes = collections.Counter()
-        for i in both:
-            a = wn(W[i][wi])
-            if not a:
-                continue
-            for si in range(248):
-                if sn(S[i][si]) == a:
-                    votes[si] += 1
-        if votes:
-            si, c = votes.most_common(1)[0]
-            if c >= max(3, len(both) // 4):
-                fmap[wi] = si
-    # the superstar's moves
+        if not wpool[wi]:
+            continue
+        best = max(range(248), key=lambda si: cos(wpool[wi], spool[si]))
+        c = cos(wpool[wi], spool[best])
+        if c >= 0.15:
+            fmap[wi], fscore[wi] = best, c
+    def toks(n):
+        return set(re.findall(r'[a-z]+', n.lower())) - {'the', 'to', 'of', 'and', 'from', 'on', 'a'}
+    # the superstar's moves: the same move when WWE '13 has it and the field takes it, else the most similar move the field
+    # takes (by name words), else the copied superstar's move stays (never a move the field has not been seen with)
     src = S[sid]
     patches, lines = [], []
-    for wi, si in sorted(fmap.items()):
-        v = src[si]
-        if not v or v not in s_name:
+    stats = collections.Counter()
+    # Every field WWE '13 uses gets one of the superstar's own SvR moves that WWE '13's superstars have in that field (the same
+    # move family, else a WWE '13 move named nearly the same: half the name words shared), so the game takes it there. The
+    # slot map's choice first, then the least-used move (spread over the fields), then the earlier SvR field. A field none of
+    # the superstar's moves fits keeps the copied superstar's move.
+    # (not taunts: SvR's are the superstar's own animations, "Jeff Hardy" / "Taunt Diva 5"; WWE '13 has none of them and a
+    # name-alike would be a diva's or another superstar's taunt: the copied superstar's stay)
+    own = [(si, s_name[src[si]]) for si in range(104) if src[si] in s_name and not re.search(r'taunt|diva', s_name[src[si]], re.I)]
+    def sim(n, wnm):
+        if base_name(n) == base_name(wnm):
+            return 1.0
+        t, u = toks(n), toks(wnm)
+        for a, b in (('in', 'out'), ('front', 'back'), ('left', 'right'), ('up', 'down')):  # opposite moves
+            if (a in t and b in u) or (b in t and a in u):
+                return 0.0
+        if ('diva' in t) != ('diva' in u):  # a divas' taunt / move set
+            return 0.0
+        return len(t & u) / (len(t | u) or 1)
+    used = collections.Counter()
+    for wi in range(0x120):
+        if not wids[wi]:
             continue
-        n = s_name[v]
-        mid = (w_by_name.get(n.lower()) or w_by_name.get(base_name(n)) or
-               w_by_name.get(base_name(re.sub(r'^(extreme|diving|super|running) ', '', n, flags=re.I))))
-        lines.append('%03x <- svr %03d %-28s -> %s' % (wi * 2, si, n, ('%d %s' % (mid, w_name[mid])) if mid else 'NO MATCH (keeps the copied move)'))
-        if mid:
-            patches.append('%x:%x' % (wi * 2, mid))
+        cands = []
+        for si, n in own:
+            for m2 in wids[wi]:
+                sc = sim(n, w_name[m2])
+                if sc >= 0.5:
+                    cands.append((fmap.get(wi) != si, used[base_name(n)], -sc, -wids[wi][m2], si, n, m2))
+        if not cands:
+            stats['kept'] += 1
+            continue
+        _, _, sc, _, si, n, m2 = min(cands)
+        used[base_name(n)] += 1
+        how = 'same' if sc == -1.0 else 'similar'
+        stats[how] += 1
+        lines.append('%03x <- svr %03d %-30s -> %d %s (%s)' % (wi * 2, si, n, m2, w_name[m2], how))
+        patches.append('%x:%x' % (wi * 2, m2))
     # named overrides for the slots that define a superstar (WWE '13: 0x22 / 0x24 signatures, 0x26 / 0x28 finishers, 0x3a a
     # finisher variant; learned from CM Punk, Kofi, Cody, Sin Cara, Christian): "22=Whisper in the Wind,26=Twist of Fate"
     for spec in (overrides or '').split(','):
@@ -125,8 +159,9 @@ def main(svr_misc, svr_etc, w13_waze, w13_etc, ptools, sid, report=None, overrid
         patches = [p for p in patches if p.split(':')[0] != off.lower()] + ['%s:%x' % (off.lower(), mid)]
         lines.append('override %s = %d %s' % (off, mid, w_name[mid]))
     if report:
-        open(report, 'w').write('shared superstars: %d (%s)\nslots mapped: %d of 288\n' % (len(both), ', '.join(snames[i] for i in both[:12]), len(fmap)) + '\n'.join(lines) + '\n')
-    print('shared superstars', len(both), 'slots mapped', len(fmap), 'moves set', len(patches))
+        open(report, 'w').write('rosters: WWE 13 %d, SvR 2009 %d superstars; fields used in WWE 13: %d of 288, mapped: %d; moves: %s\n' % (
+            len(real_w), len(real_s), sum(1 for p in wpool if p), len(fmap), dict(stats)) + '\n'.join(lines) + '\n')
+    print('fields mapped', len(fmap), 'moves', dict(stats), 'patches', len(patches))
     return ','.join(patches)
 
 
