@@ -4,7 +4,7 @@
 # parent chain). yubiNM -> FingerN + M (M = 0 -> no suffix): yubi00 = thumb = Finger0.
 # svr09	w13
 root	Bip
-koshi	Bip Pelvis
+koshi	Bip Spine
 k_waist	Bip Spine
 k_stomach	Bip Spine
 mune	Bip Spine1
@@ -85,7 +85,7 @@ k_jaw	d_kuchi
 k_throat	Neck_x
 # hair strand bones (spring bones in SvR; WWE '13's hair has none): the head. ("name*" = every bone starting with name)
 kami*	Bip Head
-# face, 2026-11-30 (Flip 2): WWE '13's expression animations pulled the source's lips / cheeks / beard sideways and the
+# face, 2026-11-30 (Flip 2; again with the palette fixed: lips pulled wide): WWE '13's expression animations pulled the source's lips / cheeks / beard sideways and the
 # eyeballs (weighted to the eyelids in SvR) left a white sliver when the eyelids moved. The jaw (d_kuchi chain) and the eyes
 # stay animated; the small expression bones follow the head.
 l_mabuta	Bip Head

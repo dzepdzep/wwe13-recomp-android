@@ -163,7 +163,7 @@ def retarget(meshes, tmpl, src, bones, tix, H):
                 w = struct.unpack('>f', me.s1[q + 4:q + 8])[0]
                 if slot == 255 or slot >= me.npal or not (w > 0):
                     continue
-                dj = delta[me.pal[slot]]
+                dj = delta[me.pal[slot] - 1]  # (palette entries are node + 1)
                 for c in range(3):
                     d[c] += w * dj[c]
                 wsum += w
@@ -310,8 +310,10 @@ def convert(src, tmpl, bones, H=None, piece=None):
         me.material, me.params, me.prim, me.infl = t.material, t.params, s.prim, s.infl
         pal, slot_map = [], {}
         for k in range(s.npal):  # source palette slots -> WWE '13 nodes (merged when two map to one)
-            # (SvR hair 2710 uses index 66 with 66 nodes, one past its table: the last strand bone's -> its target)
-            w = node_to[s.pal[k]] if s.pal[k] < len(node_to) else node_to[-1]
+            # A palette entry is node number + 1 in both games (the game reads matrix palette[k] - 1, sub_82C04DF0
+            # 0x82C0A038; asset_model.h palette_nodes). Read as the node itself (2026-11-30) every vertex followed the
+            # joint after its own: a flap of skin pulled off the left side of the neck, the torso folded (Flip 2).
+            w = node_to[min(max(s.pal[k] - 1, 0), len(node_to) - 1)] + 1
             if w not in pal:
                 pal.append(w)
             slot_map[k] = pal.index(w)
