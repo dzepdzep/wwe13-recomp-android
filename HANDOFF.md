@@ -311,3 +311,14 @@ The owner's claude.ai project "wwe 13 port revolution an dorid" holds the detail
   After that only 9926BF42E48EFDBB PS stays missing (an arena effect, ~0.3 draws a frame; the tool scores it 0.37, left out).
   Driving the menus by sendevent: the game drops a button pressed within ~1-2 s of the previous screen change; on the character
   screen the first page picks controller sides (d-pad there moves the controller off 1P: B and A again resets it).
+- **PlayStation icons checked everywhere (2026-11-30):** title dialogs, main menu, character select (L1/R1, PS controller
+  pictures, Share), match setup (L2/R2), loading tips (R1), pause menu, control settings, the tutorial (L2, L / R sticks, Square,
+  Circle), with both renderers. One gap found and fixed: the in-match prompts that are textures of their own (not cells of the
+  icon sheets): the reversal prompt over a wrestler's head (64x64, "RT") and four 64x32 icons (Y, B, LB x2). New
+  `game/tools/ps_prompts/make_ps_prompts_small.py` (plain Python) resamples OUR existing PS artwork from ps_prompts_data.h onto
+  each icon's spot -> `src/ps_prompts_small_data.h`; ps_prompts.cpp applies both tables. Seen on the device: the reversal prompt
+  now shows R2. Finding textures: `WWE13_DDS_DUMP=<dir>` (env) + a DXT decoder (the session used a C# one through PowerShell;
+  WSL here has no PIL / numpy, and pip would mean a download).
+- **More 2K14-renderer matches:** The Rock '98 vs Undertaker (Extreme Rules arena): 4 more aliases (gear blood, two cloth ties
+  resolved to the opaque variants, and the Undertaker entrance's soft-particle fog, 9 M draws in the run). With the fog drawn the
+  entrance runs 42-58 fps on the Flip 2 (the match 60, 0 late). Divas cannot face men in a Normal match; not tried yet.
