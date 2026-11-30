@@ -22,7 +22,7 @@ star() {  # star <id> <name> <ring attire dir> <entrance attire dir>
   python3 -I "$R/portraits.py" $C/svr09/ssf/SSFA_$id.dds $C/svr09/ssf/SSFC_$id.dds $O/portraits$id
 }
 rm -rf $MOD; mkdir -p $MOD/pac/ch $MOD/pac/menu
-for id in 111 112; do python3 -I /mnt/c/Users/User/AppData/Local/Temp/claude/fefb3cb965306df9/bdc8e388-9935-4e60-94b9-f87ac7f3840e/scratchpad/cp/ssf09.py $C/svr09/pac/DLC_HD.pac $id $C/svr09/ssf > /dev/null; done
+for id in 111 112; do python3 -I "$R/ssf09.py" $C/svr09/pac/DLC_HD.pac $id $C/svr09/ssf > /dev/null; done
 star 111 jeff $C/svr09/un/ch111/6F02 $C/svr09/un/ch111/6F04
 star 112 matt $C/svr09/un/ch112/7002 $C/svr09/un/ch112/7002
 python3 -I "$R/menu13.py" $T/ptools6 $C/w13/menuHD $O/menu_work 111=$O/portraits111 112=$O/portraits112
@@ -45,11 +45,28 @@ python3 /tmp/plist_hardys.py
 for id in 111 112; do
   (cd /tmp && python3 "$R/moveset09.py" $C/svr09/pac/misc.pac $C/svr09/pac/ch/chEtc.pac $C/w13iso/waze.bin $T/pacs/chEtc.pac $T/ptools6 $id $O/moves$id.txt "--set=$(cat $O/finishers$id.txt)" | tail -1 > $O/moves$id.patch)
 done
+# entrance music: SvR music id 111 / 112 = music1.yaf entries 11 / 12 (XMA in RIFF) -> PCM -> WWE '13's Music.pck carriers;
+# titantrons: SvR movies/titantron/<id>.bik (Bink 1, 320x320) -> raw YUV -> KB2d (k14port's kb2d_enc). ffmpeg: the PC's (WSL interop).
+K="$R/../k14port"
+(cd "$K" && gcc -O2 -I. kb2d_enc.c -o /tmp/kb2d_enc -lm 2> /dev/null)
+mkdir -p $MOD/sound $MOD/movies/titantron
+SONGS=
+for id in 111 112; do
+  python3 -I "$R/yaf09.py" $C/svr09/sound/music1.yaf $((id - 100)) $O/song$id.xma.wav
+  ffmpeg.exe -hide_banner -loglevel error -y -i "$(wslpath -w $O/song$id.xma.wav)" -ac 2 -ar 48000 -c:a pcm_s16le "$(wslpath -w $O/svr09_music_$id.wav)"
+  SONGS="$SONGS svr09_music_$id.wav"
+  ffmpeg.exe -hide_banner -loglevel error -y -i "$(wslpath -w $C/svr09/movies/titantron/$id.bik)" -vf scale=320:320 -pix_fmt yuv420p -f rawvideo "$(wslpath -w $O/tron$id.yuv)"
+  /tmp/kb2d_enc --yuv 320 320 $O/tron$id.yuv $MOD/movies/titantron/$id.bik2
+  rm -f $O/tron$id.yuv
+done
+(cd $O && python3 -I "$R/music13.py" $T/sound13/Music.pck $MOD/sound/Music.pck $SONGS) > $O/music_numbers.txt
+mus() { grep "svr09_music_$1.wav" $O/music_numbers.txt | cut -d' ' -f2; }
+YR=09  # the source game's year after each name ("Jeff Hardy '09"): superstars come from several games
 SIZE=28:16,29:20,2a:16,2b:18
 {
   echo "# The Hardys, converted from WWE SmackDown vs. Raw 2009 (Xbox 360) by game/tools/charport. Record base: Christian (276);"
   echo "# body size = the model template's (Del Rio). id|copy|name|short|DSBD(hex)|titantron|music|entrance|moveset|record bytes"
-  echo "111|276|Jeff Hardy|Jeff|457||||$(cat $O/moves111.patch)|$SIZE"
-  echo "112|276|Matt Hardy|Matt|461||||$(cat $O/moves112.patch)|$SIZE"
+  echo "111|276|Jeff Hardy '$YR|Jeff '$YR|457|111|$(mus 111)||$(cat $O/moves111.patch)|$SIZE"
+  echo "112|276|Matt Hardy '$YR|Matt '$YR|461|112|$(mus 112)||$(cat $O/moves112.patch)|$SIZE"
 } > $MOD/roster.txt
 find $MOD -type f | xargs ls -la | awk '{print $5, $9}'

@@ -249,10 +249,15 @@ What made it work (in order of the bugs found on the device):
 - moveset by move NAME (SvR 2009 and WWE '13 move tables decoded, section 2) plus named finisher / signature slots.
 
 Left:
-1. Entrance music, titantron: still the record base's (Christian's). SvR 2009: FMOD events `4023_JeffHardy_01-04`,
-   `4029_HardyBoys_01-04` (svr09.fev), audio in `music1.yaf` / `music2.yaf` (Yuke's SFAY container) -> must become WWE '13
-   Wwise entries in Music.pck; titantrons `movies/titantron/111.bik` / `112.bik` are Bink 1 -> WWE '13's Bink 2 (KB2d; k14port has
-   an encoder, a Bink 1 decoder is needed).
+1. Done (2026-11-30, Flip 2): own entrance music and titantron. SvR 2009 music id (profile u16 114; 111 Jeff, 112 Matt)
+   = entry id - 100 of `sound/music1.yaf` (SFAY: count at 0x18, table offset at 0x28, LE size / offset / header per entry;
+   music2.yaf holds ids 202-238), each a RIFF WAVE with XMA (0x0165) -> ffmpeg -> PCM -> `music13.py`: WWE '13's own music is
+   Wwise Vorbis (no free encoder), so the song becomes a big-endian PCM WEM and its carrier sound's source type PCM
+   (0x00010001); free carriers are Play_MUS_0519-0578 (Jeff 519, Matt 521). Checked with a 1 kHz test tone in Jeff's slot: a
+   sharp 1000 Hz peak in the captured mix during his entrance only. Titantrons: `movies/titantron/<id>.bik` (Bink 1, 320x320,
+   29.97) -> ffmpeg raw YUV -> k14port's `kb2d_enc --yuv` -> the mod's `movies/titantron/<id>.bik2` (111 / 112 are free).
+   Names carry the source year ("Jeff Hardy '09"): superstars will come from several games. The FEV's `4023_JeffHardy_0N`
+   sounds are entrance effects, not music.
 2. Entrance motions: Christian's (a WWE '13 equivalent, as the design says).
 3. Renders: SvR's are 256 px in-game renders, upscaled; WWE 2K18 / 2K19 PC have sharp official ones (needs an HSPC + Oodle
    reader using the owner's own oo2core DLL).

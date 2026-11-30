@@ -36,3 +36,5 @@ sdk/thirdparty/tracy/
 sdk/thirdparty/libadrenotools/
 sdk/thirdparty/FFmpeg/
 sdk/thirdparty/catch2/
+
+__pycache__/
