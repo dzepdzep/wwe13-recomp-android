@@ -322,3 +322,14 @@ The owner's claude.ai project "wwe 13 port revolution an dorid" holds the detail
 - **More 2K14-renderer matches:** The Rock '98 vs Undertaker (Extreme Rules arena): 4 more aliases (gear blood, two cloth ties
   resolved to the opaque variants, and the Undertaker entrance's soft-particle fog, 9 M draws in the run). With the fog drawn the
   entrance runs 42-58 fps on the Flip 2 (the match 60, 0 late). Divas cannot face men in a Normal match; not tried yet.
+- **2K14's switch table was dead in WWE '13 (found 2026-11-30, fixed):** the Undertaker entrance's fog (3,300 soft-particle draws a
+  frame) ran 42-58 fps: CPU-bound (rdr_render 100%: Adreno driver 30%, memcpy 26%, kernel 20%; the game's render thread ~100%, half of
+  it the reader's per-draw capture), GPU only ~14 ms. Cause: 2K14 reads most renderer switches by NAME through rdr_switches.h,
+  refreshed once per guest frame from frame_stats.h FrameStats::OnSwap, which WWE '13 never calls (it has its own VdSwap hook): every
+  table switch read 0 (not even its default), and 34 of the bundle-3 cvars were not even defined (nothing links against them).
+  Fix: `src/k14_cvars_switches.cpp` (the 34 definitions copied from 2K14 v0.4.4 cvars), `rdr_sw::RefreshFromCvars` in
+  d3d_layer_glue.cpp VdSwapOverride, and the 34 bundle-3 values applied with owner mode (`--wwe13_k14_speed_switches=false` leaves
+  them at 2K14's defaults for an A/B). Result on the Flip 2: the fog entrance 59-61 fps (a few late frames at camera cuts), rdr_render
+  40-55%; the demo match 60, 0 late; picture checked (entrances, fog, crowd, HUD, menus). Still not wired from FrameStats::OnSwap:
+  scene_frame::SnapshotMode, skips_auto::AtGuestFrame (scene / D3 paths, off in WWE '13). Draw origins are also not recorded in the
+  port (every draw "untagged"), so the switches that key on origins (particles_ours, D3 markers) still see nothing.

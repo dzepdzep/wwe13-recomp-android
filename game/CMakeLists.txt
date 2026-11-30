@@ -123,7 +123,7 @@ option(WWE13_K14_READER "Link 2K14's renderer and its adapter reader into the ga
 if(WWE13_K14RDR AND WWE13_K14_READER)
   target_compile_definitions(wwe13 PRIVATE WWE13_K14_READER=1)
   target_include_directories(wwe13 PRIVATE ${REXSDK_DIR}/thirdparty)
-  target_sources(wwe13 PRIVATE src/k14_cvars.cpp k14rdr/src/dev_build.cpp k14rdr/src/start_settings.cpp)
+  target_sources(wwe13 PRIVATE src/k14_cvars.cpp src/k14_cvars_switches.cpp k14rdr/src/dev_build.cpp k14rdr/src/start_settings.cpp)
   target_link_libraries(wwe13 PRIVATE k14live k14rdr)
   # The shader alias table (tools/k14port/w13_shader_alias.tsv) built in as a string: the reader uses it when
   # --wwe13_k14_shader_alias is empty (w13_shader_alias.h). Every target that includes the header gets the same file.

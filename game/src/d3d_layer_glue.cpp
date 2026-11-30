@@ -75,6 +75,9 @@ REXCVAR_DEFINE_BOOL(wwe2k14_rdr_owner, false, "wwe2k14",
 #include "k14/half2_hooks.h"
 #include "k14/owner_timing.h"
 #include "k14/d3d_textures.h"
+#if defined(WWE13_K14_READER) && WWE13_K14_READER
+#include "../k14rdr/src/renderer_adapter/rdr_switches_cvar.h"  // rdr_sw::RefreshFromCvars (VdSwapOverride)
+#endif
 
 // VdSwap: the guest frame counter the layer reads, and the no-ring consumer's swap words (2K14 kernel_overrides.h).
 namespace rex::kernel::xboxkrnl {
@@ -87,6 +90,11 @@ inline void VdSwapOverride(mapped_void buffer_ptr, mapped_void fetch_ptr, mapped
                            mapped_void unk3, mapped_void unk4, mapped_u32 frontbuffer_ptr,
                            mapped_u32 texture_format_ptr, mapped_u32 color_space_ptr, mapped_u32 width,
                            mapped_u32 height) {
+#if defined(WWE13_K14_READER) && WWE13_K14_READER
+  // 2K14's renderer switches (rdr_switches.h) are read from the cvars once per guest frame, before the frame number is published
+  // (2K14 frame_stats.h FrameStats::OnSwap). WWE '13 never called it: every table switch read 0, not even its default.
+  rdr_sw::RefreshFromCvars(wwe2k14::g_guest_frame.load(std::memory_order_relaxed) + 1);
+#endif
   wwe2k14::g_guest_frame.fetch_add(1, std::memory_order_release);
   rex::perf::timeline::Record("vdswap");
   wwe13_perf::OnSwap();
@@ -195,8 +203,12 @@ void InstallK14OverlayPaint(std::function<void(std::function<void()>)> post, rex
 #if defined(WWE13_K14_READER) && WWE13_K14_READER
 // The launcher's "2K14 renderer" switch (env WWE13_RENDERER_2K14=1, LauncherActivity.java) turns owner mode on, with the option set measured
 // at 60 fps on the Retroid Flip 2 (HANDOFF.md, 2026-11-29 / 30): owner_timing + owner_no_ring (the old command processor idles) and the
-// switches of 2K14's "bundle 3" (their speed levers) that this build has (the other 37 name code not copied here). Each only if left
-// at default (a launch option still wins). Called first in OnPreSetup.
+// switches of 2K14's "bundle 3" (their speed levers). 34 of those are read by name through the switch table (rdr_switches.h) and were
+// undefined here until 2026-11-30 (src/k14_cvars_switches.cpp); --wwe13_k14_speed_switches=false leaves those 34 at 2K14's defaults (A/B).
+// Each only if left at default (a launch option still wins). Called first in OnPreSetup.
+REXCVAR_DEFINE_BOOL(wwe13_k14_speed_switches, true, "wwe2k14",
+                    "WWE '13 port: with the 2K14 renderer, also turn on 2K14's bundle-3 speed switches read through its switch table "
+                    "(lazy banks, geometry hash once, sampler / shader memo, ...). false = 2K14's defaults for those (A/B)");
 namespace wwe13 {
 void ApplyK14RendererChoice() {
   const char* env = std::getenv("WWE13_RENDERER_2K14");
@@ -211,19 +223,38 @@ void ApplyK14RendererChoice() {
       {"wwe2k14_rdr_low_no_fullsize_copies", "true"}, {"wwe2k14_rdr_low_present_noclear", "true"},
       {"wwe2k14_rdr_low_shadow_small", "true"}, {"wwe2k14_rdr_skip_dead_prelight", "true"}, {"wwe2k14_rdr_prelight_compute", "true"},
   };
+  static const Kv kSpeed[] = {
+      {"wwe2k14_rdr_lazy_banks", "true"},
+      {"wwe2k14_rdr_handoff_memory", "true"}, {"wwe2k14_rdr_members_instanced", "true"}, {"wwe2k14_rdr_lasting_draw", "true"}, 
+      {"wwe2k14_rdr_alias_fullsize", "1"}, {"wwe2k14_rdr_crowd_ids_once", "true"}, {"wwe2k14_rdr_origin_memo", "true"}, 
+      {"wwe2k14_rdr_bank_dirty", "true"}, {"wwe2k14_rdr_note_memo", "true"}, {"wwe2k14_rdr_shader_memo", "true"}, 
+      {"wwe2k14_rdr_pin_hash", "true"}, {"wwe2k14_rdr_lasting_nogroup", "true"}, {"wwe2k14_rdr_skip_lean", "true"}, 
+      {"wwe2k14_rdr_copy_direct", "true"}, {"wwe2k14_rdr_origin_index", "true"}, {"wwe2k14_rdr_scene_strings_once", "true"}, 
+      {"wwe2k14_rdr_arena_fragments", "1"}, {"wwe2k14_rdr_upd_lean", "15"}, {"wwe2k14_rdr_frame_facts", "true"}, 
+      {"wwe2k14_rdr_frame_roundtrip", "2"}, {"wwe2k14_rdr_swap_once", "7"}, {"wwe2k14_rdr_crowd_fast", "true"}, 
+      {"wwe2k14_rdr_slot_content_skip", "true"}, {"wwe2k14_rdr_slot_ways", "true"}, {"wwe2k14_rdr_sampler_memo", "true"}, 
+      {"wwe2k14_rdr_geo_hash_once", "true"}, {"wwe2k14_rdr_bank_blocks", "true"}, {"wwe2k14_rdr_frame_direct", "true"}, 
+      {"wwe2k14_rdr_shadow_direct", "true"}, {"wwe2k14_rdr_alias_small", "2"}, {"wwe2k14_rdr_plan_memo", "7"}, 
+      {"wwe2k14_rdr_render_lean", "7"}, {"wwe2k14_rdr_member_cut", "true"}, {"wwe2k14_rdr_record_skip", "7"},
+  };
 
-  int set = 0, missing = 0;
-  for (const auto& kv : kOwner) {
-    if (rex::cvar::GetFlagSource(kv.k) != rex::cvar::Source::kDefault) continue;
-    if (rex::cvar::SetFlagByName(kv.k, kv.v)) {
-      ++set;
-    } else {
-      ++missing;
-      REXLOG_WARN("[rdr][owner] owner option {} is not in this build", kv.k);
+  int set = 0, missing = 0, total = 0;
+  auto apply = [&](const Kv* list, size_t n) {
+    for (size_t i = 0; i < n; ++i) {
+      ++total;
+      if (rex::cvar::GetFlagSource(list[i].k) != rex::cvar::Source::kDefault) continue;
+      if (rex::cvar::SetFlagByName(list[i].k, list[i].v)) {
+        ++set;
+      } else {
+        ++missing;
+        REXLOG_WARN("[rdr][owner] owner option {} is not in this build", list[i].k);
+      }
     }
-  }
+  };
+  apply(kOwner, std::size(kOwner));
+  if (REXCVAR_GET(wwe13_k14_speed_switches)) apply(kSpeed, std::size(kSpeed));
   REXLOG_INFO("[rdr][owner] 2K14 renderer ({}): {} of {} owner options applied, {} unknown", asked ? "launcher" : "launch option", set,
-              std::size(kOwner), missing);
+              total, missing);
 }
 }  // namespace wwe13
 #endif
