@@ -230,7 +230,7 @@ would be the source - not read yet.
 
 ## 8. The Hardys mod (2026-11-30, Flip 2): both superstars in, what is left
 
-`game/tools/charport/make_hardys.sh` (WSL) builds one mod folder from the owner's SvR 2009 files: `pac/ch/ch111.pac` (Jeff, ring
+`game/tools/charport/charport.py mods/hardys.json` (WSL; was make_hardys.sh) builds one mod folder from the owner's SvR 2009 files: `pac/ch/ch111.pac` (Jeff, ring
 + entrance attire), `ch112.pac` (Matt; his one attire serves both), `pac/menu/menuHD.pac` (renders + grid faces for both),
 `plist360*.def/.arc` (both added; menuHD's record regenerated), `roster.txt`. Output and the zip stay on the owner's drive
 (`E:\...\wwe13_tl\charport\out\hardys`, `hardys.zip`); nothing game-derived in the repo. Needs a mods-enabled (`EXTRAS=1`) build.

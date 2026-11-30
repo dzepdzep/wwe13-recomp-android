@@ -1,7 +1,22 @@
-# charport (work in progress)
+# charport
 
 Converts superstars from other WWE games' files into WWE '13 character mods (design: `docs/CHARACTER_MODS.md`). Runs once on a PC
-on the owner's own files; nothing from any game is in this folder. Python 3 (run in WSL on Windows: `python3 -I <script>`).
+on the owner's own files; nothing from any game is in this folder. Python 3 under WSL, ffmpeg (the PC's `ffmpeg.exe` works), gcc.
+
+**One command** (`charport.py`, or `charport.ps1` from Windows with the same arguments): a mod spec (`mods/hardys.json`: source
+game, WWE '13 template / record base, per superstar id, names, attires, finishers by move name) -> a mod folder (+ `--zip`):
+
+    .\charport.ps1 mods\hardys.json -source-iso "F:\...\WWE SmackDown vs. Raw 2009 (USA, Europe).iso" `
+        -wwe13 "E:\...\charport\wwe13_game" -ptools "E:\...\ptools6" -work "E:\...\charport" -zip
+
+`-wwe13` is a WWE '13 game folder laid out like the device's `WWE 13` (it needs `pac/ch/ch<template>.pac`, `pac/ch/chEtc.pac`,
+`pac/menu/menuHD.pac`, `pac/misc.pac`, `sound/Music.pck`, `plist360*.def/.arc`; `-tu` a title-update folder that wins over it).
+The work folder caches the source files read from the disc and the WWE '13 unpacks; `<work>/renders/<name>_<id>/` holds the
+select pictures as PNGs (written on the first run; edit them and run again). Output: `<work>/out/<mod>/` (or `-out`), ready
+for the device's `mods/` folder. Hardys, 2026-11-30: 3 minutes from a fresh work folder, output identical to the step-by-step
+build (models, titantrons, music, movesets).
+
+The steps, each also usable on its own:
 
 | Script | What |
 |---|---|
@@ -13,7 +28,7 @@ on the owner's own files; nothing from any game is in this folder. Python 3 (run
 | `jboy_info.py` | Header, meshes, materials, texture names (and nodes with a 2nd argument) of a WWE '13 / 2K14 JBOY. |
 | `bones_svr09_to_w13.tsv` | Draft bone map SvR 2009 -> WWE '13. |
 | `bpe.py` | BPE expand / store (the owner's own pac tools). |
-| `renders.py` | Select pictures as PNGs to edit by hand: `export <portraits dir> <folder> [<menuHD unpack> <ref id>] [<source dds>...]` writes SSFA (512), SSFC (256), icon (64) + a WWE '13 reference and the source's; `apply <folder> <portraits dir>` takes the edited PNGs back (any size, scaled). `make_hardys.sh` applies `charport/renders/<name>_<id>/` when present. |
+| `renders.py` | Select pictures as PNGs to edit by hand: `export <portraits dir> <folder> [<menuHD unpack> <ref id>] [<source dds>...]` writes SSFA (512), SSFC (256), icon (64) + a WWE '13 reference and the source's; `apply <folder> <portraits dir>` takes the edited PNGs back (any size, scaled). `charport.py` applies `<work>/renders/<name>_<id>/` when present. |
 | `music13.py`, `yaf09.py` | Entrance music: SvR 2009 SFAY entry (music id - 100) -> PCM WEM on a free WWE '13 Music.pck carrier. |
 
 SvR 2009 findings (2026-11-30): Jeff Hardy = id 111 (`ch111.pac`, attires 6F02 ring / 6F04 entrance), Matt Hardy = id 112

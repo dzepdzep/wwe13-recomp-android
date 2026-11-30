@@ -1,0 +1,28 @@
+{
+  "mod": "hardys",
+  "source": "svr09",
+  "source_name": "WWE SmackDown vs. Raw 2009 (Xbox 360)",
+  "year": "09",
+  "template": 322,
+  "record_base": 276,
+  "body_size": "28:16,29:20,2a:16,2b:18",
+  "superstars": [
+    {
+      "id": 111, "name": "Jeff Hardy", "short": "Jeff", "dsbd": "457",
+      "attires": {"02": "6F02", "04": "6F04"},
+      "finishers": "22=Whisper in the Wind,26=Twist of Fate,28=Swanton Bomb,2a=Twist of Fate,3a=Swanton Bomb"
+    },
+    {
+      "id": 112, "name": "Matt Hardy", "short": "Matt", "dsbd": "461",
+      "attires": {"02": "7002", "04": "7002"},
+      "finishers": "22=Side Effect,24=Diving Leg Drop,26=Twist of Fate,28=Twist of Fate,2a=Twist of Fate,3a=Twist of Fate"
+    }
+  ],
+  "_notes": [
+    "template: the WWE '13 superstar whose model the converted ones are built on (skeleton, materials): 322 Alberto Del Rio",
+    "record_base: whose record they copy (entrance motion, attributes): 276 Christian; body_size: record bytes (Del Rio's)",
+    "finishers: WWE '13 profile field (hex) = move name; 0x22 / 0x24 signatures, 0x26 / 0x28 finishers, 0x2a / 0x3a copies",
+    "optional per superstar: face_box 'x,y,size' (grid face in the SvR chest-up picture), music_id / titantron_id (SvR ids,",
+    "default the superstar id), wwe13_titantron (default the id), music / titantron false, key (folder name, default short)"
+  ]
+}

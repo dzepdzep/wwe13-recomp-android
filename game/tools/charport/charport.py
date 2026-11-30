@@ -1,0 +1,263 @@
+"""charport.py: superstars from another WWE game -> one installable WWE '13 mod, in one command.
+
+  python3 charport.py <mod spec .json> --source-iso <SvR 2009 disc image> --wwe13 <WWE '13 game folder>
+                      --ptools <the owner's ptools folder (pactool, plist)> --work <scratch folder> [--tu <title update folder>]
+                      [--out <mod folder>] [--zip]
+
+Runs under WSL / Linux (ffmpeg or the PC's ffmpeg.exe, gcc). Windows paths (E:\\...) are accepted. Everything it reads from
+the games comes from the owner's own files; the mod folder it writes holds converted copies, for the owner to install.
+
+The spec (see mods/hardys.json) names the source game, the WWE '13 superstar whose model is the template (its skeleton,
+materials) and whose record the new ones copy (entrance motion, attributes), and per superstar: id, names, attires,
+finisher / signature overrides by move name, select-picture name id. Steps, per superstar:
+  model + attires (convert09, maskgen, build09)    select pictures + grid face (ssf09, portraits; hand-edited PNGs
+  moveset (moveset09)                              from <work>/renders/<name>_<id>/ via renders.py)
+  entrance music (yaf09 -> PCM, music13)           titantron (Bink 1 -> raw YUV -> k14port's kb2d_enc)
+then menuHD (menu13), plist360 entries, roster.txt. The WWE '13 folder is laid out like the game's ("WWE 13" on the
+device: pac/, sound/, movies/, plist360.*); a file in --tu wins over the same file there.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import xiso  # noqa: E402
+
+
+def unix(p):
+    """E:\\x\\y -> /mnt/e/x/y under WSL; other paths unchanged."""
+    m = re.match(r'^([A-Za-z]):[\\/](.*)$', p or '')
+    if m and os.path.exists('/mnt/' + m.group(1).lower()):
+        return '/mnt/%s/%s' % (m.group(1).lower(), m.group(2).replace('\\', '/'))
+    return p
+
+
+def run(*args, cwd=None, out=None):
+    args = [str(a) for a in args]
+    r = subprocess.run(args, cwd=cwd, capture_output=True, text=True)
+    if r.returncode:
+        sys.stderr.write(r.stdout[-3000:] + r.stderr[-3000:])
+        raise SystemExit('failed: ' + ' '.join(args[:3]))
+    if out:
+        open(out, 'w').write(r.stdout)
+    return r.stdout
+
+
+def py(script, *args, cwd='/tmp', out=None):
+    return run(sys.executable, '-I', os.path.join(HERE, script), *args, cwd=cwd, out=out)
+
+
+def say(msg):
+    print('[charport] ' + msg, flush=True)
+
+
+class Game13:
+    """The WWE '13 files, the title update's first."""
+    def __init__(self, folder, tu):
+        self.folder, self.tu = folder, tu
+
+    def path(self, rel):
+        for base in (self.tu, self.folder):
+            if base and os.path.exists(os.path.join(base, rel)):
+                return os.path.join(base, rel)
+        raise SystemExit('WWE \'13 file missing: ' + rel)
+
+
+def ffmpeg():
+    exe = shutil.which('ffmpeg') or shutil.which('ffmpeg.exe')
+    if not exe:
+        raise SystemExit('ffmpeg not found (install it, or put the PC\'s ffmpeg.exe on the PATH)')
+    win = exe.endswith('.exe')
+    return exe, (lambda p: run('wslpath', '-w', os.path.abspath(p)).strip()) if win else (lambda p: p)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('spec')
+    ap.add_argument('--source-iso', required=True)
+    ap.add_argument('--wwe13', required=True)
+    ap.add_argument('--tu')
+    ap.add_argument('--ptools', required=True)
+    ap.add_argument('--work', required=True)
+    ap.add_argument('--out')
+    ap.add_argument('--zip', action='store_true')
+    a = ap.parse_args()
+    spec = json.load(open(unix(a.spec)))
+    if spec.get('source') != 'svr09':
+        raise SystemExit('only "source": "svr09" (WWE SmackDown vs. Raw 2009, Xbox 360) so far')
+    work, ptools = unix(a.work), unix(a.ptools)
+    g13 = Game13(unix(a.wwe13), unix(a.tu))
+    mod = unix(a.out) or os.path.join(work, 'out', spec['mod'])
+    tpl, base = spec['template'], spec['record_base']
+    stars = spec['superstars']
+    year = spec.get('year', '')
+    sv, w13, o = os.path.join(work, 'svr09'), os.path.join(work, 'w13'), os.path.join(work, 'build')
+    for d in (sv, w13, o):
+        os.makedirs(d, exist_ok=True)
+    pactool = os.path.join(ptools, 'pactool.py')
+    exe, winpath = ffmpeg()
+
+    # ---- the source game's files (once; cached in <work>/svr09)
+    want = ['pac/misc.pac', 'pac/ch/chEtc.pac', 'pac/DLC_HD.pac', 'sound/music1.yaf', 'sound/music2.yaf']
+    for s in stars:
+        want += ['pac/ch/ch%d.pac' % s['id'], 'movies/titantron/%d.bik' % s['id']]
+    missing = [p for p in want if not os.path.exists(os.path.join(sv, p))]
+    if missing:
+        say('reading %d files from the source disc' % len(missing))
+        iso = xiso.XIso(unix(a.source_iso))
+        for p in missing:
+            if iso.has(p):
+                os.makedirs(os.path.dirname(os.path.join(sv, p)), exist_ok=True)
+                iso.extract(p, os.path.join(sv, p))
+            else:
+                say('  (not on the disc: %s)' % p)
+
+    # ---- the WWE '13 side (once; cached in <work>/w13)
+    tdir = os.path.join(w13, 'ch%d' % tpl)
+    if not os.path.exists(os.path.join(tdir, 'manifest.json')):
+        say('unpacking the WWE \'13 template ch%d.pac' % tpl)
+        run(sys.executable, pactool, 'unpack', g13.path('pac/ch/ch%d.pac' % tpl), tdir, cwd='/tmp')
+    menu = os.path.join(w13, 'menuHD')
+    if not os.path.exists(os.path.join(menu, 'manifest.json')):
+        say('unpacking WWE \'13 menuHD.pac')
+        run(sys.executable, pactool, 'unpack', g13.path('pac/menu/menuHD.pac'), menu, cwd='/tmp')
+    waze = os.path.join(w13, 'waze.bin')
+    if not os.path.exists(waze):
+        sys.path.insert(0, ptools)
+        from pactool import load, epk8_entries  # noqa: E402
+        from bpe import bpe_expand  # noqa: E402
+        import struct
+        d = load(g13.path('pac/misc.pac'))
+        for g, n, off, size, _, _ in epk8_entries(d):
+            if (g, n) == ('MOVS', 'WAZE'):
+                w = d[off:off + size]
+                if w[:4] == b'BPE ':
+                    _, csz, usz = struct.unpack('<III', w[4:16])
+                    w = bpe_expand(w[16:16 + csz], usz, False)[0]
+                open(waze, 'wb').write(w)
+
+    # ---- per superstar
+    if os.path.exists(mod):
+        shutil.rmtree(mod)
+    for d in ('pac/ch', 'pac/menu', 'sound', 'movies/titantron'):
+        os.makedirs(os.path.join(mod, d), exist_ok=True)
+    W = os.path.join(tdir, '00_EMD')
+    tbody = lambda att: os.path.join(W, '000%d%s' % (tpl, att), '0000.model')  # noqa: E731
+    bones = os.path.join(HERE, spec.get('bones', 'bones_svr09_to_w13.tsv'))
+    kb2d = os.path.join(work, 'kb2d_enc')
+    if not os.path.exists(kb2d):
+        run('gcc', '-O2', '-I.', 'kb2d_enc.c', '-o', kb2d, '-lm', cwd=os.path.join(HERE, '..', 'k14port'))
+    songs, lines = [], []
+    for s in stars:
+        cid, key = s['id'], s.get('key', s['short'].lower())
+        say('%s (%d)' % (s['name'], cid))
+        un = os.path.join(sv, 'un', 'ch%d' % cid)
+        if not os.path.exists(un):
+            py('unpack09.py', os.path.join(sv, 'pac/ch/ch%d.pac' % cid), un)
+        attires = s.get('attires') or {}
+        if not attires:
+            have = sorted(os.listdir(un))
+            attires = {'02': have[0], '04': have[1] if len(have) > 1 else have[0]}
+        ring = os.path.join(un, attires['02'])
+        # model: body per attire, hair and extra piece (in the body's frame)
+        bodies = {}
+        for att, src in sorted(attires.items()):
+            bodies[att] = os.path.join(o, '%s_body%s.model' % (key, att))
+            info = py('convert09.py', os.path.join(un, src, '0.JBOY'), tbody(att if os.path.exists(tbody(att)) else '02'),
+                      bones, bodies[att])
+            if att == '02':
+                H = re.search(r'y shift ([-0-9.]+)', info).group(1)
+        hair = os.path.join(o, key + '_hair.model')
+        py('convert09.py', os.path.join(ring, '2710.JBOY'), tbody('02'), bones, hair,
+           '--piece', os.path.join(W, '000%d02' % tpl, '10000.model'), '--shift', H)
+        mask = os.path.join(o, key + '_mask.dds')
+        py('maskgen.py', mask, bodies['02'], hair)
+        wk = os.path.join(o, 'work%d' % cid)
+        py('build09.py', tdir, cid, wk, *['%s=%s,%s,hair=%s,mask=%s' % (att, os.path.join(un, src), bodies[att], hair, mask)
+                                         for att, src in sorted(attires.items())])
+        run(sys.executable, pactool, 'pack', wk, os.path.join(mod, 'pac/ch/ch%d.pac' % cid), cwd='/tmp')
+        # select pictures and grid face (+ hand-edited PNGs)
+        ssf = os.path.join(sv, 'ssf')
+        py('ssf09.py', os.path.join(sv, 'pac/DLC_HD.pac'), cid, ssf)
+        pdir = os.path.join(o, 'portraits%d' % cid)
+        py('portraits.py', os.path.join(ssf, 'SSFA_%d.dds' % cid), os.path.join(ssf, 'SSFC_%d.dds' % cid), pdir,
+           *([s['face_box']] if s.get('face_box') else []))
+        rdir = os.path.join(work, 'renders', '%s_%d' % (key, cid))
+        if os.path.isdir(rdir):
+            py('renders.py', 'apply', rdir, pdir)
+        else:
+            py('renders.py', 'export', pdir, rdir, menu, base, os.path.join(ssf, 'SSFA_%d.dds' % cid),
+               os.path.join(ssf, 'SSFC_%d.dds' % cid))
+        # moveset
+        rep = os.path.join(o, 'moves%d.txt' % cid)
+        moves = py('moveset09.py', os.path.join(sv, 'pac/misc.pac'), os.path.join(sv, 'pac/ch/chEtc.pac'), waze,
+                   g13.path('pac/ch/chEtc.pac'), ptools, cid, rep, '--set=' + s.get('finishers', '')).strip().split('\n')[-1]
+        say('  moveset: ' + open(rep).readline().split('moves: ')[-1].strip())
+        # entrance music, titantron
+        song = None
+        mid = s.get('music_id', cid)
+        yaf, entry = ('music1.yaf', mid - 100) if mid < 202 else ('music2.yaf', mid - 202)
+        if s.get('music', True) and os.path.exists(os.path.join(sv, 'sound', yaf)):
+            raw = os.path.join(o, 'song%d.xma.wav' % cid)
+            py('yaf09.py', os.path.join(sv, 'sound', yaf), entry, raw)
+            song = 'svr09_music_%d.wav' % cid
+            run(exe, '-hide_banner', '-loglevel', 'error', '-y', '-i', winpath(raw), '-ac', '2', '-ar', '48000', '-c:a',
+                'pcm_s16le', winpath(os.path.join(o, song)))
+            songs.append(song)
+        tron = ''
+        bik = os.path.join(sv, 'movies/titantron/%d.bik' % s.get('titantron_id', cid))
+        if s.get('titantron', True) and os.path.exists(bik):
+            yuv = os.path.join(o, 'tron%d.yuv' % cid)
+            run(exe, '-hide_banner', '-loglevel', 'error', '-y', '-i', winpath(bik), '-vf', 'scale=320:320', '-pix_fmt',
+                'yuv420p', '-f', 'rawvideo', winpath(yuv))
+            tron = str(s.get('wwe13_titantron', cid))
+            run(kb2d, '--yuv', 320, 320, yuv, os.path.join(mod, 'movies/titantron/%s.bik2' % tron))
+            os.remove(yuv)
+        name = s['name'] + (" '" + year if year else '')
+        short = s['short'] + (" '" + year if year else '')
+        lines.append([cid, base, name, short, s.get('dsbd', ''), tron, song, s.get('entrance', ''), moves,
+                      spec.get('body_size', '')])
+
+    # ---- shared files: menuHD, plist360, music package, roster
+    say('select screen pictures (menuHD)')
+    mw = os.path.join(o, 'menu_work')
+    py('menu13.py', ptools, menu, mw, *['%d=%s' % (s['id'], os.path.join(o, 'portraits%d' % s['id'])) for s in stars])
+    run(sys.executable, pactool, 'pack', mw, os.path.join(mod, 'pac/menu/menuHD.pac'), cwd='/tmp')
+    say('file list (plist360)')
+    sys.path.insert(0, ptools)
+    import plist  # noqa: E402
+    for sfx in ('', '_4x3'):
+        d, arc = os.path.join(mod, 'plist360%s.def' % sfx), os.path.join(mod, 'plist360%s.arc' % sfx)
+        shutil.copy(g13.path('plist360%s.def' % sfx), d)
+        shutil.copy(g13.path('plist360%s.arc' % sfx), arc)
+        for s in stars:
+            plist.add(d, arc, 'pac\\ch\\ch%d.pac' % s['id'], os.path.join(mod, 'pac/ch/ch%d.pac' % s['id']), d, arc)
+        if sfx == '':
+            plist.replace(d, arc, 'pac\\menu\\menuHD.pac', os.path.join(mod, 'pac/menu/menuHD.pac'), arc)
+    nums = {}
+    if songs:
+        say('entrance music (Music.pck)')
+        for ln in py('music13.py', g13.path('sound/Music.pck'), os.path.join(mod, 'sound/Music.pck'), *songs, cwd=o).split('\n'):
+            if ln.strip():
+                f, n = ln.split()
+                nums[f] = n
+    with open(os.path.join(mod, 'roster.txt'), 'w') as f:
+        f.write('# %s: converted by game/tools/charport/charport.py from %s. Record base %d, model template %d.\n'
+                '# id|copy|name|short|DSBD(hex)|titantron|music|entrance|moveset|record bytes\n' % (
+                    spec['mod'], spec.get('source_name', spec['source']), base, tpl))
+        for ln in lines:
+            ln[6] = nums.get(ln[6], '') if ln[6] else ''
+            f.write('|'.join(str(x) for x in ln) + '\n')
+    if a.zip:
+        shutil.make_archive(mod, 'zip', os.path.dirname(mod), os.path.basename(mod))
+        say('zip: ' + mod + '.zip')
+    say('done: ' + mod)
+
+
+if __name__ == '__main__':
+    main()
