@@ -69,7 +69,7 @@ REXCVAR_DEFINE_INT32(wwe2k14_d3d_textures, 0, "wwe2k14", "(2K14 stage 4 texture 
 #endif
 REXCVAR_DEFINE_BOOL(wwe2k14_rdr_owner, false, "wwe2k14",
                     "2K14's owner mode (builds with WWE13_K14_READER): their renderer draws and presents, the SDK's presentation detached "
-                    "(wwe13_app.h). Experimental: no ImGui overlays (FPS counter) yet");
+                    "(wwe13_app.h; the app's ImGui dialogs drawn by their renderer). Needs --wwe13_k14_shader_alias for WWE '13's own skins");
 
 #include "k14/half2_hooks.h"
 #include "k14/owner_timing.h"
@@ -169,3 +169,24 @@ bool wwe13_crowd_blocked() {
   auto* cp = wwe2k14::half2::Cp();
   return !cp || cp->scene_crowd_blocked();
 }
+
+#if defined(WWE13_K14_READER) && WWE13_K14_READER
+// Owner mode's ImGui overlay (2K14 wwe2k14_app.h OnCreateImmediateDrawer / OnPostSetup, stream build): the app's dialogs (the FPS
+// counter, the mods hint, prompts) are recorded on the UI thread into an overlay list that 2K14's renderer draws over each picture.
+#include "../k14rdr/src/renderer_adapter/overlay_drawer.h"
+namespace wwe13 {
+std::unique_ptr<rex::ui::ImmediateDrawer> CreateK14OverlayDrawer() {
+  auto drawer = std::make_unique<wwe2k14::rdr_overlay::Drawer>(wwe2k14::rdr_reader::g_live);
+  wwe2k14::rdr_overlay::g_drawer = drawer.get();
+  REXLOG_INFO("[rdr][overlay] the new renderer draws the app's dialogs");
+  return drawer;
+}
+void InstallK14OverlayPaint(std::function<void(std::function<void()>)> post, rex::ui::Window* window, rex::ui::ImGuiDrawer* imgui) {
+  if (!imgui || !wwe2k14::rdr_overlay::g_drawer) return;
+  // Once per game present: the UI thread paints the dialogs; no request while no dialog is open and nothing is on the screen.
+  wwe2k14::rdr_reader::g_on_present = [post = std::move(post), window, imgui] {
+    wwe2k14::rdr_overlay::RequestPaint(post, window, imgui, /*skip_idle=*/true);
+  };
+}
+}  // namespace wwe13
+#endif

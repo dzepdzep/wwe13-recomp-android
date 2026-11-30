@@ -18,3 +18,11 @@ C8CC36833B9D2E9F	yCh_skin_flex_muscle_cube_specular_shadow_bss_sweat_fragment	0.
 # the aliased yRect placed the HUD off the screen (owner mode, 2026-11-29). The reader feeds them as 0 for these two programs.
 2AD35AE2F91E8376	yRect_texcoord_vertex	hand	zero=28-32
 D7B13A1DE5C5BE76	yRect_base_vertex	hand	zero=28-32
+# (2026-11-30, owner mode, CM Punk vs Mankind from the menus: the non-cube skins / gear; shader_match.py, self-check 92%)
+159AF5DB2CEADA61	yCh_skin_shadow_bss_sweat_fragment	0.962	yCh_skin_shadow_bss_blood_tint_sweat_blood_fragment 0.914
+59D6A37DA35FB6CF	yCh_skin_shadow_wrinkles_bss_blood_tint_sweat_blood_fragment	0.967	yCh_skin_shadow_bss_blood_tint_sweat_blood_fragment 0.910
+93010FE16AC4FFE4	yCh_gear_shadow_blood_blood_bump_fragment	0.980	yCh_gear_shadow_blood_fragment 0.960
+E77C2164E01F1BA8	yCh_skin_shadow_bss_blood_tint_sweat_blood_fragment	0.962	yCh_skin_shadow_bss_sweat_pl_fragment 0.925
+# By hand, trial (same constants as 2AD3 / D7B1: c0, c1, c255; 2 and 3 vertex fetches): 2D quads in the entrance.
+D4DE0671C6F891DE	yRect_texcoord_vertex	hand	zero=28-32
+9894822DD5EDA1EA	ySprite_vertex_color_tinted_vertex	hand	zero=28-32

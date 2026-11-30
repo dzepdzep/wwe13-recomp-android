@@ -58,12 +58,17 @@
 #include "renderer_game/caw_portrait.h"
 #endif
 #include "scene_live/guest_tex_dirty.h"  // S105 A5c: the unlock flush marks a watched guest-model picture dirty
-// WWE '13: the movie-plane flush (2K14 0x827FB540) has no WWE '13 address yet (tools/k14port/apply_map_report.tsv). Its hook and the
-// three taps it feeds stay out until it is mapped; define WWE13_K14_PLANE_FLUSH (and fix the address below) to put them back.
+// WWE '13: the movie-plane flush (2K14 0x827FB540) is WWE '13's sub_8274C250 (addr_map.tsv "exact"; same loop: the buffer count at +128,
+// plane pointers at +156 / +168 / +180 / +192 + 48 i, sizes at +32..+44 + 64 i). Its hook names the movie planes to the reader (OnPlaneFlush:
+// a flush-driven plane is read only after this; without it the movies were black in owner mode). The three taps it also fed (the 2D
+// record's stamp, MovieOurs' plane copy, the stage screens) are 2K14-only, default off there, and not copied: WWE13_K14_PLANE_TAPS.
 #ifndef WWE13_K14_PLANE_FLUSH
-#define WWE13_K14_PLANE_FLUSH 0
+#define WWE13_K14_PLANE_FLUSH 1
 #endif
-#if WWE13_K14_PLANE_FLUSH
+#ifndef WWE13_K14_PLANE_TAPS
+#define WWE13_K14_PLANE_TAPS 0
+#endif
+#if WWE13_K14_PLANE_FLUSH && WWE13_K14_PLANE_TAPS
 #include "scene_live/quads2d_tap.h"  // S103 I1: the 2D record's flush stamp (OnFlush)
 #include "scene_live/movie_planes_tap.h"  // S103 P4: the movie planes from guest memory at this flush (default off)
 #include "scene_live/screen_planes_hook.h"  // S103 M: the stage screens' live pictures are copied at this flush (a pointer call, free with --wwe2k14_rdr_scene = 0)
@@ -77,8 +82,8 @@ REX_EXTERN(__imp__sub_82B95280);  // k14:sub_82CAD760
 REX_EXTERN(__imp__sub_82B8F9D8);  // WWE '13: the texture lock's original (k14:sub_82CA7EB8; 2K14 declares it in renderer_game/readback_ours.h, not copied)
 REX_EXTERN(__imp__sub_82B8E700);  // k14:sub_82CA6BE0
 REX_EXTERN(__imp__sub_82ABE540);  // k14:sub_82BD47F0
-#if WWE13_K14_PLANE_FLUSH  // WWE '13: unmapped (see the includes)
-REX_EXTERN(__imp__sub_827FB540);
+#if WWE13_K14_PLANE_FLUSH
+REX_EXTERN(__imp__sub_8274C250);  // k14:sub_827FB540
 #endif
 REX_EXTERN(__imp__sub_82BB4A50);  // k14:sub_82CCCF30
 
@@ -676,7 +681,7 @@ REX_HOOK_RAW(sub_82ABE540) {  // k14:sub_82BD47F0
   t_via_unmap = prev;
 }
 
-#if WWE13_K14_PLANE_FLUSH  // WWE '13: unmapped (see the includes): no plane-flush hook, so no Changed items for the movie planes
+#if WWE13_K14_PLANE_FLUSH  // (0: no plane-flush hook, so no Changed items for the movie planes)
 // The movie planes' flush (0x827FB540, texset_flush_planes; r3 = the texture set): it names no texture object, only the memory of each plane
 // of each frame buffer of the set (the listing's loop, read in Session 87: the frame-buffer count at +128; per buffer i the four plane pointers
 // at +156 / +168 / +180 / +192 + 48 i and their byte sizes at +32 / +36 / +40 / +44 + 64 i). The registered engine-dynamic objects whose
@@ -726,16 +731,20 @@ inline void PlaneFlushChanged(uint8_t* base, uint32_t set) {
 
 // 0x827FB540 the video display set's plane flush (once a frame on the display set; texset_flush_planes): counted; with the cut, the planes of
 // the flush are marked changed (above).
-REX_HOOK_RAW(sub_827FB540) {
-  wwe2k14::q2d_tap::OnFlush(ctx.r3.u32);   // S103 I1: the 2D record's flush stamp (default off: one relaxed load)
+REX_HOOK_RAW(sub_8274C250) {  // k14:sub_827FB540
+#if WWE13_K14_PLANE_TAPS
+  wwe2k14::q2d_tap::OnFlush(ctx.r3.u32);
+#endif   // S103 I1: the 2D record's flush stamp (default off: one relaxed load)
 #if WWE2K14_STREAM()  // S103 P9 (A9 / A10 / A11 / A12 / A13)
   if (wwe2k14::rdr_reader::ReaderOn() /* S102 KO */) wwe2k14::rdr_reader::OnPlaneFlush(ctx, base);
 #endif
   if (Mode()) g_reg.c.plane_flushes.fetch_add(1, std::memory_order_relaxed);
   const uint32_t set = ctx.r3.u32;
+#if WWE13_K14_PLANE_TAPS
   wwe2k14::movie_planes_tap::OnFlush(set);  // S103 P4: the movie planes copied from guest memory for MovieOurs (--wwe2k14_rdr_movie_planes, default off: one relaxed load)
   wwe2k14::scene_screens::OnDisplayFlush(base, set);  // S103 M: copy the display frame for the stage screens (mode != 0 and a bound channel only)
-  __imp__sub_827FB540(ctx, base);
+#endif
+  __imp__sub_8274C250(ctx, base);  // k14:sub_827FB540
   if (Sending()) PlaneFlushChanged(base, set);
 }
 #endif  // WWE13_K14_PLANE_FLUSH

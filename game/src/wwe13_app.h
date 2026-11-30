@@ -28,6 +28,12 @@
 #include <rex/ui/window.h>
 #include "../k14rdr/src/android_surface_events.h"
 #include "../k14rdr/src/renderer_game/owner_globals.h"
+#include <functional>
+#include <rex/ui/immediate_drawer.h>
+namespace wwe13 {
+std::unique_ptr<rex::ui::ImmediateDrawer> CreateK14OverlayDrawer();  // d3d_layer_glue.cpp
+void InstallK14OverlayPaint(std::function<void(std::function<void()>)> post, rex::ui::Window* window, rex::ui::ImGuiDrawer* imgui);
+}
 #endif
 
 namespace rex::ui { class ImGuiDialog; class ImGuiDrawer; }
@@ -93,12 +99,21 @@ class Wwe13App : public rex::ReXApp {
     } else {
       REXLOG_ERROR("[rdr][owner] no window: the new renderer has nothing to present to");
     }
+    // The app's dialogs (FPS counter, prompts): painted on the UI thread once per game present, drawn by the new renderer.
+    wwe13::InstallK14OverlayPaint([this](std::function<void()> f) { app_context().CallInUIThread(std::move(f)); }, window(),
+                                  imgui_drawer());
     // The old path keeps answering the game's fences and flips but draws nothing. Here, not in OnPreSetup: the GPU plugin that
     // defines the switch is loaded after OnPreSetup. Left alone if set on the command line.
     if (rex::cvar::GetFlagSource("gpu_no_draw") == rex::cvar::Source::kDefault) {
       const bool set = rex::cvar::SetFlagByName("gpu_no_draw", "true");
       REXLOG_INFO("[rdr][owner] the old path draws nothing (gpu_no_draw {})", set ? "on" : "NOT FOUND: the old path still draws");
     }
+  }
+
+  // Owner mode: the SDK presenter is detached, so the app's dialogs need our own immediate drawer (2K14 overlay_drawer.h).
+  std::unique_ptr<rex::ui::ImmediateDrawer> OnCreateImmediateDrawer() override {
+    if (!K14Owner()) return nullptr;
+    return wwe13::CreateK14OverlayDrawer();
   }
 #endif
 

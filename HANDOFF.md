@@ -137,6 +137,23 @@ device yet. How it was built (Linux; on the PC this needs WSL, which is not set 
   --wwe2k14_owner_timing=true --wwe2k14_owner_no_ring=true` + 2K14's bundle 3 (45 non-nf levers). Our own renderer stays ~42 in the
   same demo (GPU-bound). Before owner mode can be the default: movies (black), ImGui overlays (FPS counter, dialogs), menus past the
   title (blocked by the save loop), more skin aliases as other wrestlers appear.
+- **Owner mode: movies, overlay, menus DONE (2026-11-30):**
+  - Movies: 2K14's movie-plane flush 0x827FB540 IS WWE '13's `sub_8274C250` (addr_map.tsv said "exact"; the same loop, checked in
+    the generated code). `k14rdr/src/d3d_textures.h` hooks it (`WWE13_K14_PLANE_FLUSH` now 1; the three 2K14-only taps it fed stay
+    out, `WWE13_K14_PLANE_TAPS` 0). The reader reads a movie plane only after this flush names it, hence the black movies. Boot
+    logos, the attract video and the arena / entrance video screens now play.
+  - Overlay: 2K14's `renderer_adapter/overlay_drawer.h` + `renderer_host/overlay_drawer_core.h` copied unchanged;
+    `wwe13_app.h` OnCreateImmediateDrawer / OnPostSetup -> `d3d_layer_glue.cpp` CreateK14OverlayDrawer / InstallK14OverlayPaint
+    (paint on the UI thread once per game present, skipped while no dialog is open). The FPS counter and dialogs show.
+  - Menus: on a device without a save answer the title's "create a save?" NO, then "start without a storage device?" YES: main
+    menu -> Play -> One on One -> Normal -> CM Punk vs Mankind (Smackdown) -> entrance -> match, all drawn right at 60 fps, 0 late
+    flips, no crash (Flip 2, best options above). Script: scratchpad `to_match.sh` (sendevent buttons).
+  - 4 more skin / gear aliases (non-cube `yCh_skin_shadow_*`, `yCh_gear_shadow_blood_blood_bump`) + 2 trial 2D vertex rows
+    (D4DE, 9894: c0/c1/c255 quads like 2AD3 / D7B1, `zero=28-32`; the entrance's venue plate looks right) in w13_shader_alias.tsv.
+    Missing then: 3 programs, ~3 draws a frame (FF007B986B7804A6 VS, 044215409CCCBFC8 PS, 9926BF42E48EFDBB PS).
+  - Still before a default: the alias table is a file pushed to /sdcard (it should ship in the APK or be built in); every new
+    wrestler / arena may bring unaliased skins (then that body is invisible, where our renderer draws it); the bundle-3 options
+    and owner_timing / no_ring would need to become owner mode's defaults.
 
 ## Getting this branch
 
