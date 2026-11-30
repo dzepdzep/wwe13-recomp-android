@@ -15,6 +15,7 @@
 #include <rex/ppc/context.h>
 #include "rex_compat.h"
 #include "ps_prompts_data.h"
+#include "ps_prompts_small_data.h"  // the in-match prompt icons that are textures of their own (reversal RT, Y, B, LB)
 
 namespace {
 bool Enabled() {
@@ -103,9 +104,10 @@ void EncodeBlock(const uint8_t px[16][4], uint8_t* b) {
   b[12] = uint8_t(cbits); b[13] = uint8_t(cbits >> 8); b[14] = uint8_t(cbits >> 16); b[15] = uint8_t(cbits >> 24);
 }
 
-void ApplyPatches(uint8_t* px, uint32_t sheet, uint32_t width) {
+template <size_t N>
+void ApplyPatches(uint8_t* px, uint32_t sheet, uint32_t width, const wwe13_ps::Patch (&patches)[N]) {
   const uint32_t pitch = width / 4;  // blocks per row
-  for (const auto& p : wwe13_ps::kPatches) {
+  for (const auto& p : patches) {
     if (p.sheet != sheet) continue;
     for (uint32_t by = 0; by < p.h / 4u; ++by) {
       for (uint32_t bx = 0; bx < p.w / 4u; ++bx) {
@@ -166,14 +168,25 @@ void PatchSheets(uint8_t* out, uint32_t size, uint32_t guest) {
     const uint8_t* d = out + at;
     if (at + 128 > size || std::memcmp(d + 84, "DXT5", 4) != 0) continue;
     const uint32_t h = Le32(d + 12), w = Le32(d + 16);
+    if (at + 128 + w * h > size) continue;
+    uint8_t* px = out + at + 128;
+    uint64_t hash = 0;
+    bool hashed = false;
+    auto match = [&](const wwe13_ps::Sheet& sh) {
+      if (w != sh.w || h != sh.h) return false;
+      if (!hashed) hash = Fnv(px, w * h), hashed = true;
+      return hash == sh.hash;
+    };
+    static int logged = 0;
     for (uint32_t s = 0; s < sizeof(wwe13_ps::kSheets) / sizeof(wwe13_ps::kSheets[0]); ++s) {
-      const auto& sh = wwe13_ps::kSheets[s];
-      if (w != sh.w || h != sh.h || at + 128 + w * h > size) continue;
-      uint8_t* px = out + at + 128;
-      if (Fnv(px, w * h) != sh.hash) continue;
-      ApplyPatches(px, s, w);
-      static int logged = 0;
-      if (logged++ < 16) REXLOG_INFO("[wwe13-ps] {}x{} button icon sheet at guest 0x{:08X} -> PlayStation icons", w, h, guest + at);
+      if (!match(wwe13_ps::kSheets[s])) continue;
+      ApplyPatches(px, s, w, wwe13_ps::kPatches);
+      if (logged++ < 24) REXLOG_INFO("[wwe13-ps] {}x{} button icon sheet at guest 0x{:08X} -> PlayStation icons", w, h, guest + at);
+    }
+    for (uint32_t s = 0; s < sizeof(wwe13_ps_small::kSheets) / sizeof(wwe13_ps_small::kSheets[0]); ++s) {
+      if (!match(wwe13_ps_small::kSheets[s])) continue;
+      ApplyPatches(px, s, w, wwe13_ps_small::kPatches);
+      if (logged++ < 24) REXLOG_INFO("[wwe13-ps] {}x{} in-match icon at guest 0x{:08X} -> PlayStation icon", w, h, guest + at);
     }
   }
 }
