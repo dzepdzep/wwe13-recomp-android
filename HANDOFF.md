@@ -446,4 +446,4 @@ The owner's claude.ai project "wwe 13 port revolution an dorid" holds the detail
   `D:\Games\wwe decomp`; old formats and animation system), SvR 2006-2011 PS2 (RetroBat; low detail). Using the game's own animations
   on a model rigged to WWE '13's skeleton is what keeps the moves glitch-free. Ready-made packs contain the other game's art: keep them
   out of the repo and APK (rule in section 0); distributing them is the owner's call. Not started. Feasibility and design (no other
-  game is recompiled; Xbox 360-era sources first, the owner's 360 images in F:ROMsmicrosoft_xbox360_w; base port first): `docs/CHARACTER_MODS.md`.
+  game is recompiled; Xbox 360-era sources first, the owner's 360 images in `F:\ROMs\microsoft_xbox360_w\microsoft_xbox360_w`; base port first): `docs/CHARACTER_MODS.md`.
