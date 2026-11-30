@@ -218,3 +218,12 @@ textured correctly; no crash.
    music / titantron (SvR Bink titantrons -> KB2d; FMOD music -> Wwise), select portraits (SSF entries).
 6. Shared index files (`plist360*`) are whole-file replacements: two character mods would overwrite each other's. The launcher
    must merge them at install (section 4.2) before more than one character mod can be enabled.
+
+### 7b. Select pictures (2026-11-30, checked on the Flip 2)
+`portraits.py` makes WWE '13's four pictures from SvR 2009's (DLC_HD.pac MENU/SSFA-SSFC, keyed by id, 256x512 / 256x512 /
+256x256 DXT5): SSFA / SSFB 512x512 = the SvR chest-up picture x2, SSFC 256x256 = the SvR full render, the 64x64 grid face =
+a forehead-to-chin crop on the select screen's grey. `menu13.py` adds them to an unpacked WWE '13 menuHD.pac (pactool) and
+`plist.py replace` updates the index's menuHD record (the 4:3 index has no menuHD). Result: Jeff's render and grid face show.
+Look: SvR's pictures are in-game-model renders at a quarter of WWE '13's resolution (WWE '13's are sharp photo renders); for
+a closer match the official renders of WWE 2K18 / 2K19 (PC; HSPC containers, Oodle payloads, `pac/menu/win` + Chunk0.arc)
+would be the source - not read yet.

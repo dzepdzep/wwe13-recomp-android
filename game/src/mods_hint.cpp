@@ -1,5 +1,5 @@
 // wwe13 - on-screen text drawn over the game:
-// - the R3 mods hint on the character select screen (only when a mod adds superstars), next to the game's own button
+// - the RT / R2 mods hint (LT / L2 goes back a page) on the character select screen (only when a mod adds superstars), next to the game's own button
 //   legends at the bottom (A SELECT, B BACK, HELP MENU), without a box;
 // - the FPS counter (launcher setting "Show an FPS counter in the game": WWE13_SHOW_FPS=1), the frames per second that
 //   reached the screen, top left. (It counted the game's flips until 2026-11-29: on the Flip 2 that read ~40 while
@@ -56,16 +56,21 @@ class OverlayText final : public rex::ui::ImGuiDialog {
         std::snprintf(label, sizeof label, "NEXT PAGE (%d/%d)", page, pages);
       else
         std::snprintf(label, sizeof label, page == 1 ? "WWE ROSTER" : "WWE ROSTER (%d/%d)", page, pages);
-      // (the legends' row: its text centre is at 90.3% of the height; HELP MENU ends at about 66% of the width)
-      const float size = h * 0.03f, cy = h * 0.903f, r = h * 0.0145f;
-      const ImVec2 c(w * 0.70f, cy);
+      // The legends' row (Flip 2 screenshot 2026-11-30, 1080p): the game's text centre is at 90.55% of the height, HELP MENU
+      // ends at 64.4% of the width and the game leaves ~3% between a legend and the next icon. (Until 2026-11-30 this sat
+      // 4 px high, 2.5% too far right, its "RT" up and left in the circle: the font's line box is not its glyphs' box.)
+      const float size = h * 0.03f, cy = h * 0.9055f, r = h * 0.0145f;
+      const ImVec2 c(w * 0.674f + r, cy);
       dl->AddCircleFilled(ImVec2(c.x + r * 0.1f, c.y + r * 0.1f), r, IM_COL32(0, 0, 0, 160), 24);
       dl->AddCircleFilled(c, r, IM_COL32(70, 70, 70, 255), 24);
       dl->AddCircle(c, r, IM_COL32(220, 220, 220, 255), 24, h * 0.0022f);
+      static const bool ps = [] { const char* e = std::getenv("WWE13_PS_PROMPTS"); return e && *e == '1'; }();
+      const char* button = ps ? "R2" : "RT";
       const float isz = r * 1.05f;
-      const ImVec2 iw = font->CalcTextSizeA(isz, 1e9f, 0.0f, "RT");
-      dl->AddText(font, isz, ImVec2(c.x - iw.x * 0.5f, c.y - iw.y * 0.5f), IM_COL32(255, 255, 255, 255), "RT");
-      ShadowText(dl, font, size, ImVec2(c.x + r * 1.6f, cy - size * 0.5f), label);
+      const ImVec2 iw = font->CalcTextSizeA(isz, 1e9f, 0.0f, button);
+      // the glyphs fill the upper ~80% of the line box and start ~1 px in: centre the glyphs, not the box
+      dl->AddText(font, isz, ImVec2(c.x - iw.x * 0.5f + isz * 0.06f, c.y - iw.y * 0.42f), IM_COL32(255, 255, 255, 255), button);
+      ShadowText(dl, font, size, ImVec2(c.x + r * 1.6f, cy - size * 0.42f), label);
     }
 
     if (FpsOn()) {
