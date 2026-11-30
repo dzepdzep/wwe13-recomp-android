@@ -346,3 +346,14 @@ The owner's claude.ai project "wwe 13 port revolution an dorid" holds the detail
   from scene_resolution.cpp) in the register file, marking the vertex constants dirty; the game sets the cvar again in OnPostSetup
   (the GPU plugin is loaded after OnPreSetup). Checked on the Flip 2 with our renderer: 480 and 576, loading card, demo HUD and title
   after the demo all at normal size. With the 2K14 renderer, 480 shows the 640x480 scene as 4:3 with its 2D right (no remap needed there).
+- **Draw origins recorded (2026-11-30):** `game/k14rdr/src/draw_origin_w13.h` = the core of 2K14's draw_origin.h: tags on the three
+  recorders (op 15 sub_82AA0B28 through crowd_options.cpp's existing hook, op 19 sub_82B03F20, op 68 sub_82ABDE60; each one's opcode
+  checked in the generated code) and the three replay handlers (82AA3AA0 / 82B03EC8 / 82AA3DF8); `wwe2k14_draw_origin` defined (true).
+  Not ported: the model-part / 2D / post-effect scopes, origin_table.h's classes (its call sites are 2K14's: every draw is "tagged but
+  unclassified"). Census: untagged 0 (was every draw), 23 origins; demo 60 fps, 0 late. Particle sites mapped (particle_runs.h /
+  particle_lite.h: the three particle functions 82925C08 / 829265F0 / 82926F00, laid out exactly like 2K14's; recorder calls at
+  0x82926580 / 0x82926E60 / 0x82927854) and WWE '13's soft pixel program accepted. `--wwe2k14_rdr_particles_ours=true` then folds the
+  Undertaker fog (8.6 M draws into 397 k merged), picture right, but no measurable fps gain over the switch table fix (the game's own
+  particle code is the cost): left off, as in 2K14.
+- Test-tool note: earlier sessions' `nohup adb logcat` captures were never stopped (64 found and stopped); a capture file's tail is
+  still the newest run's.

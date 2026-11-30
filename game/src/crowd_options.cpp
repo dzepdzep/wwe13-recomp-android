@@ -116,6 +116,12 @@ extern "C" PPC_FUNC(sub_82AA2240) {
   __imp__sub_82AA2240(ctx, base);
 }
 
+#if defined(WWE13_K14_READER)
+// The op-15 record's draw-origin tag (k14rdr/src/draw_origin_w13.h; d3d_layer_glue.cpp).
+uint64_t wwe13_origin_tag_open(PPCContext& ctx, uint8_t* base, uint32_t op);
+void wwe13_origin_tag_close(uint8_t* base, uint64_t token);
+#endif
+
 // Record a draw: a collected member's draw is not recorded.
 extern "C" PPC_FUNC(__imp__sub_82AA0B28);
 extern "C" PPC_FUNC(sub_82AA0B28) {
@@ -123,7 +129,13 @@ extern "C" PPC_FUNC(sub_82AA0B28) {
     t_crowd.skip_draw = false;
     return;
   }
+#if defined(WWE13_K14_READER)
+  const uint64_t tag = wwe13_origin_tag_open(ctx, base, 15);
   __imp__sub_82AA0B28(ctx, base);
+  wwe13_origin_tag_close(base, tag);
+#else
+  __imp__sub_82AA0B28(ctx, base);
+#endif
 }
 
 extern "C" PPC_FUNC(__imp__sub_82499190);

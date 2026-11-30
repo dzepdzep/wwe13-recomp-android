@@ -29,7 +29,7 @@ namespace rdr_adapter::particle_lite {
 
 // The measured particle pair (yParticle, hard variant) and the two recorder call sites: the same numbers as particle_runs.h (the gate's wiring check compares them).
 inline constexpr uint64_t kVs = 0x5F1EF76E69256C9Cull, kPs = 0x34B29856453FE506ull;
-inline constexpr uint32_t kSpriteSite = 0x82A0DA58u, kQuadSite = 0x82A0E338u;
+inline constexpr uint32_t kSpriteSite = 0x82926580u, kQuadSite = 0x82926E60u;  // WWE '13 (k14:0x82A0DA58 / 0x82A0E338; particle_runs.h)
 
 // Read once a frame at the present (rdr_sw::BoolSeen); the hot path reads this atomic.
 inline std::atomic<bool> g_on{false};

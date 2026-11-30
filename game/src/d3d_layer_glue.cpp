@@ -77,6 +77,14 @@ REXCVAR_DEFINE_BOOL(wwe2k14_rdr_owner, false, "wwe2k14",
 #include "k14/d3d_textures.h"
 #if defined(WWE13_K14_READER) && WWE13_K14_READER
 #include "../k14rdr/src/renderer_adapter/rdr_switches_cvar.h"  // rdr_sw::RefreshFromCvars (VdSwapOverride)
+// 2K14's draw origins (k14rdr/src/draw_origin_w13.h): the recorder / replay hooks; the cvar from 2K14 cvars_5.cpp.
+REXCVAR_DEFINE_BOOL(wwe2k14_draw_origin, true, "wwe2k14",
+                    "S101: tag every draw record with the code that submitted it (renderer names, docs/renderer/NAMES.md); false = all draws unnamed");
+#include "../k14rdr/src/draw_origin_w13.h"
+uint64_t wwe13_origin_tag_open(PPCContext& ctx, uint8_t* base, uint32_t op) {
+  return wwe2k14::draw_origin_w13::OpenTag(ctx, base, op);
+}
+void wwe13_origin_tag_close(uint8_t* base, uint64_t token) { wwe2k14::draw_origin_w13::CloseTag(base, token); }
 #endif
 
 // VdSwap: the guest frame counter the layer reads, and the no-ring consumer's swap words (2K14 kernel_overrides.h).

@@ -34,12 +34,17 @@ inline bool g_particles_ours = false;
 namespace particles {
 
 // The recorder calls that submit a particle (DrawOrigin::call_site), docs\systems\particles.md "The particle draws".
-inline constexpr uint32_t kSpriteSite = 0x82A0DA58u;  // camera-facing sprites, sub_82A0D0E0
-inline constexpr uint32_t kQuadSite = 0x82A0E338u;    // oriented quads (their own matrix), sub_82A0DAC8
-inline constexpr uint32_t kThirdSite = 0x82A0ED2Cu;   // the third method, sub_82A0E3D8: 0 draws in every capture read
+// WWE '13: the same three functions, laid out alike (0x9E8 / 0x910 apart in both games): 82A0D0E0 / 82A0DAC8 / 82A0E3D8 = 82925C08 /
+// 829265F0 / 82926F00, and each one's op-19 recorder call (bl sub_82B03F20) at the same offset (counted in the generated code).
+inline constexpr uint32_t kSpriteSite = 0x82926580u;  // camera-facing sprites, sub_82925C08 (k14:0x82A0DA58 in sub_82A0D0E0)
+inline constexpr uint32_t kQuadSite = 0x82926E60u;    // oriented quads (their own matrix), sub_829265F0 (k14:0x82A0E338 in sub_82A0DAC8)
+inline constexpr uint32_t kThirdSite = 0x82927854u;   // the third method, sub_82926F00 (k14:0x82A0ED2C in sub_82A0E3D8): 0 draws in every capture read
 // The shader pair of every measured particle draw (yParticle / base) and the soft variant's (ySoftParticle): src\renderer\shaders\fx\yParticle.fx.json, ySoftParticle.fx.json.
 inline constexpr uint64_t kParticleVs = 0x5F1EF76E69256C9Cull, kParticlePs = 0x34B29856453FE506ull;
 inline constexpr uint64_t kSoftVs = 0xC163CC4A57EC9044ull, kSoftPs = 0xFCA328BC237D8B19ull;
+// WWE '13: the vertex programs are byte-identical; its soft pixel program differs (aliased to ySoftParticle_base, w13_shader_alias.tsv).
+inline constexpr uint64_t kSoftPsW13 = 0xEE0152F16AD2D52Full;
+inline constexpr bool IsSoftPs(uint64_t h) { return h == kSoftPs || h == kSoftPsW13; }
 
 inline constexpr uint8_t kTopologyStrip = 4;        // VK_PRIMITIVE_TOPOLOGY_TRIANGLE_STRIP
 inline constexpr uint32_t kVertexBytes = 32;        // the stream's vertex: position float3 +0, colour +12, uv0 +16, uv1 +24
@@ -78,7 +83,7 @@ enum class Kind : uint8_t {
 
 // S101 lane 132: the measured soft draw: both soft shaders, op 19, 4 inline vertices of 24 bytes as a triangle strip, the 3 fetches at +0 / +12 / +16.
 inline bool SoftShape(const LoadedFrame& frame, const Draw& d, const DrawOrigin& origin) {
-  if (d.vs_hash != kSoftVs || d.ps_hash != kSoftPs) return false;
+  if (d.vs_hash != kSoftVs || !IsSoftPs(d.ps_hash)) return false;
   if (origin.op != 19 || !(d.flags & kDrawInline) || (d.flags & kDrawNoGeometry) || d.vertex_count != kQuadVertices || d.index_bytes != 0 ||
       d.vertex_bytes != kQuadVertices * kSoftVertexBytes || d.layout == 0xFFFFFFFFu)
     return false;
@@ -99,7 +104,7 @@ inline Kind Classify(const LoadedFrame& frame, uint32_t draw_index) {
   if (site != kSpriteSite && site != kQuadSite && site != kThirdSite) return Kind::NotParticle;
   const Draw& d = frame.draws[draw_index];
   if (site == kThirdSite) return Kind::Third;  // S101 lane 132 (review 6): the third method stays the stream's, soft or not, as the header says
-  if (d.vs_hash == kSoftVs || d.ps_hash == kSoftPs) return SoftShape(frame, d, *origin) ? Kind::SoftRun : Kind::Soft;
+  if (d.vs_hash == kSoftVs || IsSoftPs(d.ps_hash)) return SoftShape(frame, d, *origin) ? Kind::SoftRun : Kind::Soft;
   if (d.vs_hash != kParticleVs || d.ps_hash != kParticlePs) return Kind::Other;
   if (origin->op != 19 || !(d.flags & kDrawInline) || (d.flags & kDrawNoGeometry) || d.vertex_count != kQuadVertices || d.index_bytes != 0 ||
       d.vertex_bytes != kQuadVertices * kVertexBytes || d.layout == 0xFFFFFFFFu)
