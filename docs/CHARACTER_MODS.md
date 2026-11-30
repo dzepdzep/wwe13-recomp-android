@@ -270,3 +270,30 @@ Left:
 4. Matt's back / shoulders look too bright in some light (skin shading); some jaw pull remains in big expressions.
 5. Several character mods at once: the launcher must merge `plist360*` and `menuHD.pac` (today each mod ships whole copies).
 6. Mods are off in the public build (`Features.EXTRAS`): shipping the Hardys means turning mods on for release, or a separate build.
+
+## 9. Animations from SvR 2009 (research, 2026-11-30): taunts first
+
+What is missing: the Hardys' own taunts (SvR move ids 9594 Jeff; 9286 / 9750 / 9761 Matt), their entrance motions, and 16 / 21
+moves WWE '13 has no version of. WWE 2K14 has none of them either (checked by name), so `mvwork/newmoves.py` (2K14 -> WWE '13,
+same formats) cannot help; the SvR motions themselves have to be converted.
+
+**SvR 2009 side** (`pac/m.pac`, groups MOT / MVMT / MOTP / CAF ...; the same blocks are shared between groups):
+- A block (PACH entry) = a fixed 0x100-byte header starting `01 02 03 05` (the same bytes in every block; looks like a table
+  of small values 0..0x0b), then u32 count at 0x100, then 16-byte entries: u8 part (0 attacker, 1 victim, 31/32, 50-52 ...),
+  u8 variant, u16 **motion id = move id**, u32 offset (from the end of the table), u32 frame count, u32 extra; then the data.
+- SvR 2011 uses the same thing behind a 16-byte `YMKs` header ("YMKS" in the modding community; SvR Anim Editor reads it).
+- Records: per key a short command header, then the root position as 3 little-endian floats, then 16-bit values per animated
+  bone (quaternion components), then event markers (`63 82 01 00` ...). Which bones a key covers and the command bits are
+  still unknown. Jeff's taunt 9594: 61 frames, 1190 bytes in MOT D00 (534 in the MOTP preview copy).
+- SvR 2011's code is generated in WSL (`~/svr11cg/project/generated/default`, the port project's manifest, the owner's
+  default.xex) to find the game's own decoder; not found yet (no `YMKs` constant compare; offset-276 / byte-swap searches
+  hit other code).
+
+**WWE '13 side** (`mot06.pac` ZMVM BASE bank 45 holds the taunts, two versions each, x 2/3, 4/5 ...): a big-endian record
+header (`00 00 00 78`, bone "root", the move id as text) wrapping a **YANM** animation: `YANM`, size, u16 version 0x0400,
+u16 track count, then variable-size track entries whose type word's low byte is the entry length (0x10 / 0x18 / 0x20 / 0x28 /
+0x30): type, bone-name hash, then (offset, key count) pairs and a few floats; then the key data. YANM has no public decoder.
+Plan for writing: keep a WWE '13 taunt's own track list (its bones / hashes / types) and replace only the key data.
+
+Order of work: (1) SvR record decoding (find the decoder in SvR 2011's code, or finish it from the data), (2) the YANM key
+formats, (3) one taunt converted and played on the device, (4) entrances (EVZ), (5) two-person moves (victim part, PRM timing).
