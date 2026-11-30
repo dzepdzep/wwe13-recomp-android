@@ -83,8 +83,15 @@ class Wwe13App : public rex::ReXApp {
     wwe13::StartFrameStats();
   }
 
-#if defined(WWE13_K14_READER)
   void OnPostSetup() override {
+    wwe13::ApplyUiC0RemapSetting();  // 480p / 576p: the 2D remap (the GPU plugin's cvar exists only now)
+#if defined(WWE13_K14_READER)
+    OnPostSetupK14Owner();
+#endif
+  }
+
+#if defined(WWE13_K14_READER)
+  void OnPostSetupK14Owner() {
     if (!K14Owner()) return;
     if (window()) {
       // The window the new renderer presents to; on Android its ANativeWindow is replaced after the background, so the swapchain asks

@@ -148,6 +148,15 @@ void InitializeSceneResolutionOption() {
   }
 }
 
+void ApplyUiC0RemapSetting() {
+  const SceneResolutionChoice& choice = Choice();
+  const bool is_1080p = choice.width == 1920 && choice.height == 1080;
+  if (!choice.enabled || !(choice.index == 0 || choice.index == 3 || is_1080p)) return;
+  uint32_t from_x = 0, from_y = 0, to_x = 0, to_y = 0;
+  const std::string setting = MakeUiC0RemapSetting(choice, from_x, from_y, to_x, to_y);
+  const bool configured = rex::cvar::SetFlagByName("wwe13_ui_c0_remap", setting);
+  REXLOG_INFO("[wwe13-ui-c0-remap] {} after setup: cvar_set={}", choice.name, configured);
+}
 bool GetCustomSceneSize(uint32_t* width, uint32_t* height) {
   const auto& size = CustomSceneSize();
   *width = size.first;
@@ -178,7 +187,18 @@ extern "C" PPC_FUNC(__imp__sub_82A97348);
 extern "C" PPC_FUNC(sub_82A97348) {
   const SceneResolutionChoice& choice = Choice();
   const uint32_t requested = ctx.r4.u32;
-  if (choice.enabled) {
+  // The menus' own request (the call when the game returns to the front end, lr 0x826C7D2C) keeps 720p: forced to 480 / 576 there,
+  // the title, loading screens and menus drew x2.0 / x1.5 zoomed from the top-left after the first match (their 2D is laid out for
+  // the 1280x720 screen). The match load (lr 0x82737E54) still gets the lower scene size. (Flip 2, 2026-11-30: setter calls at
+  // the demo's start, its return to the title, the next demo.)
+  constexpr uint32_t kFrontEndCaller = 0x826C7D2Cu;
+  const bool front_end = static_cast<uint32_t>(ctx.lr) == kFrontEndCaller;
+  if (choice.enabled && front_end && requested == 5) {
+    static std::atomic_flag front_end_logged = ATOMIC_FLAG_INIT;
+    if (!front_end_logged.test_and_set(std::memory_order_relaxed)) {
+      REXLOG_INFO("[wwe13-internal-res] the menus' scene-size request stays 720p ({} is for matches)", choice.name);
+    }
+  } else if (choice.enabled) {
     if (requested == 5) {
       ctx.r4.u32 = choice.index;
       static std::atomic<uint32_t> matching_calls{0};

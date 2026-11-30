@@ -11,6 +11,7 @@
 
 #include <atomic>
 #include <algorithm>
+#include <cstdlib>
 #include <future>
 #include <cmath>
 #include <array>
@@ -863,6 +864,57 @@ struct EdsCmdStats {
   uint64_t draws = 0;     // guest-pipeline draws that went through UpdateEdsState
   uint64_t set_cmds = 0;  // vkCmdSet*EXT groups recorded (cull, depth, stencil)
 } g_eds_cmd_stats;
+}  // namespace
+
+// wwe13 patch (2026-11-30): the 2D remap for a reduced scene size (game/src/scene_resolution.cpp writes it from the launcher's
+// 480p / 576p choice). At 640x480 / 1024x576 the game lays its 2D (menus, loading screens, the match HUD) out for the scene size:
+// the UI vertex shaders' c0.xy is 2/w, 2/h, so everything drew x2.0 / x1.5 zoomed from the top-left. Format
+// "v1:<from x>:<from y>:<to x>:<to y>:<vs hash>,<vs hash>..." (hex float bits / XXH64 ucode hashes). Empty = off.
+REXCVAR_DEFINE_STRING(wwe13_ui_c0_remap, "", "GPU",
+                      "WWE '13: rescale the UI vertex shaders' c0.xy (2/scene size -> 1/640, 1/360) for a reduced scene size; "
+                      "set by the game from the launcher's resolution");
+namespace {
+struct UiC0RemapState {
+  bool parsed = false, active = false;
+  uint32_t checks = 0;
+  uint32_t from_x = 0, from_y = 0, to_x = 0, to_y = 0;
+  std::vector<uint64_t> hashes;
+};
+// Read on the command processor thread only (IssueDraw). The cvar is set once at start (OnPostSetup); it is looked at every
+// 256th draw until it is non-empty, then parsed once.
+UiC0RemapState& UiC0Remap() {
+  static UiC0RemapState s;
+  if (s.parsed || (s.checks++ & 255u)) return s;
+  const std::string v = REXCVAR_GET(wwe13_ui_c0_remap);
+  if (v.empty()) return s;
+  s.parsed = true;
+  std::vector<std::string> f;
+  for (size_t at = 0;;) {
+    const size_t c = v.find(':', at);
+    f.push_back(v.substr(at, c == std::string::npos ? std::string::npos : c - at));
+    if (c == std::string::npos) break;
+    at = c + 1;
+  }
+  if (f.size() != 6 || f[0] != "v1") {
+    REXGPU_ERROR("wwe13_ui_c0_remap: bad value '{}' (off)", v);
+    return s;
+  }
+  s.from_x = uint32_t(std::strtoul(f[1].c_str(), nullptr, 16));
+  s.from_y = uint32_t(std::strtoul(f[2].c_str(), nullptr, 16));
+  s.to_x = uint32_t(std::strtoul(f[3].c_str(), nullptr, 16));
+  s.to_y = uint32_t(std::strtoul(f[4].c_str(), nullptr, 16));
+  for (size_t at = 0; at < f[5].size();) {
+    const size_t c = f[5].find(',', at);
+    s.hashes.push_back(std::strtoull(f[5].substr(at, c == std::string::npos ? std::string::npos : c - at).c_str(), nullptr, 16));
+    if (c == std::string::npos) break;
+    at = c + 1;
+  }
+  s.active = s.from_x && s.from_y && !s.hashes.empty();
+  REXGPU_INFO("wwe13_ui_c0_remap: {} ({} UI vertex shaders, c0.xy {:08X}/{:08X} -> {:08X}/{:08X})", s.active ? "on" : "off",
+              s.hashes.size(), s.from_x, s.from_y, s.to_x, s.to_y);
+  return s;
+}
+uint64_t g_ui_c0_remapped = 0;
 }  // namespace
 
 REXCVAR_DEFINE_BOOL(vulkan_uniform_pool_device_local, false, "GPU/Vulkan",
@@ -10990,6 +11042,22 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type, uint32_t 
   if (hide_hud_after_pass_ && REXCVAR_GET(gpu_hide_hud)) {
     repeat_prev_.valid = false;
     return true;
+  }
+  // wwe13 patch (2026-11-30, wwe13_ui_c0_remap): a UI vertex shader whose c0.xy is the reduced scene's 2/w, 2/h gets the 720p
+  // layout's values, in the register file itself, so every constant upload path below reads them; the vertex constants are
+  // marked changed. (The game writes c0 again before its next 2D batch, so the register is never left half-remapped for it.)
+  if (UiC0RemapState& rm = UiC0Remap(); rm.active) {
+    const uint64_t vs_hash = vertex_shader->ucode_data_hash();
+    if (std::find(rm.hashes.begin(), rm.hashes.end(), vs_hash) != rm.hashes.end()) {
+      uint32_t* c0 = const_cast<uint32_t*>(&regs.values[XE_GPU_REG_SHADER_CONSTANT_000_X]);
+      if (c0[0] == rm.from_x && c0[1] == rm.from_y) {
+        c0[0] = rm.to_x;
+        c0[1] = rm.to_y;
+        current_constant_buffers_up_to_date_ &= ~(UINT32_C(1) << SpirvShaderTranslator::kConstantBufferFloatVertex);
+        repeat_dirty_ |= kRepeatDirtyVsFloat;
+        if (++g_ui_c0_remapped == 1) REXGPU_INFO("wwe13_ui_c0_remap: first UI draw remapped (vs {:016X})", vs_hash);
+      }
+    }
   }
   // wwe2k14 patch (Session 23, REPEAT): what changed since the draw recorded just before this one. The memory
   // epoch is read before anything of this draw is requested, so an invalidation from here on ends a repeat at

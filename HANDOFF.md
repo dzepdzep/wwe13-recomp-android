@@ -333,3 +333,16 @@ The owner's claude.ai project "wwe 13 port revolution an dorid" holds the detail
   40-55%; the demo match 60, 0 late; picture checked (entrances, fog, crowd, HUD, menus). Still not wired from FrameStats::OnSwap:
   scene_frame::SnapshotMode, skips_auto::AtGuestFrame (scene / D3 paths, off in WWE '13). Draw origins are also not recorded in the
   port (every draw "untagged"), so the switches that key on origins (particles_ours, D3 markers) still see nothing.
+- **Save loop: gone (2026-11-30).** On the current build a device without a save answers the title's "create a save?" YES with the
+  normal notice ("Custom Superstar data is dependent of the saved game data"), then creates it (`[content] create ... flags 814:
+  result 0, disposition 1`, then `flags 812`), and boots straight into the main menu afterwards (Creations enabled). No code change
+  was needed (an SDK change of the OPEN_EXISTING error was tried and reverted: the game reached the create path with the stock 3).
+  The Flip 2 now has its own test save (userdata/B13EBABEBABEBABE/545108B4/00000001/SaveData.dat); the owner's real saves are on the Odin.
+  `WWE13_UNLOCK_ALL=1` showed the locked cells as "offered" but still LOCKED on the Flip 2 before it had a save: recheck with a save.
+- **480p / 576p zoom: fixed (2026-11-30).** Two parts: (1) `scene_resolution.cpp` leaves the menus' own scene-size request (the
+  return to the front end, lr 0x826C7D2C) at 720p; only the match load (lr 0x82737E54) gets 640x480 / 1024x576. (2) The 2D drawn while
+  the scene is reduced (loading screens, the match HUD): the SDK now defines `wwe13_ui_c0_remap` (vulkan/command_processor.cpp; it was
+  set by the game but never existed) and in IssueDraw rewrites a UI vertex shader's c0.xy (2/w, 2/h -> 1/640, 1/360, the four VS hashes
+  from scene_resolution.cpp) in the register file, marking the vertex constants dirty; the game sets the cvar again in OnPostSetup
+  (the GPU plugin is loaded after OnPreSetup). Checked on the Flip 2 with our renderer: 480 and 576, loading card, demo HUD and title
+  after the demo all at normal size. With the 2K14 renderer, 480 shows the 640x480 scene as 4:3 with its 2D right (no remap needed there).
