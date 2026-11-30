@@ -3,6 +3,36 @@
 Written 2026-11-29 at the end of a Cowork session. Branch `k14-renderer-port`, based on the public release
 v1.0.6 (commit 7e1b7a3 of github.com/dzepdzep/wwe13-recomp-android). Nothing in this branch is pushed or released.
 
+## STATUS AT THE END OF 2026-11-30 (read this first; details in the dated notes further down)
+
+Branch `k14-build` on the owner's PC (`D:\Ports Work\WWE 13\wwe13-recomp-android`), all local commits, NOTHING pushed or released.
+Build: WSL clone `~/wwe13` (see "Getting this branch" + the WSL notes); `K14=1` for build_apk.sh. Latest APK = Downloads\wwe13-k14-reader.apk.
+
+Done (all checked on the Retroid Flip 2):
+1. 60 fps: Xenia's XMP poll sleeps (sdk xmp_app.cpp) made every frame sleep; now only on a real tight loop.
+2. 2K14's renderer ("owner mode"): movies, ImGui overlay (FPS counter, dialogs), menus -> match, 60 fps; launcher switch
+   "2K14 renderer (beta)" (Graphics, K14 builds, off by default); alias table built in; 2K14's switch table refreshed every frame and
+   34 missing speed switches defined (fog entrance 42-58 -> 59-61); draw origins recorded; ~20 wrestlers / 6 arenas / Divas checked.
+3. PlayStation icons everywhere incl. the in-match prompts (reversal R2, Y, B, LB textures).
+4. 480p / 576p zoomed menus fixed (menus keep 720p; reduced-scene 2D remapped through the SDK's new wwe13_ui_c0_remap).
+5. Save loop: not reproducible any more ("Yes" creates the save). The Flip 2 now has its own test save.
+
+Open (in priority order):
+- **2K14 renderer: the Undertaker's leather coat draws only its sleeves** (shoulders / back missing; the tank top shows). Its
+  draws are bound and drawn (no missing shader; switching the two cloth aliases 4974F68A9FCAB1B3 / 60066F33D490C64D to the _trans_
+  variants did not help). The coat is Havok cloth: its vertices are rewritten on the CPU every frame (src/cloth_handshake.cpp). Next:
+  find the coat torso's draw (vertex shader hash, vertex buffer address, whether the reader's copy of its vertices is current or
+  zero) - suspects: geometry captured before the cloth job writes it, or a content memo keeping the first (empty) copy.
+- **Our own renderer in the Undertaker's foggy entrance: 9-20 fps on the Flip 2** (GPU-bound overdraw; probably long-standing, never
+  measured before). The 2K14 renderer does the same entrance at ~60.
+- The last unaliased program 9926BF42E48EFDBB (an HSL 2D sprite, mostly Capitol Punishment): aliasing it cost late frames, left out.
+- `WWE13_UNLOCK_ALL=1` showed locked cells as offered but still LOCKED before the Flip 2 had a save: recheck with the save.
+- Not tested on the AYN Odin 2 Portal (b92036fb; the owner's real saves are there: never modify them).
+- Release v1.0.7: not started (ask the owner first; GitHub token only in the owner's secret store; the release APK bundles the
+  owner's Turnip driver zip; keep game/k14rdr/LICENSE-wwe2k14-recomp and credit Jarrod).
+- Requests from players (2026-11-30): a save file that "doesn't work with the recomp" (Google Drive link from the owner: download only
+  with the owner's OK); the Hardys (not in WWE '13: see the note below).
+
 **Update 2026-11-29 (Claude Code cloud session):** step 4.1 (texture registry) is ported in commit `bdb8f9d` on top of
 `1dff6d6`, NOT built for Android or run yet (see 4.1). On the owner's PC the repo is now cloned at
 `D:\Ports Work\WWE 13\wwe13-recomp-android`, branch `k14-texreg` = bdb8f9d (symlinks OK). The cloud session could not
@@ -362,3 +392,14 @@ The owner's claude.ai project "wwe 13 port revolution an dorid" holds the detail
   frames a second on the Flip 2; without it 0, and no screenshot showed it missing. If wanted later: find what it samples (probably a
   scene copy) before aliasing. Test-tool note: with a save on the device the title flow is Start, the Attention notice, A, the menu;
   the scripted arena / Play presses sometimes drop a press (check a screenshot before measuring).
+- **Undertaker coat in the 2K14 renderer (2026-11-30, open).** Sleeves draw, shoulders / back / torso of the leather coat do not
+  (screenshots tk6_n13 / dv2_n13). Ruled out: a missing shader (all its draws bound in the live census) and the cloth alias choice
+  (trans.tsv overriding 4974F68A9FCAB1B3 / 60066F33D490C64D to yCh_cloth_trans_*: same picture). Our own renderer draws the coat
+  whole. The coat is Havok cloth (CPU vertex rewrite every frame, src/cloth_handshake.cpp), and the parts that move with the cloth are
+  the ones missing, so the next look is the vertex data the reader sees for those draws (stale / first copy kept / zero) and then
+  depth / blend state.
+- **Our renderer: the Undertaker's fog entrance runs 9-20 fps on the Flip 2** (GPU-bound overdraw); the 2K14 renderer ~60.
+- **The Hardys (asked by players, 2026-11-30): not in WWE '13's roster.** Options: (a) Create-a-Superstar / Community Creations
+  (in-game moves, no glitches, works now); (b) porting models from an older game the owner owns (e.g. SvR 2011 / WWE '12): a large
+  reverse-engineering job (different model / skeleton / texture formats, move sets and entrances re-mapped), and the result could not
+  be shipped in the repo or APK (game-derived data). Not started.
