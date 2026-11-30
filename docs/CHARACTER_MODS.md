@@ -33,20 +33,24 @@ independent character mods coexist safely (section 4).
 | WWE '13 (360) | `pac/ch/chNNN.pac`, one EPK8 entry per attire (`000NNNaa`) | XCTD (0x0FF512ED, LZX) -> EPK8 -> PACH -> BPE | `JBOY` (big-endian YOBJ), part 0 of the attire PACH (~650 KB) | XPR2 (360 tiled), parts 10-15 | - |
 | WWE 2K14 (360) | same | same | same | same | Same generation: models copy over unchanged (k14port, proven). |
 | SvR 2007 (360) | `pac/ch/chNN.pac` (2-digit ids) | `EPAC` (older layout; pactool's EPK8/EPAC reader does not parse it) -> PACH -> BPE | `JBOY`, older revision | `DDS ` (100 in one file) | Older YOBJ + older skeleton and animation system; needs a real model converter. |
-| SvR 2011 (360) | in the ISO (not extracted yet) | probably EPAC/EPK8-era | `JBOY` | XPR2 / DDS | Last game before WWE '12's animation overhaul; needs a model converter + rig. |
+| SvR 2011 (360) | in the ISO (`D:Gameswwe decomp`) | probably EPAC/EPK8-era | `JBOY` | XPR2 / DDS | Last game before WWE '12's animation overhaul; needs a model converter + rig. |
 | WWE 2K16 (PC) | `pac/ch/` (428 files) | `EPK8` (the same container as WWE '13 once decompressed) | PC YOBJ (little-endian, x64 era) | DDS (DX11) | New-gen: different skeleton, much heavier meshes; the container is the familiar one. |
 | WWE 2K17 / 2K18 / 2K19 (PC) | `pac/ch/chNNNNN.pac` (5-digit ids: id + attire; 371 / 848 / 1018 files) | `HSPC`: one high-entropy payload from 0x800 (not zlib), small ZLIB blocks at the end (a plugin-version string, a 7 KB table). 2K19 ships `oo2core_6_win64.dll`: the payload is very likely Oodle | PC YOBJ inside | DDS (BC1/BC3/BC5/BC7 likely) | As 2K16, plus the payload compression. |
 | WWE 2K20 (PC) | `bakedfile*.cak` archives (no `pac/ch`) | CAK; ships `oo2core_7_win64.dll` | PC YOBJ | DDS | As 2K19, different archive. |
 | SvR 2006-2011 (PS2) | ISO | PS2 formats (VIF packets, palettized textures) | not YOBJ | 4/8-bit CLUT | Very low detail; not worth converting. |
 
 **Preferred sources: the Xbox 360 era** (the owner has backups of all of them, 2026-11-30). Same console as WWE '13: big-endian
-JBOY models, XPR2 textures, PACH/BPE packing, Wwise / Bink audio and video, budgets made for the same memory. Closest first:
-WWE '12 and WWE 2K15 (360) (one generation from WWE '13), then SvR 2010 / SvR 2011, then SvR 2008 / SvR 2009, then SvR 2007.
-The PC 2K16+ games are the fallback for superstars no 360 game has. The Hardys (Jeff and Matt) are in the 360 SvR 2009 and SvR 2010
-rosters (to verify on the discs), so the first new adapter is a 360 one, not a PC one.
-Found on the owner's drives so far: SvR 2007 (`D:\Games\svr2007`, extracted), SvR 2011 (`D:\Games\wwe decomp\...iso`), 2K14
-(`D:\Games\WWE 2k14`), 360 DLC packs for SvR 2009-2011, '12, '13, 2K14-2K16 (`E:\...\wwe dlc`). Not found yet: SvR 2008 / 2009 / 2010,
-WWE '12, 2K15 (360) images.
+JBOY models, XPR2 textures, PACH/BPE packing, Bink video, budgets made for the same memory. Closest first: WWE '12 (one generation
+from WWE '13), then SvR 2011, then SvR 2008 / SvR 2009, then SvR 2007. The PC 2K16+ games are the fallback for superstars no 360 game
+has. The Hardys (Jeff and Matt) should be in the 360 SvR 2008 and SvR 2009 rosters (to verify in their string.pac), so the first new
+adapter is a 360 one, not a PC one.
+The owner's 360 images (read only, never modified): `F:\ROMs\microsoft_xbox360_w\microsoft_xbox360_w\` - SvR 2007, 2008, 2009,
+2011, WWE '12, '13, 2K14, All Stars, Legends of WrestleMania (USA / Europe .iso). Not there: SvR 2010, 2K15 (360). Also extracted
+copies: `D:\Games\svr2007`, `D:\Games\wwe decomp` (SvR 2011), `D:\Games\WWE 2k14`; 360 DLC packs `E:\...\wwe dlc`.
+SvR 2009's disc (file list read 2026-11-30 with `D:\Games\wwe decomp\extract_xex.ps1 -IsoPath`, run from a copy elsewhere: it writes
+next to itself): `pac\ch\chNNN.pac` (86 superstars, 3-digit ids like WWE '13: 102-195), `pac\evt` (entrances), `pac\edit` (create
+modes), `pac\string.pac`, `movies\titantron\NNN.bik`, plist360.arc / .h; audio is **FMOD** (`sound\svr09.fev`, `*.yaf` banks), not
+Wwise: entrance music is decoded from FMOD and re-encoded for WWE '13's Wwise.
 
 ## 2b. Existing community tools and knowledge (web research 2026-11-30; links are the sources)
 
@@ -149,6 +153,6 @@ record line (copy record = the superstar it replaced). PS3 pacs need the PS3 tex
 
 1. Package format + slot allocator + merged shared files in the launcher; move k14port's output to it. (No new source game.)
 2. Community-mod import ("add as new superstar").
-3. First new adapter on one character: the Hardys from the 360 SvR 2010 (or 2009): EPAC/EPK8 read, that year's JBOY read, bone
+3. First new adapter on one character: the Hardys from the 360 SvR 2009 (or 2008): EPAC/EPK8 read, that year's JBOY read, bone
    map to WWE '13, rig, budget, writer; check in-game: select screen, entrance, a full match of moves, no stretched joints.
 4. More 360 adapters (WWE '12 / 2K15 first: closest), then PC 2K16+ (Oodle payloads, x64 YOBJ) only for superstars no 360 game has.
