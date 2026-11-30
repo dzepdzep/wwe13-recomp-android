@@ -304,3 +304,10 @@ The owner's PC folder `E:\ROMs\microsoft_xbox360_w\microsoft_xbox360_w\wwe13_tl\
 The owner's claude.ai project "wwe 13 port revolution an dorid" holds the detailed docs, especially
 `claude/k14-renderer-port-plan-2026-11-26.md` (full step 1-3 details), `claude/k14-android-v044-comparison-2026-11-26.md`,
 `claude/turnip-*`, `claude/release-v106-2026-11-25.md`.
+- **More matches with the 2K14 renderer (2026-11-30, launch option owner mode, built-in table):** Rey Mysterio vs Stone Cold
+  (WWE.com arena) and two tag matches (Justin Gabriel & John Cena vs Epico & The Great Khali at Capitol Punishment; Gabriel & Cena vs
+  Stone Cold & Randy Orton at SummerSlam): 60 fps, 0 late flips, no crash. Two more skins were missing (Cena's neck and forearms):
+  83CC22623D7D0095 / DC82CAC8C2CBDD23 = the non-cube `yCh_skin_flex_muscle_shadow_bss_*` (shader_match 0.967), added to the table.
+  After that only 9926BF42E48EFDBB PS stays missing (an arena effect, ~0.3 draws a frame; the tool scores it 0.37, left out).
+  Driving the menus by sendevent: the game drops a button pressed within ~1-2 s of the previous screen change; on the character
+  screen the first page picks controller sides (d-pad there moves the controller off 1P: B and A again resets it).

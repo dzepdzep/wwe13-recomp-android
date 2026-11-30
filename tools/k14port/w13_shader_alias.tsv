@@ -26,3 +26,6 @@ E77C2164E01F1BA8	yCh_skin_shadow_bss_blood_tint_sweat_blood_fragment	0.962	yCh_s
 # By hand, trial (same constants as 2AD3 / D7B1: c0, c1, c255; 2 and 3 vertex fetches): 2D quads in the entrance.
 D4DE0671C6F891DE	yRect_texcoord_vertex	hand	zero=28-32
 9894822DD5EDA1EA	ySprite_vertex_color_tinted_vertex	hand	zero=28-32
+# (2026-11-30, Rey Mysterio vs Stone Cold, Gabriel & Cena vs Epico & Khali: the non-cube flex-muscle skins; Cena's neck and arms were missing)
+83CC22623D7D0095	yCh_skin_flex_muscle_shadow_bss_blood_tint_sweat_blood_fragment	0.967	yCh_skin_flex_muscle_shadow_bss_sweat_fragment 0.922
+DC82CAC8C2CBDD23	yCh_skin_flex_muscle_shadow_bss_sweat_fragment	0.967	yCh_skin_flex_muscle_shadow_bss_blood_tint_sweat_blood_fragment 0.922
