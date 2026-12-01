@@ -103,7 +103,7 @@ def main():
     exe, winpath = ffmpeg()
 
     # ---- the source game's files (once; cached in <work>/svr09)
-    want = ['pac/misc.pac', 'pac/ch/chEtc.pac', 'pac/DLC_HD.pac', 'sound/music1.yaf', 'sound/music2.yaf']
+    want = ['pac/misc.pac', 'pac/ch/chEtc.pac', 'pac/DLC_HD.pac', 'pac/m.pac', 'sound/music1.yaf', 'sound/music2.yaf']
     for s in stars:
         want += ['pac/ch/ch%d.pac' % s['id'], 'movies/titantron/%d.bik' % s['id']]
     missing = [p for p in want if not os.path.exists(os.path.join(sv, p))]
@@ -152,7 +152,7 @@ def main():
     kb2d = os.path.join(work, 'kb2d_enc')
     if not os.path.exists(kb2d):
         run('gcc', '-O2', '-I.', 'kb2d_enc.c', '-o', kb2d, '-lm', cwd=os.path.join(HERE, '..', 'k14port'))
-    songs, lines = [], []
+    songs, lines, sbodies = [], [], {}
     for s in stars:
         cid, key = s['id'], s.get('key', s['short'].lower())
         say('%s (%d)' % (s['name'], cid))
@@ -164,6 +164,7 @@ def main():
             have = sorted(os.listdir(un))
             attires = {'02': have[0], '04': have[1] if len(have) > 1 else have[0]}
         ring = os.path.join(un, attires['02'])
+        sbodies[cid] = os.path.join(ring, '0.JBOY')
         # model: body per attire, hair and extra piece (in the body's frame)
         bodies = {}
         for att, src in sorted(attires.items()):
@@ -223,6 +224,39 @@ def main():
         lines.append([cid, base, name, short, s.get('dsbd', ''), tron, song, s.get('entrance', ''), moves,
                       spec.get('body_size', '')])
 
+    # ---- taunts: each superstar's own SvR taunts (profile fields 5-8) as new WWE '13 moves, in his taunt fields 0xb-0xe;
+    # nothing of the game's is replaced (taunt09.py: free ids from 37420, copies of Christian 1's records)
+    shared = []
+    # (opt-in, "taunts": true in the spec: the game does not play new move ids yet, taunt09.py STATUS)
+    if spec.get('taunts', False) and os.path.exists(os.path.join(sv, 'pac/m.pac')):
+        say('taunts')
+        import struct
+        import moveset09 as M
+        from s09 import epac
+        pro = M.svr_chetc(os.path.join(sv, 'pac/ch/chEtc.pac'), 'PRO')
+        d = open(os.path.join(sv, 'pac/misc.pac'), 'rb').read()
+        sname = M.table(next(d[o:o + n] for g, e, o, n in epac(d) if e.strip() == 'WAZE'), 160, 144, 120)
+        fields, order = {}, []
+        for s in stars:
+            fields[s['id']] = list(struct.unpack('<248H', pro[s['id']][:496])[5:9])
+            for t in fields[s['id']]:
+                if t in sname and t not in order:
+                    order.append(t)
+
+        def tname(n):  # "Matt Hardy 1" -> "Matt Hardy '09 1"
+            m = re.match(r'^(.*?)(\s+\d+)?$', n.strip())
+            return m.group(1) + (" '" + year if year else '') + (m.group(2) or '')
+        game = ','.join(g13.path('pac/%s.pac' % f) for f in ('mot06', 'm3', 'misc'))
+        out = py('taunt09.py', os.path.join(sv, 'pac/m.pac'), sbodies[stars[0]['id']], tbody('02'), game, mod,
+                 *['%d:auto:%s' % (t, tname(sname[t])) for t in order])
+        new = {int(a): int(b) for _, a, b in (ln.split() for ln in out.split('\n') if ln.startswith('taunt '))}
+        for i, s in enumerate(stars):
+            pat = ','.join('%x:%x' % (0x16 + 2 * k, new[t]) for k, t in enumerate(fields[s['id']]) if t in new)
+            lines[i][8] = ','.join(x for x in (lines[i][8], pat) if x)
+            say('  %s: %s' % (s['short'], ', '.join('%s (%d)' % (tname(sname[t]), new[t])
+                                                   for t in fields[s['id']] if t in new)))
+        shared = ['pac/mot06.pac', 'pac/m3.pac', 'pac/misc.pac']
+
     # ---- shared files: menuHD, plist360, music package, roster
     say('select screen pictures (menuHD)')
     mw = os.path.join(o, 'menu_work')
@@ -239,6 +273,8 @@ def main():
             plist.add(d, arc, 'pac\\ch\\ch%d.pac' % s['id'], os.path.join(mod, 'pac/ch/ch%d.pac' % s['id']), d, arc)
         if sfx == '':
             plist.replace(d, arc, 'pac\\menu\\menuHD.pac', os.path.join(mod, 'pac/menu/menuHD.pac'), arc)
+        for f in shared:  # (the taunts' motion / move database / move record pacs)
+            plist.replace(d, arc, f.replace('/', '\\'), os.path.join(mod, f), arc)
     nums = {}
     if songs:
         say('entrance music (Music.pck)')

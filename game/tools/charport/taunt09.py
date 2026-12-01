@@ -1,7 +1,15 @@
-"""taunt09.py: one SvR 2009 motion -> a WWE '13 motion record (YANM, direct form), put in place of a WWE '13 motion.
+"""taunt09.py: SvR 2009 taunts -> new WWE '13 taunt moves (nothing of the game's is replaced).
 
-  python3 taunt09.py <SvR m.pac> <SvR body JBOY> <WWE '13 body JBOY> <WWE '13 mot pac> <SvR motion id> <WWE '13 motion id>
-                     <out mot pac> [--ptools DIR]
+STATUS (2026-12-01): the files come out right (every original record unchanged, the new ones readable, listed by the
+move-set editor by name), but the game does not play a NEW move id: its preview shows an empty ring, also with Christian
+1's own motion and records copied under the new id, at any id tried (373xx, 374xx, a leftover 37400). The same converted
+motion plays when it replaces an existing motion. Something outside mot06 / m3 / misc decides which ids have a motion
+(not LIFT in nolu.pac, not the record order, not the motion count): see docs/CHARACTER_MODS.md section 9.
+
+  python3 taunt09.py <SvR m.pac> <SvR body JBOY> <WWE '13 body JBOY> <WWE '13 dir with pac/mot06.pac, m3.pac, misc.pac>
+                     <out dir> <SvR motion id>:<new move id>:<name> ... [--ptools DIR]
+  -> <out>/pac/mot06.pac (the motions), m3.pac (move database), misc.pac (move records: name, lists). New ids: free ones
+     in bank 45's range (37000-37499); each new move copies a WWE '13 taunt's records (base: Christian 1, 37120).
 
 How (docs/CHARACTER_MODS.md section 9):
 - svrmot09 reads the SvR keys. SvR pose: each animated node's local rotation = its bind rotation, then the motion's
@@ -303,59 +311,180 @@ def find_svr(mpac, mid):
     raise SystemExit('SvR motion %d not found' % mid)
 
 
-def main(argv):
-    ptools = os.path.join(HERE, '..', 'pac')
-    if '--ptools' in argv:
-        i = argv.index('--ptools'); ptools = argv[i + 1]; del argv[i:i + 2]
-    sys.path.insert(0, ptools)
-    from newmoves import pach, zmvm_index, replace_entry, compact
+def retitle(rec, old_id, new_id):
+    """The record's name table carries the motion id as text (e.g. '37120'): say the new one."""
+    first = struct.unpack_from('>I', rec, 12)[0]
+    a, b = str(old_id).encode(), str(new_id).encode()
+    assert len(a) == len(b)
+    head = rec[:first].replace(a + b'\0', b + b'\0')
+    return head + rec[first:]
+
+
+def convert(mpac, sbody, wbody, sid):
+    m = S.parse(find_svr(mpac, sid))
+    if m.unknown:
+        print('warning: SvR motion %d not fully read: %s' % (sid, m.unknown[:3]))
+    frames, _ = retarget(m, nodes_of(sbody), nodes_of(wbody))
+    return frames
+
+
+BONES = ['Bip', 'Bip Pelvis', 'Bip Spine', 'Bip Spine1', 'Bip Neck', 'Bip Head'] + \
+    ['Bip %s %s' % (s, b) for s in 'LR' for b in ('Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot', 'Toe0')]
+BANK, BANK_BASE = 45, 370   # taunts: ZMVM bank 45, slot pair 2 * (id // 100 - 370) (+1)
+
+
+def add_taunts(src, out, items, base_id=37120, base_len=151, ptools=None):
+    """Adds new taunt moves to WWE '13: items = [(new id, name, frames)]. src = {'mot06': path, 'm3': path, 'misc': path}
+    (the game's files); the changed three are written to <out>/pac/. Each new move is a copy of `base_id` (a taunt: its move
+    record, its move-database records, its name table and event chunk) with our motion; the base's timed events are
+    moved to the same share of the new motion's length (`base_len` frames)."""
+    sys.path.insert(0, ptools or os.path.join(HERE, '..', 'pac'))
+    import bisect
+    from newmoves import pach, zmvm_index, replace_entry, compact, prm_subs, RS, entry, waze_records, waze_id, waze_build
     from menuicons import pach_build, unpack_any
     from pactool import load
     from bpec import bpe_wrap_c
+    from bpe import bpe_wrap
+    os.makedirs(os.path.join(out, 'pac'), exist_ok=True)
 
-    def packed_like(raw, like):
-        # The same packing as the record replaced: the game reads the even slots as BPE without looking at the tag
-        # (a ZLIB part there crashed its BPE decoder, sub_82B29CA0, on entering the move-set editor).
-        return bpe_wrap_c(raw) if like[:4] == b'BPE ' else zlib_part(raw, like)
-    mpac, sbody, wbody, wpac, sid, wid, out = argv[:7]
-    sid, wid = int(sid), int(wid)
-    m = S.parse(find_svr(mpac, sid))
-    if m.unknown:
-        print('warning: SvR motion not fully read:', m.unknown[:3])
-    frames, bip_bind = retarget(m, nodes_of(sbody), nodes_of(wbody))
-    bones = ['Bip', 'Bip Pelvis', 'Bip Spine', 'Bip Spine1', 'Bip Neck', 'Bip Head'] + \
-        ['Bip %s %s' % (s, b) for s in 'LR' for b in ('Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot', 'Toe0')]
-    d = load(wpac)
-    done = 0
-    for g, e in list(zmvm_index(d).items()):
-        banks = pach(d[e[2]:e[2] + e[3]])
-        nb, mod = [], False
-        for bank, bb in banks:
-            if bb[:4] != b'PACH':  # (a packed bank: not one ours is in)
-                nb.append((bank, bb))
-                continue
-            xs, bank_mod = [], False
-            for x, xb in pach(bb):
-                ents = pach(xb) if xb[:4] == b'PACH' else []
-                if any(mid == wid for mid, _ in ents):
-                    old = next(r for mid, r in ents if mid == wid)
-                    # the record to build on: this slot's own (either form: we keep its names and YAT2)
-                    rec = build_record(unpack_any(old), frames, bones)
-                    ents = [(mid, packed_like(rec, old) if mid == wid else r) for mid, r in ents]
-                    xb = pach_build(ents, align=4)
-                    bank_mod = True
-                    done += 1
-                    print('  %s bank %d slot %d: motion %d -> %d frames, %d bytes (%s)' %
-                          (g, bank, x, wid, len(frames), len(rec), old[:4].decode('latin1').strip()))
-                xs.append((x, xb))
-            nb.append((bank, pach_build(xs, align=4) if bank_mod else bb))
-            mod = mod or bank_mod
-        if mod:
-            d = replace_entry(d, e, pach_build(nb, align=4))
-    if not done:
-        raise SystemExit('WWE 13 motion %d not found' % wid)
-    open(out, 'wb').write(compact(d))
-    print('wrote', out)
+    # ---- motions: both slots of the id's pair, packed as the game reads them (even BPE, odd ZLIB)
+    d = load(src['mot06'])
+    e = zmvm_index(d)['BASE']
+    nb = []
+    for bank, bb in pach(d[e[2]:e[2] + e[3]]):
+        if bank == BANK:
+            xs = dict(pach(bb))
+            bx = 2 * (base_id // 100 - BANK_BASE)
+            for nid, name, frames in items:
+                x0 = 2 * (nid // 100 - BANK_BASE)
+                for k in (0, 1):
+                    old = dict(pach(xs[bx + k]))[base_id]
+                    raw = retitle(build_record(unpack_any(old), frames, BONES), base_id, nid)
+                    ents = dict(pach(xs[x0 + k])) if x0 + k in xs else {}
+                    assert nid not in ents, 'motion %d already there' % nid
+                    ents[nid] = bpe_wrap_c(raw) if old[:4] == b'BPE ' else zlib_part(raw, old)
+                    xs[x0 + k] = pach_build(sorted(ents.items()), align=4)
+                print('  motion %d (%s): %d frames' % (nid, name, len(frames)))
+            bb = pach_build(sorted(xs.items()), align=4)
+        nb.append((bank, bb))
+    d = replace_entry(d, e, pach_build(nb, align=4))
+    open(os.path.join(out, 'pac/mot06.pac'), 'wb').write(compact(d))
+
+    # ---- move database (m3 MDAT/PRM part 0): the base's records in subs 0 1 4 6 (BE) and 10 11 14 16 (LE copies),
+    # sub 4's timed events (subs 5 / 15) copied with their frames scaled. Kept sorted by (id, x); the events in one
+    # segment per hundred ids, a record's start counted from its segment's first event (newmoves.py).
+    m3 = load(src['m3'])
+    _, e, top, A = prm_subs(m3)
+    A = {k: bytearray(v) for k, v in A.items()}
+    for nid, name, frames in items:
+        scale = (frames[-1][0] + 1) / float(base_len)
+        for k, rs in RS.items():
+            a, al = A[k], A[k + 10]
+            rows = [i for i in range(0, len(a), rs) if struct.unpack_from('>H', a, i)[0] == base_id]
+            assert rows, 'base %d has no sub %d record' % (base_id, k)
+            for i in rows:
+                rec, recl = bytearray(a[i:i + rs]), bytearray(al[i:i + rs])
+                assert struct.unpack_from('<H', recl, 0)[0] == base_id
+                struct.pack_into('>H', rec, 0, nid)
+                struct.pack_into('<H', recl, 0, nid)
+                if k == 4:
+                    R = [struct.unpack_from('>HHIHH', a, j) for j in range(0, len(a), 12)]
+                    _, _, st, n, _ = struct.unpack_from('>HHIHH', a, i)
+                    hb = [j for j, r in enumerate(R) if r[0] // 100 == base_id // 100]
+                    at = (sum(r[3] for r in R[:hb[0]]) + st) * 4
+                    ev, evl = bytearray(A[5][at:at + n * 4]), bytearray(A[15][at:at + n * 4])
+                    for q in range(n):  # (u16 event, u16 frame)
+                        c, f = struct.unpack_from('>HH', ev, 4 * q)
+                        assert struct.unpack_from('<HH', evl, 4 * q) == (c, f)
+                        f2 = min(int(round(f * scale)), frames[-1][0])
+                        struct.pack_into('>HH', ev, 4 * q, c, f2)
+                        struct.pack_into('<HH', evl, 4 * q, c, f2)
+                keys = [bytes(a[j:j + 4]) for j in range(0, len(a), rs)]
+                assert bytes(rec[:4]) not in keys, 'move %d already in the database' % nid
+                pos = bisect.bisect_left(keys, bytes(rec[:4]))
+                if k == 4:
+                    R = [struct.unpack_from('>HHIHH', a, j) for j in range(0, len(a), 12)]
+                    blk = [j for j, r in enumerate(R) if r[0] // 100 == nid // 100]
+                    if blk:
+                        cum, seglen = sum(r[3] for r in R[:blk[0]]), sum(R[j][3] for j in blk)
+                        assert blk[0] <= pos <= blk[-1] + 1
+                    else:
+                        cum, seglen = sum(r[3] for r in R[:pos]), 0
+                    ins = (cum + seglen) * 4
+                    A[5][ins:ins] = ev
+                    A[15][ins:ins] = evl
+                    struct.pack_into('>IH', rec, 4, seglen, n)
+                    struct.pack_into('<IH', recl, 4, seglen, n)
+                a[pos * rs:pos * rs] = rec
+                al[pos * rs:pos * rs] = recl
+    p0 = pach_build([(p, bpe_wrap_c(bytes(A[p])) if len(A[p]) else bpe_wrap(b'')) for p in sorted(A)], align=16)
+    parts = list(top)
+    parts[0] = (0, p0)
+    m3 = replace_entry(m3, e, pach_build(parts, align=4))
+    open(os.path.join(out, 'pac/m3.pac'), 'wb').write(compact(m3))
+
+    # ---- move records (misc MOVS/WAZE): the base's record with our id and name, placed by name
+    misc = load(src['misc'])
+    u, e = entry(misc, 'MOVS', 'WAZE')
+    recs = waze_records(u)
+    base = next(r for r in recs if waze_id(r) == base_id)
+    have = {waze_id(r) for r in recs}
+    for nid, name, frames in items:
+        assert nid not in have, 'move %d already has a record' % nid
+        r = bytearray(base)
+        r[24:88] = name.encode('latin1')[:63].ljust(64, b'\0')
+        struct.pack_into('<H', r, 152, nid)
+        recs.append(bytes(r))
+    misc = replace_entry(misc, e, waze_build(u, recs))
+    open(os.path.join(out, 'pac/misc.pac'), 'wb').write(compact(misc))
+    return ['pac/mot06.pac', 'pac/m3.pac', 'pac/misc.pac']
+
+
+def used_ids(src, ptools=None):
+    """Move ids WWE '13 already has (bank 45 motions, move database, move records): new ones must avoid them."""
+    sys.path.insert(0, ptools or os.path.join(HERE, '..', 'pac'))
+    from newmoves import pach, zmvm_index, prm_subs, entry, waze_records, waze_id
+    from pactool import load
+    used = set()
+    d = load(src['mot06'])
+    for g, e in zmvm_index(d).items():
+        for bank, bb in pach(d[e[2]:e[2] + e[3]]):
+            if bank == BANK:
+                for x, xb in pach(bb):
+                    used.update(m for m, _ in pach(xb))
+    A = prm_subs(load(src['m3']))[3]
+    used.update(struct.unpack_from('>H', A[0], i)[0] for i in range(0, len(A[0]), 40))
+    used.update(waze_id(r) for r in waze_records(entry(load(src['misc']), 'MOVS', 'WAZE')[0]))
+    return used
+
+
+def main(argv):
+    """taunt09.py <SvR m.pac> <SvR body JBOY> <WWE '13 body JBOY> <WWE '13 dir | mot06.pac,m3.pac,misc.pac> <out dir>
+    <svr id>:<new id | auto>:<name> ...   Prints "taunt <svr id> <new id>" per move."""
+    ptools = None
+    if '--ptools' in argv:
+        i = argv.index('--ptools')
+        ptools = argv[i + 1]
+        del argv[i:i + 2]
+    mpac, sbody, wbody, game, out = argv[:5]
+    if ',' in game:
+        src = dict(zip(('mot06', 'm3', 'misc'), game.split(',')))
+    else:
+        src = {k: os.path.join(game, 'pac', k + '.pac') for k in ('mot06', 'm3', 'misc')}
+    used = used_ids(src, ptools)
+    nxt = 37420
+    items = []
+    for spec in argv[5:]:
+        sid, nid, name = spec.split(':', 2)
+        if nid == 'auto':
+            while nxt in used:
+                nxt += 1
+            nid = nxt
+        used.add(int(nid))
+        items.append((int(nid), name, convert(mpac, sbody, wbody, int(sid))))
+        print('taunt %s %d' % (sid, int(nid)))
+    for f in add_taunts(src, out, items, ptools=ptools):
+        print('wrote', os.path.join(out, f))
 
 
 if __name__ == '__main__':

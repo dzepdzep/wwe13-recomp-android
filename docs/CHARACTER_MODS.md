@@ -313,6 +313,25 @@ Rules learned on the device:
 - Test: Creations > Move-Set > a superstar > Standard Actions > Taunts, pick the taunt, X = preview.
 
 Result: Jeff's taunt (9594, 61 frames) in place of "Christian 1" (37120) played facing the camera, smooth, no broken joints
-(2026-11-30, Flip 2). Next: give it its own move id (new ZMVM entry + move record, as `mvwork/newmoves.py` adds 2K14 moves)
-instead of replacing Christian 1, put it in the Hardys' profiles; then Matt's three, the entrances (EVZ), the two-person
-moves (victim part, PRM timing).
+(2026-11-30, Flip 2).
+
+**New move ids (2026-12-01): not played by the game yet.** `taunt09.py` now adds moves instead of replacing one: the
+motion in both slots of the id's pair (bank 45, slot 2 * (id // 100 - 370) (+1)), copies of the base taunt's move-database
+records (m3 PRM subs 0 1 4 6 + LE twins; sub 4's events in the id's hundred segment, frames scaled to the new length) and
+its move record (misc WAZE: name, id; placed by name). Checked: every original motion / database record / event / move
+record unchanged, the new ones readable; the move-set editor lists the new names. charport.py can put the superstar's
+own SvR taunts (profile fields 5-8) in his WWE '13 taunt fields 0xb-0xe (roster patch keys 16 18 1a 1c) - opt-in
+(`"taunts": true`) until this works. Jeff: Matt Hardy 1, Taunt Diva 5, Jeff Hardy, Taunt Diva 4; Matt: Matt Hardy 1 / 2 / 3 / 2.
+But the editor's preview of a new id shows an empty ring (the wrestler vanishes). Ruled out on the device:
+- the motion (Christian 1's own records copied byte for byte under the new id also vanish);
+- the id range (37318 among the 373xx taunts, 37420-37425, and 37400, a leftover id with database + LIFT entries);
+- the move database (with the game's own m3 - no records for the new id - the same);
+- the name inside the motion record, the move record's place (sorted, or last of the named block), the motion count
+  (one unused motion, 37450, dropped for the new one);
+- the slot lookup is by id, not by position (Zack Ryder 3, after the new id in the same slot, still plays).
+No other file found that lists move ids (nolu.pac GMDA/LIFT lists 2,420 moves, but 37400 is in it and fails too; misc,
+m3, edit/*.pac, m.pac, m2.pac, gm.pac, _startup.pac scanned). The executable (decoded the same way as SvR 2011's,
+`xex2.py`) has no plain or id-indexed taunt table in its data. So the game keeps the motions it knows somewhere we
+have not found (a table built at load, or code): next step is a trace of the preview's motion lookup in the runtime.
+A match test was not possible (the CPU opponent attacks before a taunt can be pressed).
+Next after that: Matt's three, the entrances (EVZ), the two-person moves (victim part, PRM timing).
