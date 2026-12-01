@@ -6,6 +6,11 @@
   "template": 322,
   "record_base": 276,
   "body_size": "28:16,29:20,2a:16,2b:18",
+  "move_bases": {
+    "Leg Whip": "Leg Sweep 3", "Finishing Leg Drop": "Standing Leg Drop", "SS Surfboard Stretch": "Surfboard Stretch",
+    "Stomping Mudhole": "Mudhole Stomping", "Sleeperslam": "Sleeper Slam 1", "Spinning Punch": "Discus Punch",
+    "SS Chin Lock": "Snapmare & Chin Lock", "Forearm to Back": "Elbow to Back"
+  },
   "superstars": [
     {
       "id": 111, "name": "Jeff Hardy", "short": "Jeff", "dsbd": "457", "entrance": "535",
@@ -24,6 +29,8 @@
     "finishers: WWE '13 profile field (hex) = move name; 0x22 / 0x24 signatures, 0x26 / 0x28 finishers, 0x2a / 0x3a copies",
     "entrance: a WWE '13 entrance id (pac/evt EVP/EVZ); 535 Jeff Hardy, 511 Matt_Hardy, 701 HardyBoyz are in WWE '13 already",
     "optional per superstar: face_box 'x,y,size' (grid face in the SvR chest-up picture), music_id / titantron_id (SvR ids,",
-    "default the superstar id), wwe13_titantron (default the id), music / titantron false, key (folder name, default short)"
+    "default the superstar id), wwe13_titantron (default the id), music / titantron false, key (folder name, default short)",
+    "move_bases: SvR move name = the WWE '13 move a new move copies (its kind, phases, timing), where the automatic pick",
+    "(moveset09.py: by situation and name) is wrong; moves: false leaves the SvR moves WWE '13 lacks out"
   ]
 }

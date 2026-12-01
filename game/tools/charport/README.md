@@ -32,6 +32,7 @@ The steps, each also usable on its own:
 | `music13.py`, `yaf09.py` | Entrance music: SvR 2009 SFAY entry (music id - 100) -> PCM WEM on a free WWE '13 Music.pck carrier. |
 | `svrmot09.py` | Reads SvR 2009 motions (`pac/m.pac` blocks): per-bone keys of the 21 animated bones + root positions. `svrmot09.py <block> [motion id]` lists them. |
 | `taunt09.py` | SvR 2009 taunts -> new WWE '13 taunt moves (motion retargeted onto the WWE '13 skeleton + copies of a WWE '13 taunt's move records), nothing replaced: `taunt09.py <m.pac> <SvR body JBOY> <WWE '13 body JBOY> <WWE '13 dir> <out dir> <SvR id>:<new id or auto>:<name> ...`. Also writes the move-set editor's preview script for each new id (`pac/menu/mvMot.pac`); new taunts play in the editor (docs/CHARACTER_MODS.md section 9). |
+| `moves09.py` | SvR 2009 moves WWE '13 lacks -> new WWE '13 moves (a copy of a WWE '13 move - the base - under a free id with the SvR motion, in every motion group the base is in; move database, move record, preview script, `moves.txt` for the runtime), nothing replaced: `moves09.py <m.pac> <SvR body> <WWE '13 body> <pac dirs> <out> <SvR id>:<base id>:<new id or auto>:<name> ...`. charport runs it for the moves `moveset09.py` lists as "new" (docs/CHARACTER_MODS.md section 9). |
 
 SvR 2009 findings (2026-11-30): Jeff Hardy = id 111 (`ch111.pac`, attires 6F02 ring / 6F04 entrance), Matt Hardy = id 112
 (`ch112.pac`, 7002). See `docs/CHARACTER_MODS.md` section 6.

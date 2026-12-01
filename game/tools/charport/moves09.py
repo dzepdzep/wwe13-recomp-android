@@ -10,8 +10,9 @@ Leg Drop) under a new id in the base's hundred, with SvR's motions in place of t
 - move record (misc WAZE): the base's, with the name and id. Preview script (menu/mvMot.pac MTDA/WAZA): the base's.
 
   python3 moves09.py <SvR m.pac> <SvR body JBOY> <WWE '13 body JBOY> <WWE '13 pac dir: mot06/07/08.pac, m3.pac,
-                     misc.pac, menu/mvMot.pac> <out dir> <SvR id>:<base id>:<new id | auto>:<name> ... [--ptools DIR]
-  -> <out>/pac/... (the changed pacs); prints "move <SvR id> <new id>" per move.
+                     misc.pac, menu/mvMot.pac> <out dir> <SvR id>:<base id>[/<base id>...]:<new id | auto>:<name> ... [--ptools DIR]
+  -> <out>/pac/... (the changed pacs); prints per move "move <SvR id> <new id> <base id>" (the first base SvR's motion
+  fits: its parts, the wrestlers' start distance) or "skip <SvR id>: <name> - <why>".
 
 Two-person motions: WWE '13 stores each phase's parts in one frame with the victim at the origin at frame 0 and the
 attacker in front of it (-z); SvR's root positions are in one frame too: the victim's start is taken off both parts.
@@ -21,6 +22,7 @@ u32 offset of the part from the first at +36); each part = YANM + POF0 + YAT2 (e
 """
 import bisect
 import collections
+import math
 import os
 import struct
 import sys
@@ -180,6 +182,22 @@ def convert_move(svr, sbody, wbody, base_parts):
     return out
 
 
+MAX_VARIANTS = 6  # SvR moves with more variants are sets (contexts of one name), not one move
+MAX_GAP_CHANGE = 60.0  # cm: SvR's attacker-victim distance at the start against the base's; more = another situation
+# (Double Underhook Suplex 5692, an Irish whip rebound: the victim runs in from 2 m, on a front grapple froze apart)
+
+
+def start_gaps(base_parts, conv):
+    """(base's, new) horizontal attacker-victim distance at the start of the first phase both have, or None."""
+    for ph in sorted({p for p, _ in conv}):
+        if (ph, 0) in conv and (ph, 1) in conv:
+            b = {int(nm[4:]): bip_start(part_chunks(p)[0][1]) for nm, p in base_parts if int(nm[:4]) == ph}
+            if b.get(0) and b.get(1):
+                n0, n1 = conv[(ph, 0)][0][2], conv[(ph, 1)][0][2]
+                return (math.hypot(b[0][0] - b[1][0], b[0][2] - b[1][2]), math.hypot(n0[0] - n1[0], n0[2] - n1[2]))
+    return None
+
+
 def yat2_rescale(c, n0, n1):
     """A YAT2 chunk (incl. head) with its event frames moved from an n0- to an n1-frame motion. YAT2: u16 1, u16 count,
     u32 table offset (0x0c), u32 data offset; table entries (u16 frame, u16 data offset, u16 event count, u16 0); the
@@ -199,7 +217,7 @@ def yat2_rescale(c, n0, n1):
     return bytes(c)
 
 
-def build_parts(base_parts, conv):
+def build_parts(base_parts, conv, tol=0.004):
     """The base record's parts with SvR's motions in: [(name, bytes)], {name: (base frames, new frames)}."""
     out, lens = [], {}
     for nm, p in base_parts:
@@ -213,7 +231,7 @@ def build_parts(base_parts, conv):
         n0, n1 = yanm_len(ch[0][1]), frames[-1][0] + 1
         lens[nm] = (n0, n1)
         rest = b''.join(yat2_rescale(c, n0, n1) if t == b'YAT2' else c for t, c in ch[2:])
-        out.append((nm, T.build_yanm(frames, T.BONES, T.thin(frames, T.BONES)) + rest))
+        out.append((nm, T.build_yanm(frames, T.BONES, T.thin(frames, T.BONES, tol, tol * 125)) + rest))
     return out, lens
 
 
@@ -276,13 +294,11 @@ def main(argv):
 
     svr = svr_motions(mpac)
     items = []
-    for sid, base, nid, name in specs:
-        sid, base = int(sid), int(base)
-        if sid not in svr:
-            raise SystemExit('SvR move %d has no motion' % sid)
+    def attempt(sid, base, nid, name):
+        """-> the new move (dict), or why the base does not fit (str)."""
         locs, rec = find_base(N, pacs, base)
-        if not locs:
-            raise SystemExit('WWE \'13 move %d has no motion' % base)
+        if not locs or rec is None:
+            return 'WWE \'13 move %d has no motion' % base
         if nid == 'auto':
             # the base's hundred, else the nearest hundred its bank already has a slot pair for (slot = 2 * (id // 100 -
             # the bank's base) + role: the hundreds are nearly full, e.g. 503xx: none free, 506xx: 99)
@@ -300,21 +316,53 @@ def main(argv):
             nid = next((i for h in hs if h in have.get(h - base // 100 + x0, ())
                         for i in range(h * 100, h * 100 + 100) if i not in used), None)
             if nid is None:
-                raise SystemExit('no free id near %d' % base)
+                return 'no free id near %d' % base
         nid = int(nid)
-        used.add(nid)
         head, parts = split_record(unpack_any(rec))
         conv = {} if os.environ.get('MOVES09_COPY') else convert_move(svr[sid], sbody, wbody, parts)  # (test: base as is)
-        newparts, lens = build_parts(parts, conv)
+        if not conv and not os.environ.get('MOVES09_COPY'):
+            return 'SvR\'s motion has none of the parts of %d (%s; SvR: %s)' % (
+                base, ' '.join(nm for nm, _ in parts), ' '.join('%d/%d' % k for k in sorted(svr[sid])))
+        gap = start_gaps(parts, conv)
+        if gap and abs(gap[0] - gap[1]) > MAX_GAP_CHANGE:
+            return 'the wrestlers start %d cm apart, on %d %d cm (another situation: a rebound, ...)' % (gap[1], base, gap[0])
         head = head.replace(b'%d\0' % base, b'%d\0' % nid, 1)
-        raw = join_record(head, newparts)
-        kept = [nm for nm, _ in parts if nm not in lens]
-        print('move %d %d' % (sid, nid))
-        print('  %s <- SvR %d on %d: %s%s; %d KB' % (name, sid, base, ', '.join('%s %d->%d frames' % (k, a, b) for k, (a, b)
-              in sorted(lens.items())), ('; kept the base\'s ' + ', '.join(kept)) if kept else '', len(raw) // 1024))
+        for tol in (0.004, 0.008, 0.016, 0.03):  # (looser keys until the record is small enough to play)
+            newparts, lens = build_parts(parts, conv, tol)
+            raw = join_record(head, newparts)
+            if len(raw) <= MAX_RECORD:
+                break
         if len(raw) > MAX_RECORD:
-            raise SystemExit('%s: record %d bytes, over %d (the game drops bigger ones)' % (name, len(raw), MAX_RECORD))
-        items.append(dict(sid=sid, base=base, nid=nid, name=name, raw=raw, locs=locs, lens=lens))
+            return 'record %d bytes on %d, over %d (the game drops bigger ones)' % (len(raw), base, MAX_RECORD)
+        kept = [nm for nm, _ in parts if nm not in lens]
+        return dict(sid=sid, base=base, nid=nid, name=name, raw=raw, locs=locs, lens=lens, gap=gap, kept=kept)
+
+    for sid, bases, nid, name in specs:
+        # several bases (best first, "a/b/c"): the first SvR's motion fits
+        sid, it = int(sid), None
+        nvar = len({v for v, _ in svr.get(sid, {})})
+        if sid not in svr:
+            why = ['SvR has no motion for it']
+        elif nvar > MAX_VARIANTS:  # (e.g. Matt's Piledriver, 2803: 35 variants, the first a 42-frame piece)
+            why = ['SvR\'s motion is a set of %d variants, not one move' % nvar]
+        else:
+            why = []
+            for base in map(int, bases.split('/')):
+                it = attempt(sid, base, nid, name)
+                if isinstance(it, dict):
+                    break
+                why.append(it)
+        if not isinstance(it, dict):
+            print('skip %d: %s - %s' % (sid, name, '; '.join(why)))
+            continue
+        print('move %d %d %d' % (sid, it['nid'], it['base']))
+        print('  %s <- SvR %d on %d: %s%s; start gap %s; %d KB%s' % (
+            name, sid, it['base'], ', '.join('%s %d->%d frames' % (k, a, b) for k, (a, b) in sorted(it['lens'].items())),
+            ('; kept the base\'s ' + ', '.join(it['kept'])) if it['kept'] else '',
+            '%d / %d cm' % it['gap'][::-1] if it['gap'] else '-', len(it['raw']) // 1024,
+            ('; not on ' + '; '.join(why)) if why else ''))
+        used.add(it['nid'])
+        items.append(it)
 
     os.makedirs(os.path.join(out, 'pac', 'menu'), exist_ok=True)
     done = []

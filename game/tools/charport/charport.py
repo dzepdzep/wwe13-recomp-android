@@ -13,7 +13,8 @@ finisher / signature overrides by move name, select-picture name id. Steps, per 
   model + attires (convert09, maskgen, build09)    select pictures + grid face (ssf09, portraits; hand-edited PNGs
   moveset (moveset09)                              from <work>/renders/<name>_<id>/ via renders.py)
   entrance music (yaf09 -> PCM, music13)           titantron (Bink 1 -> raw YUV -> k14port's kb2d_enc)
-then menuHD (menu13), plist360 entries, roster.txt. The WWE '13 folder is laid out like the game's ("WWE 13" on the
+then the taunts (taunt09) and the SvR moves WWE '13 lacks (moves09; spec "move_bases" names a copied move by name),
+menuHD (menu13), plist360 entries, roster.txt. The WWE '13 folder is laid out like the game's ("WWE 13" on the
 device: pac/, sound/, movies/, plist360.*); a file in --tu wins over the same file there.
 """
 import argparse
@@ -152,7 +153,7 @@ def main():
     kb2d = os.path.join(work, 'kb2d_enc')
     if not os.path.exists(kb2d):
         run('gcc', '-O2', '-I.', 'kb2d_enc.c', '-o', kb2d, '-lm', cwd=os.path.join(HERE, '..', 'k14port'))
-    songs, lines, sbodies = [], [], {}
+    songs, lines, sbodies, news = [], [], {}, {}
     for s in stars:
         cid, key = s['id'], s.get('key', s['short'].lower())
         say('%s (%d)' % (s['name'], cid))
@@ -196,9 +197,14 @@ def main():
                os.path.join(ssf, 'SSFC_%d.dds' % cid))
         # moveset
         rep = os.path.join(o, 'moves%d.txt' % cid)
-        moves = py('moveset09.py', os.path.join(sv, 'pac/misc.pac'), os.path.join(sv, 'pac/ch/chEtc.pac'), waze,
-                   g13.path('pac/ch/chEtc.pac'), ptools, cid, rep, '--set=' + s.get('finishers', '')).strip().split('\n')[-1]
-        say('  moveset: ' + open(rep).readline().split('moves: ')[-1].strip())
+        bases = ';'.join('%s=%s' % kv for kv in sorted(spec.get('move_bases', {}).items()))
+        mout = py('moveset09.py', os.path.join(sv, 'pac/misc.pac'), os.path.join(sv, 'pac/ch/chEtc.pac'), waze,
+                  g13.path('pac/ch/chEtc.pac'), ptools, cid, rep, '--set=' + s.get('finishers', ''),
+                  '--bases=' + bases).strip().split('\n')
+        moves = mout[-1]
+        news[cid] = [ln.split(' ', 3)[1:] for ln in mout if ln.startswith('new ')]  # [SvR id, field:base,..., name]
+        say('  moveset: ' + open(rep).readline().split('moves: ')[-1].strip() + '; %d WWE \'13 lacks, %d placed as they are'
+            % (len(news[cid]), sum(1 for ln in mout if ln.startswith('put '))))
         # entrance music, titantron
         song = None
         mid = s.get('music_id', cid)
@@ -256,6 +262,52 @@ def main():
             say('  %s: %s' % (s['short'], ', '.join('%s (%d)' % (tname(sname[t]), new[t])
                                                    for t in fields[s['id']] if t in new)))
         shared = ['pac/mot06.pac', 'pac/m3.pac', 'pac/misc.pac'] +             (['pac/menu/mvMot.pac'] if os.path.exists(os.path.join(mod, 'pac/menu/mvMot.pac')) else [])
+
+    # ---- moves: each superstar's own SvR moves WWE '13 lacks (moveset09's "new" lines) as new WWE '13 moves in the fields
+    # moveset09 chose; nothing of the game's is replaced (moves09.py: a copy of a WWE '13 move - the base - under a free
+    # id with SvR's motion, in every motion group the base is in, on top of the taunts' pacs; moves.txt for the runtime,
+    # game/src/mod_moves.cpp). "moves": false in the spec leaves them out; "move_bases" names a base by move name.
+    todo, where = [], {}  # (SvR id, candidates) -> [(superstar, {base: field})]
+    for s in stars:
+        for sid, cands, name in news.get(s['id'], []):
+            fb = [c.split(':') for c in cands.split(',')]
+            key = (int(sid), tuple(int(b) for _, b in fb))
+            if key not in where:
+                todo.append((key, name))
+                where[key] = []
+            where[key].append((s['id'], {int(b): f for f, b in fb}))
+    if todo and spec.get('moves', True) and os.path.exists(os.path.join(sv, 'pac/m.pac')):
+        say('moves (%d)' % len(todo))
+        dirs = [os.path.join(mod, 'pac')] + [os.path.join(b, 'pac') for b in (g13.tu, g13.folder) if b]
+        out = py('moves09.py', os.path.join(sv, 'pac/m.pac'), sbodies[stars[0]['id']], tbody('02'), ','.join(dirs), mod,
+                 *['%d:%s:auto:%s' % (sid, '/'.join(map(str, bs)), name) for (sid, bs), name in todo]).split('\n')
+        res = [ln.split(' - ', 1)[-1] if ln.startswith('skip ') else ln.split() for ln in out
+               if ln.startswith(('move ', 'skip '))]  # one per move, in order
+        idx = {s['id']: i for i, s in enumerate(stars)}
+        filled = {s['id']: set() for s in stars}
+        for (key, name), r in zip(todo, res):
+            if isinstance(r, str):
+                why = r.split('; ')
+                say('  %s: left out (%s%s)' % (name, why[0], '; %d more copies tried' % (len(why) - 1) if len(why) > 1 else ''))
+                continue
+            nid, b = int(r[2]), int(r[3])
+            put = []
+            for cid, fields in where[key]:
+                off = fields[b]
+                if off in filled[cid]:  # (a field another new move took)
+                    say('  %s: %s field %s taken' % (name, stars[idx[cid]]['short'], off))
+                    continue
+                filled[cid].add(off)
+                i = idx[cid]
+                pats = [p for p in lines[i][8].split(',') if p and p.split(':')[0] != off]
+                lines[i][8] = ','.join(pats + ['%s:%x' % (off, nid)])
+                put.append('%s field %s' % (stars[idx[cid]]['short'], off))
+            say('  %s (%d, a copy of %d): %s' % (name, nid, b, ', '.join(put)))
+        for ln in out:
+            if ln.startswith('wrote '):
+                rel = os.path.relpath(ln[6:].strip(), mod).replace(os.sep, '/')
+                if rel.startswith('pac/') and rel not in shared:
+                    shared.append(rel)
 
     # ---- shared files: menuHD, plist360, music package, roster
     say('select screen pictures (menuHD)')

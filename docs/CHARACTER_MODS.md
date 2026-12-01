@@ -381,16 +381,35 @@ free id, with SvR's motions in it. Learned:
   (WWE13_MOD_MOVES_DIAG=1 logs where the ids land and whether their records were found).
 - Result on the Flip 2 (2026-12-01): Jump Spin Back Kick (SvR 3241 on Back Kick 40633) and Arm Drag Leg Drop (5340
   on Arm Drag 1 50322, new id 50292) play in full in the editor's preview (lock-up, arm drag, leg drop). Not tried
-  in a match yet; charport does not call moves09 yet; a mod with grapples ships mot00/03/05/07/08 (~250 MB).
+  in a match yet; a mod with grapples ships mot00/03/05/07/08 (~250 MB).
 - Testing note: the editor runs at 4-8 fps on the Flip 2, so scripted button presses need ~0.45 s holds there, and
   0.15 s in the fast menus (longer ones auto-repeat).
 - Several "missing" moves exist in WWE '13 under the same name in other categories: Lucha DDT (56054, corner), Leg
   Breaker (55211).
 
-Next: the moves WWE '13 has no version of (each now gets the nearest WWE '13 move): Jeff 12 - Elbow, Extreme Forearm
-Smash, Extreme Leg Drop 1 / 5, Extreme Twist of Fate, Finishing Leg Drop, Jump Spin Back Kick, Lucha DDT, Normal (apron
-entry), On the Top Rope, SS Surfboard Stretch, Snapmare & Dropkick 1; Matt 20 - Arm Drag Leg Drop, Back Elbow Strike, Belly
-Stomp, Clothesline & Bulldog, Diving Clothesline, Diving Leg Drop 2, Double Dropkick, Double Underhook Suplex, Full Nelson
-Face Buster, Leg Breaker, Leg Trip Slap, Normal, One Hand Bulldog 1, Reverse Atomic Drop 1, SS Boston Crab, SS Chin Lock,
-SS Surfboard Stretch, Senton 2, Slide In, Wrist & Arm Wrench. Most are two-person: the victim's part (m.pac part 1), both
-in one record pair, the timing (PRM) from the WWE '13 move they replace, and a two-actor preview script.
+**All of a superstar's moves (2026-12-01, charport).** moveset09.py now also lists the superstar's own SvR moves that did
+not get into the moveset (not his taunts):
+- WWE '13 has the move by name (Suicide Dive, Lucha DDT, Northern Lights Suplex 2, Leg Breaker, Reverse Atomic Drop 1,
+  Snapmare & Dropkick): it goes in as it is, in a free field that takes it ("put").
+- Else a new move ("new"): moves09.py copies a WWE '13 move (the base) with SvR's motion. The field and base are picked
+  by situation: a field's moves' id hundreds (front grapple 500-503xx, running 420xx, corner 56xxx, ...) against the SvR
+  field's (the WWE '13 moves of the same name the SvR roster has there), then the field's move most like it by name.
+  Name likeness alone crossed kinds (Belly Stomp onto a belly-to-belly suplex), and SvR and WWE '13 often file the same
+  name under different situations (Double Underhook Suplex: SvR rebound, WWE '13 corner). Where the pick is still wrong
+  the spec names the base (`move_bases` in mods/hardys.json: 8).
+- moveset09 lists up to 6 candidate bases per move; moves09 takes the first SvR's motion fits, else leaves the move out:
+  the base's parts (phase, role) must be in SvR's motion; SvR's motion must be one move (Matt's Piledriver, 2803, is 31
+  variants, the first a 42-frame piece); the two wrestlers' start distance within 60 cm of the base's. The last caught
+  Double Underhook Suplex (SvR: an Irish whip rebound, the victim runs in from 2.4 m) on German Suplex 5 (1.5 m): it
+  froze with the two apart in the editor.
+- Free field: not one holding a move by its own name, a named finisher / signature, or another new move.
+- charport runs moves09 once for all superstars on top of the taunts' pacs, puts the new ids in the fields, adds the
+  changed motion pacs to plist360 and writes moves.txt.
+- Moves with no free field of their kind stay out (the field holds an exact SvR move already), e.g. Matt's Belly Stomp,
+  SS Boston Crab, Diving Moonsault 1; Jeff's Extreme Twist of Fate, Dragonrana Pin.
+- Hardys build (2026-12-01): 23 new moves (Jeff 12, Matt 11) and 8 WWE '13 moves placed as they are. Left out: SS
+  Surfboard Stretch and SS Chin Lock (no motion in m.pac MOT D00-D02: SvR's submissions live elsewhere), Piledriver (a
+  variant set), Stomping Mudhole, Flipping Slam, Double Underhook Suplex, Forearm to Back, Dash Elbow, Double Dropkick
+  (start distance: no base of their situation). The mod ships mot00/01/03/05/06/07/08 (569 MB with the music).
+- Checked in the editor's preview on the Flip 2: Elbow (on Back Elbow) and Gordbuster 2 (on Neck Lock Suplex) play in
+  full. The others are not looked at one by one yet, and none in a match.
