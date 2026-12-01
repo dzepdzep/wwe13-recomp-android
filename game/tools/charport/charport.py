@@ -225,10 +225,10 @@ def main():
                       spec.get('body_size', '')])
 
     # ---- taunts: each superstar's own SvR taunts (profile fields 5-8) as new WWE '13 moves, in his taunt fields 0xb-0xe;
-    # nothing of the game's is replaced (taunt09.py: free ids from 37420, copies of Christian 1's records)
+    # nothing of the game's is replaced (taunt09.py: free ids from 37420, copies of Christian 1's records, and the
+    # move-set editor's preview script in pac/menu/mvMot.pac). "taunts": false in the spec leaves them out.
     shared = []
-    # (opt-in, "taunts": true in the spec: the game does not play new move ids yet, taunt09.py STATUS)
-    if spec.get('taunts', False) and os.path.exists(os.path.join(sv, 'pac/m.pac')):
+    if spec.get('taunts', True) and os.path.exists(os.path.join(sv, 'pac/m.pac')):
         say('taunts')
         import struct
         import moveset09 as M
@@ -246,7 +246,7 @@ def main():
         def tname(n):  # "Matt Hardy 1" -> "Matt Hardy '09 1"
             m = re.match(r'^(.*?)(\s+\d+)?$', n.strip())
             return m.group(1) + (" '" + year if year else '') + (m.group(2) or '')
-        game = ','.join(g13.path('pac/%s.pac' % f) for f in ('mot06', 'm3', 'misc'))
+        game = ','.join(g13.path('pac/%s.pac' % f) for f in ('mot06', 'm3', 'misc', 'menu/mvMot'))
         out = py('taunt09.py', os.path.join(sv, 'pac/m.pac'), sbodies[stars[0]['id']], tbody('02'), game, mod,
                  *['%d:auto:%s' % (t, tname(sname[t])) for t in order])
         new = {int(a): int(b) for _, a, b in (ln.split() for ln in out.split('\n') if ln.startswith('taunt '))}
@@ -255,7 +255,7 @@ def main():
             lines[i][8] = ','.join(x for x in (lines[i][8], pat) if x)
             say('  %s: %s' % (s['short'], ', '.join('%s (%d)' % (tname(sname[t]), new[t])
                                                    for t in fields[s['id']] if t in new)))
-        shared = ['pac/mot06.pac', 'pac/m3.pac', 'pac/misc.pac']
+        shared = ['pac/mot06.pac', 'pac/m3.pac', 'pac/misc.pac'] +             (['pac/menu/mvMot.pac'] if os.path.exists(os.path.join(mod, 'pac/menu/mvMot.pac')) else [])
 
     # ---- shared files: menuHD, plist360, music package, roster
     say('select screen pictures (menuHD)')

@@ -1,18 +1,18 @@
 """taunt09.py: SvR 2009 taunts -> new WWE '13 taunt moves (nothing of the game's is replaced).
 
-STATUS (2026-12-01): the files come out right (every original record unchanged, the new ones readable, listed by the
-move-set editor by name), but the game does not play a NEW move id: its preview shows an empty ring, also with Christian
-1's own motion and records copied under the new id, at any id tried (373xx, 374xx, a leftover 37400). The same converted
-motion plays when it replaces an existing motion. Something outside mot06 / m3 / misc decides which ids have a motion
-(not LIFT in nolu.pac, not the record order, not the motion count): see docs/CHARACTER_MODS.md section 9.
+Works in the move-set editor (2026-12-01, Flip 2): a new id needs, besides its motion (mot06), move database
+records (m3) and move record (misc), a preview script in pac/menu/mvMot.pac (MTDA/WAZA, keyed by move id); without it
+the editor's preview shows an empty ring. Not yet seen in a match. docs/CHARACTER_MODS.md section 9.
 
-  python3 taunt09.py <SvR m.pac> <SvR body JBOY> <WWE '13 body JBOY> <WWE '13 dir with pac/mot06.pac, m3.pac, misc.pac>
+  python3 taunt09.py <SvR m.pac> <SvR body JBOY> <WWE '13 body JBOY> <WWE '13 dir with pac/mot06.pac, m3.pac, misc.pac,
+                     pac/menu/mvMot.pac | mot06,m3,misc[,mvMot] paths>
                      <out dir> <SvR motion id>:<new move id>:<name> ... [--ptools DIR]
-  -> <out>/pac/mot06.pac (the motions), m3.pac (move database), misc.pac (move records: name, lists). New ids: free ones
+  -> <out>/pac/mot06.pac (the motions), m3.pac (move database), misc.pac (move records: name, lists),
+     menu/mvMot.pac (the editor's preview scripts). New ids: free ones
      in bank 45's range (37000-37499); each new move copies a WWE '13 taunt's records (base: Christian 1, 37120).
 
 How (docs/CHARACTER_MODS.md section 9):
-- svrmot09 reads the SvR keys. SvR pose: each animated node's local rotation = its bind rotation, then the motion's
+- svrmot09 reads the SvR keys. SvR pose: each animated node's local rotation = the motion's
   Euler rotation (row vectors: local = (Rx Ry Rz) * B, the motion first, then the bind; over the bone's axes, svrmot09.AXES, from the game's own bone table; angles pi / 32768);
   the root position is the key's 3 floats (mm).
 - Retarget: per bone the world rotation change from the SvR bind pose (D = Wbind^-1 W) is carried into WWE '13's world
@@ -338,6 +338,7 @@ def convert(mpac, sbody, wbody, sid):
 
 BONES = ['Bip', 'Bip Pelvis', 'Bip Spine', 'Bip Spine1', 'Bip Neck', 'Bip Head'] + \
     ['Bip %s %s' % (s, b) for s in 'LR' for b in ('Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot', 'Toe0')]
+CRLF = bytes([13, 10])
 BANK, BANK_BASE = 45, 370   # taunts: ZMVM bank 45, slot pair 2 * (id // 100 - 370) (+1)
 
 
@@ -445,7 +446,33 @@ def add_taunts(src, out, items, base_id=37120, base_len=151, ptools=None):
         recs.append(bytes(r))
     misc = replace_entry(misc, e, waze_build(u, recs))
     open(os.path.join(out, 'pac/misc.pac'), 'wb').write(compact(misc))
-    return ['pac/mot06.pac', 'pac/m3.pac', 'pac/misc.pac']
+    done = ['pac/mot06.pac', 'pac/m3.pac', 'pac/misc.pac']
+
+    # ---- the move-set editor's preview scripts (pac/menu/mvMot.pac MTDA/WAZA): one per move id, a BPE-packed
+    # PACH {0: BPE-packed text}: "frame,actor,command,args" lines (show / posi / dire / motn <id> / sdef / flag / quit).
+    # Without one the editor's preview of the move shows an empty ring. Ours: the base's with its motion id swapped.
+    if src.get('mvMot'):
+        mv = load(src['mvMot'])
+        raw, e = entry(mv, 'MTDA', 'WAZA')
+        u = unpack_any(raw) if raw[:4] in (b'BPE ', b'ZLIB') else raw
+        ents = dict(pach(u))
+        script = dict(pach(unpack_any(ents[base_id])))[0]
+        script = unpack_any(script) if script[:4] in (b'BPE ', b'ZLIB') else script
+        lines = script.split(CRLF)
+        qi = [i for i, ln in enumerate(lines) if ln.endswith(b',quit,')][-1]
+        quit0 = int(lines[qi].split(b',')[0])
+        for nid, name, frames in items:
+            assert nid not in ents, 'move %d already has a preview script' % nid
+            ls = [ln.replace(b'motn,%d,' % base_id, b'motn,%d,' % nid) for ln in lines]
+            q = max(quit0, frames[-1][0] + 1 + quit0 - base_len)  # (as long after the motion's end as the base's)
+            ls[qi] = b'%d' % q + ls[qi][len(b'%d' % quit0):]
+            ents[nid] = bpe_wrap_c(pach_build([(0, bpe_wrap_c(CRLF.join(ls)))], align=4))
+        blob = pach_build(sorted(ents.items()), align=4)
+        mv = replace_entry(mv, e, bpe_wrap_c(blob) if raw[:4] == b'BPE ' else blob)
+        os.makedirs(os.path.join(out, 'pac/menu'), exist_ok=True)
+        open(os.path.join(out, 'pac/menu/mvMot.pac'), 'wb').write(compact(mv))
+        done.append('pac/menu/mvMot.pac')
+    return done
 
 
 def used_ids(src, ptools=None):
@@ -476,9 +503,13 @@ def main(argv):
         del argv[i:i + 2]
     mpac, sbody, wbody, game, out = argv[:5]
     if ',' in game:
-        src = dict(zip(('mot06', 'm3', 'misc'), game.split(',')))
+        src = dict(zip(('mot06', 'm3', 'misc', 'mvMot'), game.split(',')))
     else:
         src = {k: os.path.join(game, 'pac', k + '.pac') for k in ('mot06', 'm3', 'misc')}
+        src['mvMot'] = os.path.join(game, 'pac', 'menu', 'mvMot.pac')
+    if not os.path.exists(src.get('mvMot') or ''):
+        print('warning: no pac/menu/mvMot.pac: the editor will not preview the new moves')
+        src.pop('mvMot', None)
     used = used_ids(src, ptools)
     nxt = 37420
     items = []

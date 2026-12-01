@@ -325,23 +325,25 @@ Result: Jeff's taunt (9594, 61 frames) in place of "Christian 1" (37120) played 
 (2026-11-30, Flip 2). With the reading from the game's code (2026-12-01, 121 frames): hands cupped at the chest, arms out
 palms up, then a low guard, in about 2 s, on the Flip 2.
 
-**New move ids (2026-12-01): not played by the game yet.** `taunt09.py` now adds moves instead of replacing one: the
-motion in both slots of the id's pair (bank 45, slot 2 * (id // 100 - 370) (+1)), copies of the base taunt's move-database
-records (m3 PRM subs 0 1 4 6 + LE twins; sub 4's events in the id's hundred segment, frames scaled to the new length) and
-its move record (misc WAZE: name, id; placed by name). Checked: every original motion / database record / event / move
-record unchanged, the new ones readable; the move-set editor lists the new names. charport.py can put the superstar's
-own SvR taunts (profile fields 5-8) in his WWE '13 taunt fields 0xb-0xe (roster patch keys 16 18 1a 1c) - opt-in
-(`"taunts": true`) until this works. Jeff: Matt Hardy 1, Taunt Diva 5, Jeff Hardy, Taunt Diva 4; Matt: Matt Hardy 1 / 2 / 3 / 2.
-But the editor's preview of a new id shows an empty ring (the wrestler vanishes). Ruled out on the device:
-- the motion (Christian 1's own records copied byte for byte under the new id also vanish);
-- the id range (37318 among the 373xx taunts, 37420-37425, and 37400, a leftover id with database + LIFT entries);
-- the move database (with the game's own m3 - no records for the new id - the same);
-- the name inside the motion record, the move record's place (sorted, or last of the named block), the motion count
-  (one unused motion, 37450, dropped for the new one);
-- the slot lookup is by id, not by position (Zack Ryder 3, after the new id in the same slot, still plays).
-No other file found that lists move ids (nolu.pac GMDA/LIFT lists 2,420 moves, but 37400 is in it and fails too; misc,
-m3, edit/*.pac, m.pac, m2.pac, gm.pac, _startup.pac scanned). The executable (decoded the same way as SvR 2011's,
-`xex2.py`) has no plain or id-indexed taunt table in its data. So the game keeps the motions it knows somewhere we
-have not found (a table built at load, or code): next step is a trace of the preview's motion lookup in the runtime.
-A match test was not possible (the CPU opponent attacks before a taunt can be pressed).
-Next after that: Matt's three, the entrances (EVZ), the two-person moves (victim part, PRM timing).
+**New move ids (2026-12-01): working in the move-set editor.** `taunt09.py` adds moves instead of replacing one. A new
+id needs four things:
+- its motion in both slots of the id's pair (mot06 ZMVM BASE bank 45, slot 2 * (id // 100 - 370) (+1));
+- copies of the base taunt's move-database records (m3 PRM subs 0 1 4 6 + LE twins; sub 4's events in the id's hundred
+  segment, frames scaled to the new length);
+- its move record (misc WAZE: name, id; placed by name);
+- **its preview script in `pac/menu/mvMot.pac`** (group MTDA, entry WAZA: a PACH keyed by move id, 3,385 entries, one
+  per move the editor can show). Each is a BPE-packed PACH {0: BPE-packed text}, lines of "frame,actor,command,args":
+  `show`, `posi x,y,z`, `dire`, `motn <motion id>,...`, `sdef`, `flag`, `ladr` / `lpos` (two-person moves), `<frame>,0,quit`.
+  Christian 1's: show, posi 0,-12000,0, dire 90, motn 1700 (a stance), then motn 37120, sdef, flag 1,1,0, quit at 360.
+  Ours is the base's with the motion id swapped (quit no earlier than the base's). Without it the editor's preview of
+  the move shows an empty ring. That was the whole problem: every earlier test lacked it. Found through the loaders'
+  names in the executable (`/MTDA/WAZA`, in the DLC menu packs `mvMot_dlc0N.pac` too); `cavMot.pac` has the same
+  layout for another menu (MTDA/CAV).
+Checked on the Flip 2 (charport build): "Jeff Hardy '09" (37422) and "Matt Hardy '09 2" (37424) play in the editor's
+preview, and Christian 1 still plays its own taunt. The new ids sit in each Hardy's taunt fields 0xb-0xe (roster
+patch keys 16 18 1a 1c), now on by default (`"taunts": false` in the spec leaves them out). Jeff: Matt Hardy '09 1,
+Taunt Diva '09 5, Jeff Hardy '09, Taunt Diva '09 4; Matt: Matt Hardy '09 1 / 2 / 3 / 2.
+Not checked yet: a taunt in a match (the CPU opponent attacks before a taunt can be pressed).
+Ruled out before the preview script was found (kept for the record): the motion, the id range (371xx too), the move
+database, the record name, the move record's place, the motion count, nolu.pac LIFT.
+Next: the entrances (EVZ), the two-person moves (victim part, PRM timing, a two-actor preview script).

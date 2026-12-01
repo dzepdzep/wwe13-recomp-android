@@ -10,7 +10,7 @@ game, WWE '13 template / record base, per superstar id, names, attires, finisher
         -wwe13 "E:\...\charport\wwe13_game" -ptools "E:\...\ptools6" -work "E:\...\charport" -zip
 
 `-wwe13` is a WWE '13 game folder laid out like the device's `WWE 13` (it needs `pac/ch/ch<template>.pac`, `pac/ch/chEtc.pac`,
-`pac/menu/menuHD.pac`, `pac/misc.pac`, `sound/Music.pck`, `plist360*.def/.arc`; `-tu` a title-update folder that wins over it).
+`pac/menu/menuHD.pac`, `pac/menu/mvMot.pac`, `pac/misc.pac`, `pac/mot06.pac`, `pac/m3.pac`, `sound/Music.pck`, `plist360*.def/.arc`; `-tu` a title-update folder that wins over it).
 The work folder caches the source files read from the disc and the WWE '13 unpacks; `<work>/renders/<name>_<id>/` holds the
 select pictures as PNGs (written on the first run; edit them and run again). Output: `<work>/out/<mod>/` (or `-out`), ready
 for the device's `mods/` folder. Hardys, 2026-11-30: 3 minutes from a fresh work folder, output identical to the step-by-step
@@ -31,7 +31,7 @@ The steps, each also usable on its own:
 | `renders.py` | Select pictures as PNGs to edit by hand: `export <portraits dir> <folder> [<menuHD unpack> <ref id>] [<source dds>...]` writes SSFA (512), SSFC (256), icon (64) + a WWE '13 reference and the source's; `apply <folder> <portraits dir>` takes the edited PNGs back (any size, scaled). `charport.py` applies `<work>/renders/<name>_<id>/` when present. |
 | `music13.py`, `yaf09.py` | Entrance music: SvR 2009 SFAY entry (music id - 100) -> PCM WEM on a free WWE '13 Music.pck carrier. |
 | `svrmot09.py` | Reads SvR 2009 motions (`pac/m.pac` blocks): per-bone keys of the 21 animated bones + root positions. `svrmot09.py <block> [motion id]` lists them. |
-| `taunt09.py` | SvR 2009 taunts -> new WWE '13 taunt moves (motion retargeted onto the WWE '13 skeleton + copies of a WWE '13 taunt's move records), nothing replaced: `taunt09.py <m.pac> <SvR body JBOY> <WWE '13 body JBOY> <WWE '13 dir> <out dir> <SvR id>:<new id or auto>:<name> ...`. Not working in the game yet: new ids show an empty ring (docs/CHARACTER_MODS.md section 9). |
+| `taunt09.py` | SvR 2009 taunts -> new WWE '13 taunt moves (motion retargeted onto the WWE '13 skeleton + copies of a WWE '13 taunt's move records), nothing replaced: `taunt09.py <m.pac> <SvR body JBOY> <WWE '13 body JBOY> <WWE '13 dir> <out dir> <SvR id>:<new id or auto>:<name> ...`. Also writes the move-set editor's preview script for each new id (`pac/menu/mvMot.pac`); new taunts play in the editor (docs/CHARACTER_MODS.md section 9). |
 
 SvR 2009 findings (2026-11-30): Jeff Hardy = id 111 (`ch111.pac`, attires 6F02 ring / 6F04 entrance), Matt Hardy = id 112
 (`ch112.pac`, 7002). See `docs/CHARACTER_MODS.md` section 6.
