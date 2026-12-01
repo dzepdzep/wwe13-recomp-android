@@ -368,11 +368,22 @@ free id, with SvR's motions in it. Learned:
   in, 0.2 degrees / 0.5 cm), 3x smaller. WWE '13's own records stay under 62 KB (even slot) / 168 KB (odd).
 - One move's motion sits in several groups, each loaded in its own context (Arm Drag 1: mot00 ZMOT/CA01, mot03
   ZMBS/CA01, mot05 CAV/MOT5, mot07 ZMVM/APR1, mot08 ZMVM/SPE1, ABL1); the move-set editor reads mot06-08.
-- Grapples also have rows in PRM part 5 ("SMB": frame windows -> e.g. reversal 36060), copied.
-- Result on the Flip 2: Jump Spin Back Kick (SvR 3241 on Back Kick 40633) previews right in the editor (both
-  wrestlers, the kick lands, the opponent falls). Grapples do NOT play yet: Arm Drag Leg Drop (5340 on Arm Drag 1
-  50322) stands still in the preview, and so does an unconverted copy of Arm Drag 1 under a new id (50292 or 50601),
-  so a new grapple id still lacks some registration (not the motion data). Not tried in a match yet.
+- Grapples also have rows in PRM part 5 ("SMB", little-endian 20-byte rows keyed variant << 16 | move id, kept in
+  move id order: the game searches them): frame windows -> e.g. reversal 36060. Copied, inserted in id order (rows
+  appended after the base's left the move standing still).
+- **The motion set (needs the runtime):** before a category's groups load, the game builds a 64 K bitset of the move
+  ids whose records it keeps (sub_828F3630 / sub_828EE328 -> sub_82460C20(id, set)) from id lists and ranges written
+  in its code (~1440 ids: grapples listed one by one; strike and taunt hundreds whole, which is why those worked), then
+  sub_8235B488 turns it into the category's table (12-byte entries, record pointers at +4 / +8). A record whose id
+  is not in the set is dropped. game/src/mod_moves.cpp: after either builder, each id of a mod's `moves.txt` ("<new
+  id> <base id>") is set wherever its base's bit is (set everywhere, the attacker's part did not play: the new id
+  also sat in tables with no record for it). Found by reading the recompiled code and a diagnostic hook
+  (WWE13_MOD_MOVES_DIAG=1 logs where the ids land and whether their records were found).
+- Result on the Flip 2 (2026-12-01): Jump Spin Back Kick (SvR 3241 on Back Kick 40633) and Arm Drag Leg Drop (5340
+  on Arm Drag 1 50322, new id 50292) play in full in the editor's preview (lock-up, arm drag, leg drop). Not tried
+  in a match yet; charport does not call moves09 yet; a mod with grapples ships mot00/03/05/07/08 (~250 MB).
+- Testing note: the editor runs at 4-8 fps on the Flip 2, so scripted button presses need ~0.45 s holds there, and
+  0.15 s in the fast menus (longer ones auto-repeat).
 - Several "missing" moves exist in WWE '13 under the same name in other categories: Lucha DDT (56054, corner), Leg
   Breaker (55211).
 

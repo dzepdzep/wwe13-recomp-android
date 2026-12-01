@@ -337,7 +337,13 @@ def main(argv):
                         x = x + 2 * (it['nid'] // 100 - it['base'] // 100)  # the new id's slot (same role parity)
                         ents = dict(N.pach(xs[x])) if x in xs else {}
                         assert it['nid'] not in ents
-                        ents[it['nid']] = bpe_wrap_c(it['raw']) if old[:4] == b'BPE ' else T.zlib_part(it['raw'], old)
+                        if os.environ.get('MOVES09_COPY') == '2':  # (test: the base's own record of this slot, retitled)
+                            ou = unpack_any(old)
+                            fst = struct.unpack_from('>I', ou, 12)[0]
+                            ou = ou[:fst].replace(b'%d\0' % it['base'], b'%d\0' % it['nid'], 1) + ou[fst:]
+                            ents[it['nid']] = bpe_wrap_c(ou) if old[:4] == b'BPE ' else T.zlib_part(ou, old)
+                        else:
+                            ents[it['nid']] = bpe_wrap_c(it['raw']) if old[:4] == b'BPE ' else T.zlib_part(it['raw'], old)
                         xs[x] = pach_build(sorted(ents.items()), align=4)
                     bb = pach_build(sorted(xs.items()), align=4)
                 nb.append((bank, bb))
@@ -410,19 +416,24 @@ def main(argv):
         u5 = parts[k5[0]][1]
         rows = [bytearray(u5[8 + 20 * i:28 + 20 * i]) for i in range((len(u5) - 8) // 20)]
         for it in items:
-            mine = [i for i, r in enumerate(rows) if struct.unpack_from('<I', r, 0)[0] == it['base']]
+            # key = variant << 16 | move id; the rows are in move id order (the game searches them: rows put after the
+            # base's, out of order, left a copy of Arm Drag 1 standing still in the editor's preview, 2026-12-01)
+            mine = [i for i, r in enumerate(rows) if i and struct.unpack_from('<I', r, 0)[0] & 0xffff == it['base']]
             if not mine:
                 continue
             b0, b1 = it['lens'].get('00000000', (1, 1))
             new = []
             for i in mine:
                 r = bytearray(rows[i])
-                struct.pack_into('<I', r, 0, it['nid'])
+                key = struct.unpack_from('<I', r, 0)[0]
+                struct.pack_into('<I', r, 0, (key & 0xffff0000) | it['nid'])
                 for o in (4, 6):
                     f = struct.unpack_from('<H', r, o)[0]
                     struct.pack_into('<H', r, o, min(int(round(f * b1 / float(b0))), b1 - 1))
                 new.append(r)
-            rows[mine[-1] + 1:mine[-1] + 1] = new
+            at = next((i for i in range(1, len(rows)) if struct.unpack_from('<I', rows[i], 0)[0] & 0xffff > it['nid']),
+                      len(rows))
+            rows[at:at] = new
             print('  %s: %d SMB rows' % (it['name'], len(new)))
         for i, r in enumerate(rows):
             struct.pack_into('<H', r, 18, i)
@@ -457,7 +468,7 @@ def main(argv):
             for i, ln in enumerate(ls):
                 f = ln.split(b',')
                 if len(f) > 3 and f[2] in (b'motn', b'motd') and f[3] == b'%d' % it['base']:
-                    f[3] = b'%d' % it['nid']
+                    f[3] = b'%d' % (it['base'] if os.environ.get('MOVES09_SCRIPT_BASE') else it['nid'])  # (test: the base's motion)
                     ls[i] = b','.join(f)
                 elif len(f) > 2 and f[2] == b'quit':
                     f[0] = b'%d' % (int(f[0]) + grow)
@@ -467,6 +478,13 @@ def main(argv):
         mv = N.replace_entry(mv, me, bpe_wrap_c(blob) if mraw[:4] == b'BPE ' else blob)
         open(os.path.join(out, 'pac', 'menu', 'mvMot.pac'), 'wb').write(N.compact(mv))
         done.append('pac/menu/mvMot.pac')
+    # moves.txt: the new ids, for the runtime (game/src/mod_moves.cpp): the game keeps only the motion records of ids
+    # in its own lists (code), so a mod's new move ids must be added to them at load time
+    with open(os.path.join(out, 'moves.txt'), 'w') as f:
+        f.write('# <new move id> <base move id> (charport moves09.py): the runtime keeps the new motion where the base\'s is\n')
+        for it in items:
+            f.write('%d %d  # %s (SvR %d)\n' % (it['nid'], it['base'], it['name'], it['sid']))
+    done.append('moves.txt')
     for f in done:
         print('wrote', os.path.join(out, f))
 
