@@ -264,7 +264,14 @@ Left:
    29.97) -> ffmpeg raw YUV -> k14port's `kb2d_enc --yuv` -> the mod's `movies/titantron/<id>.bik2` (111 / 112 are free).
    Names carry the source year ("Jeff Hardy '09"): superstars will come from several games. The FEV's `4023_JeffHardy_0N`
    sounds are entrance effects, not music.
-2. Entrance motions: Christian's (a WWE '13 equivalent, as the design says).
+2. Done (2026-12-01, Flip 2): their own entrances. WWE '13 still has the SvR-era entrances of wrestlers it does not ship
+   (pac/evt/EntranceNN.pac, EVP header name at 0x22): 535 "Jeff Hardy", 511 "Matt_Hardy", 701 "HardyBoyz" (team), plus
+   variants 10<id>-14<id>. The spec's per-superstar `"entrance"` puts them in roster.txt field 7. Seen in matches: Jeff's
+   (pyro, poses, ramp, ring) in Vengeance; Matt's complete in Vengeance, but in the Hell in a Cell arena the camera sat on
+   the empty stage for ~22 s before cutting to him at the ring (the entrance's stage part for that arena; other wrestlers'
+   played there). SvR 2009's own versions are close relatives: EVT (a motion block like m.pac: segment id N = WWE '13 EVZ
+   part N, variants 0/5/10/15/20 = the part's motions `00VV0000`, part 0 the wrestler, 10 the camera) + EVP (the same
+   "0FOP" event format, WWE '13 adds fields per record). Profile u16 116/117 = the SvR entrance id (4011 Jeff, 4012 Matt).
 3. Renders: SvR's are 256 px in-game renders, upscaled; WWE 2K18 / 2K19 PC have sharp official ones (needs an HSPC + Oodle
    reader using the owner's own oo2core DLL).
 4. Matt's back / shoulders look too bright in some light (skin shading); some jaw pull remains in big expressions.
@@ -346,4 +353,10 @@ Taunt Diva '09 5, Jeff Hardy '09, Taunt Diva '09 4; Matt: Matt Hardy '09 1 / 2 /
 Not checked yet: a taunt in a match (the CPU opponent attacks before a taunt can be pressed).
 Ruled out before the preview script was found (kept for the record): the motion, the id range (371xx too), the move
 database, the record name, the move record's place, the motion count, nolu.pac LIFT.
-Next: the entrances (EVZ), the two-person moves (victim part, PRM timing, a two-actor preview script).
+Next: the moves WWE '13 has no version of (each now gets the nearest WWE '13 move): Jeff 12 - Elbow, Extreme Forearm
+Smash, Extreme Leg Drop 1 / 5, Extreme Twist of Fate, Finishing Leg Drop, Jump Spin Back Kick, Lucha DDT, Normal (apron
+entry), On the Top Rope, SS Surfboard Stretch, Snapmare & Dropkick 1; Matt 20 - Arm Drag Leg Drop, Back Elbow Strike, Belly
+Stomp, Clothesline & Bulldog, Diving Clothesline, Diving Leg Drop 2, Double Dropkick, Double Underhook Suplex, Full Nelson
+Face Buster, Leg Breaker, Leg Trip Slap, Normal, One Hand Bulldog 1, Reverse Atomic Drop 1, SS Boston Crab, SS Chin Lock,
+SS Surfboard Stretch, Senton 2, Slide In, Wrist & Arm Wrench. Most are two-person: the victim's part (m.pac part 1), both
+in one record pair, the timing (PRM) from the WWE '13 move they replace, and a two-actor preview script.
