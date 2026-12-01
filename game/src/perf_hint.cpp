@@ -12,6 +12,7 @@
 #include <dlfcn.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -170,13 +171,70 @@ void AbOnSwap() {
 }  // namespace
 
 // Big cores only (default; WWE13_BIG_CORES=0 = off; in-run A/B with WWE13_AB_WHAT=affinity: B = big cores, A = all):
-// every thread of the process is kept on CPUs 3-7 (Snapdragon 8 Gen 2: 3-6 gold, 7 prime), so a job the frame waits for
-// never lands on a little A510 core. 6-man tag match, in-run A/B: 52.8 -> 58.5 fps, late frames halved.
+// every thread of the process is kept off the little cores, so a job the frame waits for never lands on one. 6-man tag
+// match, in-run A/B: 52.8 -> 58.5 fps, late frames halved.
+//
+// The big cores are the ones faster than the slowest (cpu_capacity, else cpuinfo_max_freq): Snapdragon 8 Gen 2 3-7,
+// Snapdragon 865 (Retroid Flip 2) 4-7. Cores the system has isolated (/sys/devices/system/cpu/cpuN/isolate: Qualcomm
+// core_ctl, a power mode) take no threads; with fewer than two big cores left, every usable core. (Until 2026-12-01 the
+// set was 3-7 everywhere: on the Flip 2 that is one little core + 4 big, and with 4-7 isolated the whole game ran on
+// core 3 alone - 99 % busy, the other cores idle, 4-5 fps in matches.)
 namespace {
+int ReadSysInt(int cpu, const char* leaf) {
+  char path[96];
+  std::snprintf(path, sizeof(path), "/sys/devices/system/cpu/cpu%d/%s", cpu, leaf);
+  FILE* f = std::fopen(path, "r");
+  if (!f) return -1;
+  int v = -1;
+  if (std::fscanf(f, "%d", &v) != 1) v = -1;
+  std::fclose(f);
+  return v;
+}
+
+// The cores for the game's threads (bit c = cpu c) and a description for the log.
+uint64_t PickCores(bool big, std::string* why) {
+  const int n = std::min(64, int(sysconf(_SC_NPROCESSORS_CONF)));
+  std::vector<int> speed(n, -1);
+  int slowest = -1;
+  for (int c = 0; c < n; ++c) {
+    speed[c] = ReadSysInt(c, "cpu_capacity");
+    if (speed[c] <= 0) speed[c] = ReadSysInt(c, "cpufreq/cpuinfo_max_freq");
+    if (speed[c] > 0 && (slowest < 0 || speed[c] < slowest)) slowest = speed[c];
+  }
+  uint64_t usable = 0, fast = 0, isolated = 0;
+  for (int c = 0; c < n; ++c) {
+    if (ReadSysInt(c, "online") == 0) continue;  // (cpu0 has no "online": -1 = online)
+    if (ReadSysInt(c, "isolate") == 1) {
+      isolated |= 1ull << c;
+      continue;
+    }
+    usable |= 1ull << c;
+    if (speed[c] > slowest) fast |= 1ull << c;
+  }
+  auto list = [n](uint64_t m) {
+    std::string s;
+    for (int c = 0; c < n; ++c)
+      if (m >> c & 1) s += (s.empty() ? "" : ",") + std::to_string(c);
+    return s.empty() ? std::string("none") : s;
+  };
+  uint64_t pick = big && __builtin_popcountll(fast) >= 2 ? fast : usable;
+  if (!pick) pick = (n >= 64 ? ~0ull : (1ull << n) - 1);
+  if (why) *why = list(pick) + " (big " + list(fast) + ", isolated " + list(isolated) + ")";
+  return pick;
+}
+
 void ApplyAffinity(bool big) {
+  static uint64_t last = 0;
+  std::string why;
+  const uint64_t pick = PickCores(big, &why);
+  if (pick != last) {
+    REXLOG_INFO("[wwe13-affinity] game threads on cores {}", why);
+    last = pick;
+  }
   cpu_set_t set;
   CPU_ZERO(&set);
-  for (int c = big ? 3 : 0; c < 8; ++c) CPU_SET(c, &set);
+  for (int c = 0; c < 64; ++c)
+    if (pick >> c & 1) CPU_SET(c, &set);
   if (DIR* dir = opendir("/proc/self/task")) {
     while (dirent* e = readdir(dir)) {
       if (e->d_name[0] == '.') continue;

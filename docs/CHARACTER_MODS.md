@@ -382,8 +382,11 @@ free id, with SvR's motions in it. Learned:
 - Result on the Flip 2 (2026-12-01): Jump Spin Back Kick (SvR 3241 on Back Kick 40633) and Arm Drag Leg Drop (5340
   on Arm Drag 1 50322, new id 50292) play in full in the editor's preview (lock-up, arm drag, leg drop). Not tried
   in a match yet; a mod with grapples ships mot00/03/05/07/08 (~250 MB).
-- Testing note: the editor runs at 4-8 fps on the Flip 2, so scripted button presses need ~0.45 s holds there, and
-  0.15 s in the fast menus (longer ones auto-repeat).
+- Testing note: the editor ran at 4-8 fps on the Flip 2 during this work, so scripted button presses needed ~0.45 s holds
+  there, and 0.15 s in the fast menus (longer ones auto-repeat). The cause (found 2026-12-01): the battery was at 1 % (the
+  PC's USB port gives 500 mA, not enough to charge while the game runs), Android isolated the 4 big cores, and the game
+  pinned itself to cores 3-7 - so it ran on core 3 alone. perf_hint.cpp now picks the big cores by speed and skips
+  isolated ones (all 4 little cores then: demo 4-5 -> 14-18 fps); keep the Flip 2 on a charger when measuring.
 - Several "missing" moves exist in WWE '13 under the same name in other categories: Lucha DDT (56054, corner), Leg
   Breaker (55211).
 
