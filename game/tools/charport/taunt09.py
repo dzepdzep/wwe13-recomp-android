@@ -136,8 +136,9 @@ def root_at(m, frame):
 RATE = 2  # WWE '13 motion frames per SvR 2009 frame: SvR's keys count 2 game ticks a frame (30 fps), WWE '13's are 60 fps
 
 
-def retarget(m, snodes, wnodes):
-    """[(frame, {w13 bone: (ex, ey, ez)}, bip_offset xyz)] for every frame of the SvR motion."""
+def retarget(m, snodes, wnodes, anchor=(0.0, 0.0, 0.0), quiet=False):
+    """[(frame, {w13 bone: (ex, ey, ez)}, bip_offset xyz)] for every frame of the SvR motion. `anchor` (mm, SvR axes) is
+    taken off the root position (two-person moves: the victim's start, so both parts share WWE '13's frame)."""
     six = {n[0]: i for i, n in enumerate(snodes)}
     wix = {n[0]: i for i, n in enumerate(wnodes)}
     sB, sP = fk(snodes, lambda i: eul(snodes[i][3]))
@@ -150,7 +151,8 @@ def retarget(m, snodes, wnodes):
     G = [[float(round(x)) if abs(x) > 0.7 else 0.0 for x in row] for row in G]
     assert all(sum(abs(x) for x in row) == 1 for row in G), G
     Gi = tr(G)
-    print('axes svr -> w13:', G)
+    if not quiet:
+        print('axes svr -> w13:', G)
     svr_units_cm = 10.0  # SvR bodies are in 10 cm units (thigh 4.35 vs WWE '13's 43.5); motion floats are mm
     bip = wix['Bip']
     frames = []
@@ -163,7 +165,7 @@ def retarget(m, snodes, wnodes):
             if nm in pose:
                 return mm(svr_anim(nm, pose[nm]), B)  # motion in the bone's own frame, then the bind (the game's mirror rule holds only this way)
             return B
-        rt = [x / 100.0 for x in root_at(m, f)]  # mm -> SvR units
+        rt = [(x - a) / 100.0 for x, a in zip(root_at(m, f), anchor)]  # mm -> SvR units
         sW, sPf = fk(snodes, slocal, rt)
         target = {}
         for sn, wl in MAP.items():
@@ -217,9 +219,44 @@ def coarse_fine(e):
     return c, f
 
 
-def build_yanm(frames, bones):
+def thin(frames, bones, tol=0.004, tol_pos=0.5):
+    """{bone: [frame indices to key]}: per bone, the keys linear interpolation cannot stand in for (Euler components
+    within `tol` rad, Bip's position within `tol_pos` cm), steps <= 255. A key a frame makes long two-person moves too
+    big: the game stopped playing a 135 KB record (its own stay under 62 KB; a 95 KB taunt played)."""
+    def wrap(x):
+        return (x + PI) % (2 * PI) - PI
+    out = {}
+    for b in bones:
+        e = [list(eu[b]) for _, eu, _ in frames]
+        for k in range(1, len(e)):  # unwrap so interpolation runs the short way
+            e[k] = [p + wrap(c - p) for p, c in zip(e[k - 1], e[k])]
+        vals = [v + (list(p) if b == 'Bip' else []) for v, (_, _, p) in zip(e, frames)]
+        tols = [tol] * 3 + ([tol_pos] * 3 if b == 'Bip' else [])
+        f = [k for k, _, _ in frames]
+        keep, i = [0], 0
+        while i < len(frames) - 1:
+            j = i + 1
+            while j + 1 < len(frames) and f[j + 1] - f[i] <= 255:
+                cand = j + 1
+                ok = True
+                for m in range(i + 1, cand):
+                    u = (f[m] - f[i]) / float(f[cand] - f[i])
+                    if any(abs(vals[i][c] + (vals[cand][c] - vals[i][c]) * u - vals[m][c]) > tols[c] for c in range(len(tols))):
+                        ok = False
+                        break
+                if not ok:
+                    break
+                j = cand
+            keep.append(j)
+            i = j
+        out[b] = keep
+    return out
+
+
+def build_yanm(frames, bones, keep=None):
     """YANM chunk + its POF0 (bytes), direct form. Rotations as WWE '13's own motions store them: a coarse and a fine
-    byte-Euler key set (flags 0x4000 | 0x1000; 3 s8 + u8 frame step each)."""
+    byte-Euler key set (flags 0x4000 | 0x1000; 3 s8 + u8 frame step each). keep: {bone: frame indices} (thin()),
+    default every frame."""
     # The game's own motions also carry a still track for node hash 0x1e796cf7 (name unknown, first) and for `vector`
     # (the model's root node, last: rotation + position): written the same, all zero, over the motion's length.
     extra_first, extra_last = [0x1e796cf7], ['vector']
@@ -253,25 +290,27 @@ def build_yanm(frames, bones):
     for b, sz in zip(bones, sizes[len(extra_first):]):
         flags = 0x5100 if b == 'Bip' else 0x5000
         struct.pack_into('>HHI', body, q, flags, sz, node_hash(b))
-        cf = [coarse_fine(eu[b]) for _, eu, _ in frames]
-        steps = [0 if k == 0 else f - frames[k - 1][0] for k, (f, _, _) in enumerate(frames)]
+        fr = [frames[k] for k in keep[b]] if keep else frames
+        cf = [coarse_fine(eu[b]) for _, eu, _ in fr]
+        steps = [0 if k == 0 else f - fr[k - 1][0] for k, (f, _, _) in enumerate(fr)]
+        assert max(steps) <= 255
         for slot, part in ((8, 0), (16, 1)):
             ptr = data_at + len(keys)
             for k, st in enumerate(steps):
                 keys += struct.pack('>bbbB', *cf[k][part], st)
-            struct.pack_into('>II', body, q + slot, ptr, len(frames))
+            struct.pack_into('>II', body, q + slot, ptr, len(fr))
             ptrs.append(q + slot)
         if b == 'Bip':
             pos_ptr = data_at + len(keys)
             scale = 0.01
-            base = frames[0][2]
+            base = fr[0][2]
             acc = [0, 0, 0]
-            for k, (f, _, p) in enumerate(frames):
+            for k, (f, _, p) in enumerate(fr):
                 want = [int(round((p[j] - base[j]) / scale)) for j in range(3)]
                 step = [max(-32768, min(32767, want[j] - acc[j])) for j in range(3)]
                 acc = [acc[j] + step[j] for j in range(3)]
-                keys += struct.pack('>hhhH', *step, 0 if k == 0 else f - frames[k - 1][0])
-            struct.pack_into('>IIffff', body, q + 24, pos_ptr, len(frames), scale, *base)
+                keys += struct.pack('>hhhH', *step, 0 if k == 0 else f - fr[k - 1][0])
+            struct.pack_into('>IIffff', body, q + 24, pos_ptr, len(fr), scale, *base)
             ptrs.append(q + 24)
         q += sz
     for b in extra_last:

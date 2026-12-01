@@ -353,6 +353,29 @@ Taunt Diva '09 5, Jeff Hardy '09, Taunt Diva '09 4; Matt: Matt Hardy '09 1 / 2 /
 Not checked yet: a taunt in a match (the CPU opponent attacks before a taunt can be pressed).
 Ruled out before the preview script was found (kept for the record): the motion, the id range (371xx too), the move
 database, the record name, the move record's place, the motion count, nolu.pac LIFT.
+**Moves (2026-12-01, `moves09.py`: work in progress).** A new move = a copy of the nearest WWE '13 move (the base) under a
+free id, with SvR's motions in it. Learned:
+- A motion record holds every (phase, role) of a move: u32 part count at 0x48, the id as text at 0x4c, 40-byte part
+  entries from 0x70 (name "PPPPRRRR" = phase, role at +4; offset of the part at +36); each part YANM + POF0 + YAT2 +
+  POF0, 32-aligned. SvR uses the same scheme (block variant = phase, part = role), so moves map across one to one.
+- YAT2 (each part's events): u16 1, u16 count, u32 table offset, u32 data offset; entries (u16 frame, u16 data
+  offset, u16 events, u16 0); the last group, at the length - 2, ends the motion. Not rescaled, a longer motion froze there.
+- Placement: WWE '13 keeps both parts in one frame, the victim at the origin, the attacker in front (-z) facing it.
+  SvR keeps each part in its own frame (actor facing -z), the two frames facing each other 150 cm apart: attacker =
+  SvR attacker turned 180 degrees + (0, -150), both less the victim's start. Fitted on ~10 moves WWE '13 kept from SvR
+  (lengths exactly 2 x SvR - 1; e.g. Double Underhook Lock, Suplex 5, Celtic Knot: within 2 cm).
+- Size: a key every frame made a 135 KB record the game would not play; keys are now thinned (interpolation stands
+  in, 0.2 degrees / 0.5 cm), 3x smaller. WWE '13's own records stay under 62 KB (even slot) / 168 KB (odd).
+- One move's motion sits in several groups, each loaded in its own context (Arm Drag 1: mot00 ZMOT/CA01, mot03
+  ZMBS/CA01, mot05 CAV/MOT5, mot07 ZMVM/APR1, mot08 ZMVM/SPE1, ABL1); the move-set editor reads mot06-08.
+- Grapples also have rows in PRM part 5 ("SMB": frame windows -> e.g. reversal 36060), copied.
+- Result on the Flip 2: Jump Spin Back Kick (SvR 3241 on Back Kick 40633) previews right in the editor (both
+  wrestlers, the kick lands, the opponent falls). Grapples do NOT play yet: Arm Drag Leg Drop (5340 on Arm Drag 1
+  50322) stands still in the preview, and so does an unconverted copy of Arm Drag 1 under a new id (50292 or 50601),
+  so a new grapple id still lacks some registration (not the motion data). Not tried in a match yet.
+- Several "missing" moves exist in WWE '13 under the same name in other categories: Lucha DDT (56054, corner), Leg
+  Breaker (55211).
+
 Next: the moves WWE '13 has no version of (each now gets the nearest WWE '13 move): Jeff 12 - Elbow, Extreme Forearm
 Smash, Extreme Leg Drop 1 / 5, Extreme Twist of Fate, Finishing Leg Drop, Jump Spin Back Kick, Lucha DDT, Normal (apron
 entry), On the Top Rope, SS Surfboard Stretch, Snapmare & Dropkick 1; Matt 20 - Arm Drag Leg Drop, Back Elbow Strike, Belly
