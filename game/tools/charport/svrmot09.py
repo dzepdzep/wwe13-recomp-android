@@ -13,7 +13,8 @@ A record is a stream of frames:
       0x7a dt          : the same with dt in its own byte
       0x7f dt          : root position only
       bone dt values   : one bone's key (bone < 21)
-Values are LE s16 angles (pi / 32768); a key's dt = the frames until that bone's next key minus one.
+Values are LE s16 angles (pi / 32768) about the bone's axes (AXES); a key's dt = the frames until that bone's next key minus
+one. Frames are 30 fps (the game counts 2 ticks a frame).
 The 21 animated bones and their value counts are BONES below.
 """
 import struct
@@ -25,6 +26,10 @@ BONES = [('root', 3), ('koshi', 3), ('mune', 3), ('kubi', 2), ('atama', 3),
          ('C_momo', 3), ('C_sune', 1), ('C_ashi', 3), ('C_tsumasaki', 1),
          ('D_momo', 3), ('D_sune', 1), ('D_ashi', 3), ('D_tsumasaki', 1)]
 DOF = [d for _, d in BONES]
+# Which local axes the values turn about (x=0, y=1, z=2), in order; the rotation is Rx Ry Rz (row vectors) over the axes
+# present. From the game's own per-bone type table (a bit mask: 1 x, 2 y, 4 z; 8 = one-byte values in the other packing):
+# neck, collarbones and wrists turn about y and z, elbows about x and y, knees and toes about y.
+AXES = [(0, 1, 2) if d == 3 else (1,) if d == 1 else (0, 1) if bn.endswith('kote') else (1, 2) for bn, d in BONES]
 NB = len(BONES)
 
 
@@ -125,7 +130,8 @@ def sample(keys, frame):
     for (f0, v0, _), (f1, v1, _) in zip(keys, keys[1:]):
         if f0 <= frame <= f1:
             u = (frame - f0) / (f1 - f0) if f1 > f0 else 0.0
-            return [a + (c - a) * u for a, c in zip(v0, v1)]
+            # angles wrap at +-32768 (+-pi): go the short way, as the game does
+            return [a + ((c - a + 32768) % 65536 - 32768) * u for a, c in zip(v0, v1)]
     return [float(v) for v in keys[-1][1]]
 
 

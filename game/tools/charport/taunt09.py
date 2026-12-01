@@ -13,7 +13,7 @@ motion plays when it replaces an existing motion. Something outside mot06 / m3 /
 
 How (docs/CHARACTER_MODS.md section 9):
 - svrmot09 reads the SvR keys. SvR pose: each animated node's local rotation = its bind rotation, then the motion's
-  Euler rotation (row vectors: B * Rx(v0) Ry(v1) Rz(v2); two-value bones x y, one-value bones y; angles pi / 32768);
+  Euler rotation (row vectors: local = (Rx Ry Rz) * B, the motion first, then the bind; over the bone's axes, svrmot09.AXES, from the game's own bone table; angles pi / 32768);
   the root position is the key's 3 floats (mm).
 - Retarget: per bone the world rotation change from the SvR bind pose (D = Wbind^-1 W) is carried into WWE '13's world
   axes and put on the WWE '13 bind pose (W13 = W13bind * D'), then made local along WWE '13's own hierarchy. The two binds
@@ -108,6 +108,18 @@ def svr_pose(m, frame):
     return pose
 
 
+SVR_AXES = {('l_' if p in 'AC' else 'r_') + r if r else bn: ax for (bn, _), ax in zip(S.BONES, S.AXES)
+            for p, _, r in [bn.partition('_')]}
+
+
+def svr_anim(name, vals):
+    """An SvR bone's animated local rotation: Rx Ry Rz (row vectors) over the bone's axes (svrmot09.AXES)."""
+    A = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    for v, a in zip(vals, SVR_AXES[name]):
+        A = mm(A, (rx, ry, rz)[a](v * PI / 32768))
+    return A
+
+
 def root_at(m, frame):
     k = m.root
     if not k:
@@ -119,6 +131,9 @@ def root_at(m, frame):
             u = (frame - f0) / (f1 - f0) if f1 > f0 else 0.0
             return [x + (y - x) * u for x, y in zip(a, b)]
     return list(k[-1][1])
+
+
+RATE = 2  # WWE '13 motion frames per SvR 2009 frame: SvR's keys count 2 game ticks a frame (30 fps), WWE '13's are 60 fps
 
 
 def retarget(m, snodes, wnodes):
@@ -139,21 +154,14 @@ def retarget(m, snodes, wnodes):
     svr_units_cm = 10.0  # SvR bodies are in 10 cm units (thigh 4.35 vs WWE '13's 43.5); motion floats are mm
     bip = wix['Bip']
     frames = []
-    for f in range(m.frames):
+    for k in range(RATE * (m.frames - 1) + 1):
+        f = k / float(RATE)
         pose = svr_pose(m, f)
         def slocal(i):
             nm, par, t, e = snodes[i]
             B = eul(e)
             if nm in pose:
-                v = pose[nm] + [0.0] * (3 - len(pose[nm]))
-                dof = len(pose[nm])
-                if dof == 3:
-                    A = mm(mm(rx(v[0] * PI / 32768), ry(v[1] * PI / 32768)), rz(v[2] * PI / 32768))
-                elif dof == 2:
-                    A = mm(rx(v[0] * PI / 32768), ry(v[1] * PI / 32768))
-                else:
-                    A = ry(v[0] * PI / 32768)
-                return mm(B, A)
+                return mm(svr_anim(nm, pose[nm]), B)  # motion in the bone's own frame, then the bind (the game's mirror rule holds only this way)
             return B
         rt = [x / 100.0 for x in root_at(m, f)]  # mm -> SvR units
         sW, sPf = fk(snodes, slocal, rt)
@@ -178,7 +186,7 @@ def retarget(m, snodes, wnodes):
                 W13[i] = mm(eul(e), pw)
         # Bip: the root position, in WWE '13 axes and cm, as an offset on the bind position (rest pose = no offset)
         p = [x * svr_units_cm - b for x, b in zip(vm(sPf[six['root']], G), wnodes[bip][2])]
-        frames.append((f, eulers, p))
+        frames.append((k, eulers, p))
     return frames, wnodes[bip][2]
 
 

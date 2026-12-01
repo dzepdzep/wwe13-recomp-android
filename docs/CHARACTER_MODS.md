@@ -290,10 +290,19 @@ Tools: `svrmot09.py` (reads SvR motions), `taunt09.py` (one SvR motion -> a WWE 
   pi / 32768. 11,737 of 13,780 MOT records read through; the rest are face / hand / weapon / rule sets (other bone lists).
 - The 21 animated bones and their value counts: root 3, koshi 3, mune 3, kubi 2, atama 3, then left arm (sakotsu 2,
   ninoude 3, kote 2, te 2), right arm (same), left leg (momo 3, sune 1, ashi 3, tsumasaki 1), right leg (same).
-- Pose: local rotation = bind rotation, then the motion's Euler (row vectors `B * Rx(v0) Ry(v1) Rz(v2)`; two-value bones x y,
-  one-value bones y). Found by forward kinematics on Jeff's body: the first frames stand (feet under the hips, knees forward,
-  arms down), and CM Punk's taunt (SvR 9557 / WWE '13 37160, 151 frames in both: the same capture, retimed by WWE '13) moves
-  the hands the same way in both games with this reading. Bodies are in 10 cm units (thigh 4.35 vs WWE '13's 43.5).
+- Pose, read from SvR 2009's own code (`default.xex` from the owner's disc; the frame reader at 0x822FD948, the per-bone
+  key reader 0x822FCC50, Euler to matrix 0x82437598, the per-bone type table at 0x827BD5C0, the mirror routine 0x822F93A0):
+  - Each bone has a type byte, a mask of the axes its values turn about (1 x, 2 y, 4 z; 8 = one-byte values in the other
+    packing): root, koshi, mune, ninoude, momo xyz; atama, ashi xyz; kubi, sakotsu, te **y z**; kote x y; sune, tsumasaki y.
+  - Angle = s16 * pi / 32768; rotation `Rx Ry Rz` (row vectors) over the bone's axes, the game's own formula.
+  - local = motion rotation, then the bind: `(Rx Ry Rz) * B`. Checked with the game's mirror routine (it swaps the sides and
+    negates x z of xyz bones, z of kubi / sakotsu / te, x of kote): a motion mirrored that way is the exact mirror image
+    only with this order (error 0.02 vs 120-275 the other way round, three motions).
+  - Timing: a key's dt counts 2 game ticks per frame (the reader doubles it): SvR frames are 30 fps. WWE '13's motion frames
+    are 60 fps (the 151-frame Christian 1 taunt plays in ~2.5 s), so the converter writes 2 frames per SvR frame.
+  - The first reading (2026-11-30: all two-value bones x y, `B * A`, one WWE frame per SvR frame) bent the collarbones,
+    wrists and neck the wrong way and played twice too fast: "Jeff's taunt doesn't look right".
+  Bodies are in 10 cm units (thigh 4.35 vs WWE '13's 43.5).
 
 **WWE '13 motions (YANM)**: the format is the one our 2K14 reader decodes (`game/k14rdr/src/assets/motion.h`, reference
 tool `tools/assets/yanm.py` of the 2K14 port): node hash `h = rotl7(h) ^ c` over the WWE '13 node name, tracks with flag
@@ -313,7 +322,8 @@ Rules learned on the device:
 - Test: Creations > Move-Set > a superstar > Standard Actions > Taunts, pick the taunt, X = preview.
 
 Result: Jeff's taunt (9594, 61 frames) in place of "Christian 1" (37120) played facing the camera, smooth, no broken joints
-(2026-11-30, Flip 2).
+(2026-11-30, Flip 2). With the reading from the game's code (2026-12-01, 121 frames): hands cupped at the chest, arms out
+palms up, then a low guard, in about 2 s, on the Flip 2.
 
 **New move ids (2026-12-01): not played by the game yet.** `taunt09.py` now adds moves instead of replacing one: the
 motion in both slots of the id's pair (bank 45, slot 2 * (id // 100 - 370) (+1)), copies of the base taunt's move-database
