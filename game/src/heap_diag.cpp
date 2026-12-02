@@ -388,16 +388,22 @@ extern "C" PPC_FUNC(sub_82B184C0) {
   // WWE13_MOTION_BUFFER_PAD=0: off.
   {
     static const bool pad = [] { const char* e = std::getenv("WWE13_MOTION_BUFFER_PAD"); return !e || *e != '0'; }();
-    if (uint32_t(ctx.lr) == 0x823794A8u) g_static_arena_extra = 0;  // (that arena takes the unit path below)
-    bool fits = false;
+    // A motion arena sized from the game's fixed table (sub_828F3460 below) comes this way too. With the merged mods
+    // (WWE 2K14 superstars) arena kind 1 (1962804 bytes) ran more than 256 KB past its end on opening a superstar in
+    // Create-a-Moveset: heap 43 broke and the next big load crashed (Create-an-Entrance). Such an arena gets up to
+    // 768 KB here, and its tail is watched like the byte path's ("used N bytes past it" in the log).
+    const uint32_t arena_extra = uint32_t(ctx.lr) == 0x823794A8u ? g_static_arena_extra : 0;
+    if (uint32_t(ctx.lr) == 0x823794A8u) g_static_arena_extra = 0;
+    uint32_t extra = 0;  // (bytes)
     if (pad && ctx.r3.u32 && uint32_t(ctx.lr) == 0x823794A8u && ModsLoaded()) {
       PPCContext h = ctx;
       __imp__sub_82B16960(h, base);  // (the current heap)
-      fits = PadFits(base, h.r3.u32, ctx.r3.u32 * 16, 0x40000);
+      if (arena_extra && PadFits(base, h.r3.u32, ctx.r3.u32 * 16, 0xC0000)) extra = 0xC0000;
+      else if (PadFits(base, h.r3.u32, ctx.r3.u32 * 16, 0x40000)) extra = 0x40000;
     }
-    if (fits) {
+    if (extra) {
       const uint32_t u = ctx.r3.u32;
-      ctx.r3.u64 = u + 0x4000;  // (+256 KB: the mod's banks are at most 300 KB bigger)
+      ctx.r3.u64 = u + extra / 16;
       static int logged = 0;
       if (logged++ < 10)
         REXLOG_INFO("[wwe13-heap] motion buffer {} bytes padded to {}", u * 16, ctx.r3.u32 * 16);
@@ -405,6 +411,7 @@ extern "C" PPC_FUNC(sub_82B184C0) {
       __imp__sub_82B184C0(c, base);  // (padded; when the heap has no room for it, the original size)
       if (c.r3.u32) {
         RecordBlock(base, c.r3.u32, ctx.r3.u32, uint32_t(ctx.lr), ctx.r1.u32);
+        if (arena_extra) ArenaWatchAdd(base, c.r3.u32, u * 16, extra);
         ctx.r3.u64 = c.r3.u64;
         return;
       }
