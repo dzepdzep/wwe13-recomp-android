@@ -2,7 +2,9 @@
 
 An Android port of the **WWE '13 static recompilation** ([PromethenDev/wwe13-recomp](https://github.com/PromethenDev/wwe13-recomp)).
 The Xbox 360 game code is translated ahead of time to native ARM64 code, so this is not an emulator. It runs at 60 FPS on
-a Snapdragon 8 Gen 2 handheld (AYN Odin 2 Portal).
+a Snapdragon 8 Gen 2 handheld (AYN Odin 2 Portal), and since v1.0.7, with the renderer from Jarrod's
+[WWE 2K14 recomp](https://github.com/Jarrodfeng/wwe2k14-recomp), at about 60 FPS in matches on a Snapdragon 865 handheld
+(Retroid Pocket Flip 2).
 
 **No game files are included.** You need your own copy of the Xbox 360 version of WWE '13.
 
@@ -14,6 +16,10 @@ a Snapdragon 8 Gen 2 handheld (AYN Odin 2 Portal).
   Creations → Entrance → Finalize → Music → User Playlist.
 - Title update 2.0.1.0 and the DLC packs (if you own them).
 - Controllers (Bluetooth or built-in handheld controls).
+- **2K14 renderer** (v1.0.7, on by default; launcher GRAPHICS page): the game is drawn with the Vulkan renderer from
+  Jarrod's WWE 2K14 recomp, ported into this project (`game/k14rdr`). Matches on the Retroid Pocket Flip 2 run at about
+  60 FPS instead of 37–48. Turn it off in GRAPHICS to go back to the original renderer. Known issue: the dark band
+  behind the main menu's items is see-through with it.
 - **CPU kick-outs** (launcher, GAME page): Normal / Fewer / Much fewer after big moves and finishers. Only the CPU's
   kick-outs from your pins change; difficulty, reversals and your own kick-outs stay the same.
 - **Attitude Era fix:** retro Shawn Michaels (and other wrestlers whose attires the game builds while loading) no
@@ -55,7 +61,8 @@ the Android SDK (platform 35, build-tools 35.0.0) and NDK r27.
 3. Build the SDK and `game/` for Android arm64 with `android/android-arm64-j.cmake` (set `ANDROID_NDK` and
    `ANDROID_NDK_HOST`), and the launcher library in `android/launcher-native/`.
 4. Make the APK: `ANDROID_SDK=… EXTRA_LIBS="librexruntime.so librexgpu-xenos.so" android/apk/build_apk.sh libmain.so out.apk`.
-   `EXTRAS=1` builds the development version with the unfinished features (mods, save sync, training mode).
+   `EXTRAS=1` builds the development version with the unfinished features (mods, save sync, training mode). `K14=1` shows
+   the launcher's 2K14 renderer switch (release builds use it).
 
 ## Layout
 - `game/` – the WWE '13 project: game hooks and fixes (`src/`), config, tools.
@@ -72,8 +79,11 @@ This port stands on the work of many people. Thank you!
   recompilation toolkit and runtime (`sdk/` is a fork of v0.10.1).
 - **[Xenia](https://xenia.jp)** by Ben Vanik and the Xenia project contributors (BSD-3-Clause) – ReXGlue's runtime is based
   in part on Xenia.
-- **[Jarrodfeng/wwe2k14-recomp](https://github.com/Jarrodfeng/wwe2k14-recomp)** (BSD) – its D3D layer and SDK work
-  (Half 2, no-ring command path, Android port pieces) were ported into this project.
+- **[Jarrodfeng/wwe2k14-recomp](https://github.com/Jarrodfeng/wwe2k14-recomp)** by Jarrod (BSD-3-Clause) – the 2K14
+  renderer that draws the game since v1.0.7 (`game/k14rdr`, from tag android-v0.4.4, licence in
+  `game/k14rdr/LICENSE-wwe2k14-recomp`): its Vulkan renderer, reader, owner-mode timing, present stack and Android
+  performance pieces. Its D3D layer and SDK work (Half 2, no-ring command path, Android port pieces) were ported too.
+  Thank you, Jarrod.
 - **[HollywoodAkeem/rexglue-sdk-yukes](https://github.com/HollywoodAkeem/rexglue-sdk-yukes)** – the ReXGlue fork with the
   Yuke's engine fixes that wwe13-recomp was built with.
 - **[libadrenotools](https://github.com/bylaws/libadrenotools)** by Billy Laws (BSD-2-Clause) – custom GPU driver loading.
