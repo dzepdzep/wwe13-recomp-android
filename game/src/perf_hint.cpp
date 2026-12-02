@@ -201,15 +201,20 @@ uint64_t PickCores(bool big, std::string* why) {
     if (speed[c] <= 0) speed[c] = ReadSysInt(c, "cpufreq/cpuinfo_max_freq");
     if (speed[c] > 0 && (slowest < 0 || speed[c] < slowest)) slowest = speed[c];
   }
-  uint64_t usable = 0, fast = 0, isolated = 0;
+  // All the big cores, parked (isolated) or not: core_ctl unparks a core when threads want it. Only the unparked ones
+  // (2026-12-01, 080d74c) made core_ctl see load on 3 of the 4 and keep the 4th parked, often the 2.84 GHz prime core
+  // (Flip 2 demo 60 -> 35 fps at 75 % battery). Fewer than 2 big cores unparked (low battery parks all four): the
+  // little cores are added, so the game is never left on one core.
+  uint64_t usable = 0, fast = 0, fast_free = 0, isolated = 0;
   for (int c = 0; c < n; ++c) {
     if (ReadSysInt(c, "online") == 0) continue;  // (cpu0 has no "online": -1 = online)
-    if (ReadSysInt(c, "isolate") == 1) {
-      isolated |= 1ull << c;
-      continue;
+    const bool iso = ReadSysInt(c, "isolate") == 1;
+    if (iso) isolated |= 1ull << c;
+    else usable |= 1ull << c;
+    if (speed[c] > slowest) {
+      fast |= 1ull << c;
+      if (!iso) fast_free |= 1ull << c;
     }
-    usable |= 1ull << c;
-    if (speed[c] > slowest) fast |= 1ull << c;
   }
   auto list = [n](uint64_t m) {
     std::string s;
@@ -217,7 +222,14 @@ uint64_t PickCores(bool big, std::string* why) {
       if (m >> c & 1) s += (s.empty() ? "" : ",") + std::to_string(c);
     return s.empty() ? std::string("none") : s;
   };
-  uint64_t pick = big && __builtin_popcountll(fast) >= 2 ? fast : usable;
+  uint64_t pick = !big || __builtin_popcountll(fast) < 2 ? usable | fast
+                  : __builtin_popcountll(fast_free) >= 2 ? fast
+                                                         : fast | usable;
+  // (a big core parked: the highest little cores too, until 4 cores run - the old fixed 3-7 gave the Flip 2 60 fps
+  // with its prime core parked; 4-7 alone, 48)
+  if (big && pick == fast)
+    for (int c = n - 1; c >= 0 && __builtin_popcountll(pick & usable) < 4; --c)
+      if ((usable >> c & 1) && !(fast >> c & 1)) pick |= 1ull << c;
   if (!pick) pick = (n >= 64 ? ~0ull : (1ull << n) - 1);
   if (why) *why = list(pick) + " (big " + list(fast) + ", isolated " + list(isolated) + ")";
   return pick;
