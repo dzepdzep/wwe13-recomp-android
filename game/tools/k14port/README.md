@@ -11,6 +11,10 @@ Steps (the same as the PC tools in tools/pac, tools/sound, tools/video): models 
 (string.pac), titantrons (Bink 2 KB2f -> KB2d, kb2d_enc), entrance music (Wwise carrier numbers), entrances
 (EVP/EVZ with the motion names cut to 5 characters), movesets and ratings (roster.txt fields 9 and 10).
 
+The same program merges the enabled mods' shared game files for the launcher (`modmerge.cpp`, run at PLAY):
+
+    k14port --merge --w13 <WWE '13 folder> --out <files/mods_merged> <mod folder> [<mod folder> ...]   (load order)
+
 Build: `./build.sh` (this machine) or `NDK=<ndk> OUT=libk14port.so ./build.sh` (Android arm64).
 
 Third-party code: `lzxd.c` and `mspack/` are libmspack (LGPL 2.1, Stuart Caie), with a block-length hook added;

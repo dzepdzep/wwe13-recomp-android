@@ -21,8 +21,12 @@ namespace {
 const int kIds[] = {109, 119, 130, 136, 138, 144, 160, 172, 193, 196, 197, 198, 215, 228, 229, 230, 249, 250, 253,
                     278, 290, 298, 334, 336, 353, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371};
 constexpr int kCopy = 322;  // the WWE '13 superstar whose records the new ones start from
-// Parts taken from the WWE '13 template attire: shared table, a PACH 2K14 lacks, the YANM animation, DUMY.
-const uint32_t kKeepW13[] = {0x32, 0x64, 0x6e, 0x9c40};
+// Parts taken from the WWE '13 template attire: the shared table (the same in every attire) and a PACH 2K14 lacks.
+const uint32_t kKeepW13[] = {0x32, 0x64};
+// The body's own parts: 0x6e (its YANM; the same superstar's is byte-identical in both games and differs between
+// superstars) and 0x9c40 (DUMY). The template's made every ported superstar move with the template's body (moves off
+// and glitching, 2026-12-01); now the template's only fill in an attire that has none (36 2K14 attires lack 0x9c40).
+const uint32_t kOwnOrW13[] = {0x6e, 0x9c40};
 
 std::string g_w13, g_out;
 std::unique_ptr<Iso> g_iso;
@@ -149,6 +153,8 @@ Bytes build_ch(const Bytes& k, const Bytes& t, int cid) {
     for (auto& [pid, b] : pach_parse(sub(k, e.off, e.size))) parts[pid] = b;
     for (uint32_t pid : kKeepW13)
       if (tmpl.count(pid)) parts[pid] = tmpl[pid];
+    for (uint32_t pid : kOwnOrW13)
+      if (!parts.count(pid) && tmpl.count(pid)) parts[pid] = tmpl[pid];
     std::vector<std::pair<uint32_t, Bytes>> ps;
     for (auto& [pid, b] : parts) ps.emplace_back(pid, trim_bpe(b));
     const std::string name = e.name.size() == 8 ? "000" + std::to_string(cid) + e.name.substr(6) : e.name;
@@ -291,69 +297,7 @@ std::map<int, int> port_titantrons(const std::map<uint32_t, Bytes>& pro14, const
 }
 
 // ------------------------------------------------------------------------------------------------ music (Wwise)
-uint32_t fnv(const std::string& s) {
-  uint32_t h = 2166136261u;
-  for (char c : s) {
-    h *= 16777619u;
-    h ^= uint8_t(std::tolower(uint8_t(c)));
-  }
-  return h;
-}
-std::map<std::string, std::pair<size_t, size_t>> bnk_chunks(const Bytes& d) {
-  std::map<std::string, std::pair<size_t, size_t>> out;
-  for (size_t p = 0; p + 8 <= d.size();) {
-    const size_t ln = be32(&d[p + 4]);
-    out[std::string(reinterpret_cast<const char*>(&d[p]), 4)] = {p + 8, ln};
-    p += 8 + ln;
-  }
-  return out;
-}
-struct HObj {
-  int type;
-  size_t pos, len;  // pos = the object's type byte; body at pos + 5
-};
-std::map<uint32_t, HObj> hirc(const Bytes& d) {
-  auto c = bnk_chunks(d);
-  std::map<uint32_t, HObj> objs;
-  if (!c.count("HIRC")) return objs;
-  size_t q = c["HIRC"].first;
-  const uint32_t n = be32(&d[q]);
-  q += 4;
-  for (uint32_t i = 0; i < n && q + 9 <= d.size(); ++i) {
-    const size_t ln = be32(&d[q + 1]);
-    objs[be32(&d[q + 5])] = {d[q], q, ln};
-    q += 5 + ln;
-  }
-  return objs;
-}
-struct Pck {
-  uint32_t ver;
-  Bytes head;  // the whole header
-  size_t ls, es;
-  struct Ent {
-    uint32_t id, blk, size, start, lang;
-  };
-  std::vector<Ent> banks, streams;
-};
-Pck read_pck_head(const Bytes& h) {
-  if (!magic(h, "AKPK")) fail("not a Wwise package");
-  Pck p;
-  p.head = h;
-  p.ver = be32(&h[8]);
-  p.ls = be32(&h[12]);
-  const size_t bs = be32(&h[16]), ss = be32(&h[20]);
-  p.es = be32(&h[24]);
-  size_t q = 28 + p.ls;
-  for (auto* v : {&p.banks, &p.streams}) {
-    const uint32_t n = be32(&h[q]);
-    for (uint32_t i = 0; i < n; ++i) {
-      const uint8_t* e = &h[q + 4 + 20 * i];
-      v->push_back({be32(e), be32(e + 4), be32(e + 8), be32(e + 12), be32(e + 16)});
-    }
-    q += (v == &p.banks) ? bs : ss;
-  }
-  return p;
-}
+// (fnv, bnk_chunks, hirc, Pck: k14port_io, shared with the mod merger)
 
 std::map<int, int> port_music(const std::map<uint32_t, Bytes>& pro14, const std::vector<int>& ids) {
   const uint32_t EV = 0xf4757ccf, MU = 0x9a4847cb, EV14 = 0xe85dda21;
@@ -789,8 +733,11 @@ int run(int argc, char** argv) {
 }
 }  // namespace
 
+int merge_main(int argc, char** argv);  // modmerge.cpp: the launcher's merge of the enabled mods' shared files
+
 int main(int argc, char** argv) {
   try {
+    if (argc > 1 && std::strcmp(argv[1], "--merge") == 0) return merge_main(argc, argv);
     return run(argc, argv);
   } catch (const std::exception& e) {
     say("error %s", e.what());

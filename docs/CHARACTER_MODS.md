@@ -133,6 +133,19 @@ when two mods ask for the same one (renaming `chNNN.pac`, the menu entries and t
 to (menu.pac's icon list, chEtc's DAT / PRO records, music banks) are **merged** by the launcher from each mod's own entries,
 never shipped whole, so mods do not overwrite each other. (Today k14port ships whole merged copies: fine for one mod, not for many.)
 
+**Done another way (2026-12-01): the launcher merges at PLAY.** Mods still ship whole copies, and before the game starts
+the launcher runs `libk14port.so --merge` (`game/tools/k14port/modmerge.cpp`) on the enabled mods, in load order, into
+`files/mods_merged/` (the game puts it last in `REX_MOD_OVERLAYS` when its `for.txt` lists exactly the enabled mods;
+`sig.txt` skips an unchanged merge, about 6 s otherwise on the Odin 2 Portal). Against the game's own files: pacs entry by
+entry and nested PACHs part by part (motion banks > phases > move ids, select faces by id), WAZE / PRM part 0 / PRM part 5
+(SMB) record by record; `Music.pck` object by object with the mods' streams added; `plist360*` regenerated for every pac
+the mods provide (a stale one crashed the Hardys + the 2K14 superstars 80 s in). A later mod's new move under an id an
+earlier mod's new move already has gets a free id of the same hundred (12 of the 2K14 mod's met the Hardys' moves09 ids),
+a music carrier two mods rewire moves to a carrier no profile or roster uses (the 2K14 mod's 519 / 521 -> 333 / 344), and
+`mods_merged/roster.txt` gives those superstars the new numbers (a later roster line for an id wins, `roster_mods.cpp`).
+`mods_merged/moves.txt` lists every new move id no mod declares (the 2K14 mod's 252: without a line their grapples'
+attacker part stood still, `mod_moves.cpp`), the base a WWE '13 move in the same motion banks.
+
 ### 4.3 Converter (`charport`, PC first)
 
 One tool, one **source adapter** per game generation, one **WWE '13 writer**:

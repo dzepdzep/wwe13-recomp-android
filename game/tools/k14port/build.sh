@@ -18,6 +18,7 @@ $CC -O2 -c -Imspack -w mspack/system.c -o $O/system.o
 $CC -O2 -c -I. -w -DKB2D_LIB kb2d_enc_lib.c -o $O/kb2d.o
 $CXX -O2 -std=c++17 -c -Imspack k14port_io.cpp -o $O/io.o
 $CXX -O2 -std=c++17 -c -Imspack k14port.cpp -o $O/main.o
+$CXX -O2 -std=c++17 -c -Imspack modmerge.cpp -o $O/merge.o
 $CXX $EXTRA -o "$OUT" $O/*.o -lz -lm
 rm -rf $O
 echo "built $OUT"

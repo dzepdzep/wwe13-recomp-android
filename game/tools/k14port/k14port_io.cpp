@@ -844,3 +844,63 @@ std::vector<std::string> Iso::list(const std::string& dir) {
   for (const auto& e : entries(uint32_t((o - base_) / 2048), s)) out.push_back(e.name);
   return out;
 }
+
+// ------------------------------------------------------------------------------------------------ Wwise
+uint32_t fnv(const std::string& s) {
+  uint32_t h = 2166136261u;
+  for (char c : s) {
+    h *= 16777619u;
+    h ^= uint8_t(std::tolower(uint8_t(c)));
+  }
+  return h;
+}
+std::map<std::string, std::pair<size_t, size_t>> bnk_chunks(const Bytes& d) {
+  std::map<std::string, std::pair<size_t, size_t>> out;
+  for (size_t p = 0; p + 8 <= d.size();) {
+    const size_t ln = be32(&d[p + 4]);
+    out[std::string(reinterpret_cast<const char*>(&d[p]), 4)] = {p + 8, ln};
+    p += 8 + ln;
+  }
+  return out;
+}
+std::map<uint32_t, HObj> hirc(const Bytes& d) {
+  auto c = bnk_chunks(d);
+  std::map<uint32_t, HObj> objs;
+  if (!c.count("HIRC")) return objs;
+  size_t q = c["HIRC"].first;
+  const uint32_t n = be32(&d[q]);
+  q += 4;
+  for (uint32_t i = 0; i < n && q + 9 <= d.size(); ++i) {
+    const size_t ln = be32(&d[q + 1]);
+    objs[be32(&d[q + 5])] = {d[q], q, ln};
+    q += 5 + ln;
+  }
+  return objs;
+}
+Pck read_pck_head(const Bytes& h) {
+  if (!magic(h, "AKPK")) fail("not a Wwise package");
+  Pck p;
+  p.head = h;
+  p.ver = be32(&h[8]);
+  p.ls = be32(&h[12]);
+  const size_t bs = be32(&h[16]), ss = be32(&h[20]);
+  p.es = be32(&h[24]);
+  size_t q = 28 + p.ls;
+  for (auto* v : {&p.banks, &p.streams}) {
+    const uint32_t n = be32(&h[q]);
+    for (uint32_t i = 0; i < n; ++i) {
+      const uint8_t* e = &h[q + 4 + 20 * i];
+      v->push_back({be32(e), be32(e + 4), be32(e + 8), be32(e + 12), be32(e + 16)});
+    }
+    q += (v == &p.banks) ? bs : ss;
+  }
+  return p;
+}
+Bytes read_pck_head_bytes(FILE* f) {
+  Bytes h(8);
+  std::fseek(f, 0, SEEK_SET);
+  if (std::fread(h.data(), 1, 8, f) != 8) fail("not a Wwise package");
+  h.resize(8 + be32(&h[4]));
+  if (std::fread(h.data() + 8, 1, h.size() - 8, f) != h.size() - 8) fail("Wwise package header cut short");
+  return h;
+}

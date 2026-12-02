@@ -131,9 +131,13 @@ def port_titantrons(k14_dir, out, ids, enc, w13_movies=None):
     return result
 
 
-# Parts taken from the WWE '13 template attire, not from 2K14 (as in the tested Sandow port): 0x32 (shared table),
-# 0x64 (PACH that 2K14 lacks), 0x6e (YANM animation, 2K14's is a newer version), 0x9c40 (DUMY).
-KEEP_W13 = (0x32, 0x64, 0x6e, 0x9c40)
+# Parts taken from the WWE '13 template attire, not from 2K14: 0x32 (shared table, the same in every attire of both
+# games) and 0x64 (a PACH 2K14 lacks). 0x6e (the body's YANM) and 0x9c40 (DUMY) belong to the superstar's body: the same
+# superstar's 0x6e is byte-identical in both games (ch100, ch348) and differs between superstars, so the template's made
+# every ported superstar move with the template's body (moves off and glitching, 2026-12-01). They stay the superstar's
+# own; the template's only fill in an attire that has none (36 2K14 attires lack 0x9c40).
+KEEP_W13 = (0x32, 0x64)
+OWN_OR_W13 = (0x6e, 0x9c40)
 
 
 def build_ch(k14_pac, template_pac, cid):
@@ -148,6 +152,9 @@ def build_ch(k14_pac, template_pac, cid):
         parts = dict(raw_pach(k[o:o + s]))
         for pid in KEEP_W13:
             if pid in tmpl:
+                parts[pid] = tmpl[pid]
+        for pid in OWN_OR_W13:
+            if pid not in parts and pid in tmpl:
                 parts[pid] = tmpl[pid]
         pach = pach_build([(pid, trim_bpe(b)) for pid, b in sorted(parts.items())], align=4)
         ents.append((f'000{cid}{n[-2:]}' if len(n) == 8 else n, pach))

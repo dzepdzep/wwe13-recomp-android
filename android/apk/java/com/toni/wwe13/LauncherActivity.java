@@ -281,7 +281,9 @@ public class LauncherActivity extends Activity {
         settings.addView(checkbox("Show an FPS counter in the game", prefs.getBoolean("show_fps", false),
                 c -> prefs.edit().putBoolean("show_fps", c).apply()));
         if (Features.K14) {
-            settings.addView(checkbox("2K14 renderer (beta): smoother, 60 FPS on Snapdragon 865 handhelds", prefs.getBoolean("renderer_2k14", false),
+            // On by default: the original renderer is GPU-bound on Snapdragon 865 handhelds (30 FPS entrances, 35-45 in
+            // matches on the Retroid Flip 2), this one holds 60 there. The original stays as the fallback.
+            settings.addView(checkbox("2K14 renderer: 60 FPS on Snapdragon 865 handhelds", prefs.getBoolean("renderer_2k14", true),
                     c -> prefs.edit().putBoolean("renderer_2k14", c).apply()));
             settings.addView(text("Draws the game with WWE 2K14 Recomp's renderer (by Jarrod). A few superstars may show without a body; "
                     + "turn it off if one does.", 13, DIM));
@@ -620,6 +622,16 @@ public class LauncherActivity extends Activity {
             runSync(false, this::startGame);
             return;
         }
+        if (Features.EXTRAS && !mergedBeforePlay) {
+            List<String> on = new ArrayList<>();
+            for (String n : modOrder()) if (modEnabled(n)) on.add(n);
+            File exe = new File(getApplicationInfo().nativeLibraryDir, "libk14port.so");
+            if (!on.isEmpty() && exe.exists()) {
+                mergedBeforePlay = true;
+                mergeMods(on, exe, this::startGame);
+                return;
+            }
+        }
         try {
             writeEnabledMods();
             String[] resArg = {"--resolution=720p", "--resolution=720p", "--resolution=720p", "--resolution=1080p", "--resolution=720p"};
@@ -642,7 +654,7 @@ public class LauncherActivity extends Activity {
             env.append("WWE13_PS_PROMPTS=").append(prefs.getInt("button_icons", 0) == 1 ? "1" : "").append('\n');
             env.append("WWE13_AI_KICKOUT=").append(new String[] {"", "55", "10"}[Math.max(0, Math.min(2, prefs.getInt("cpu_kickouts", 0)))]).append('\n');
             env.append("WWE13_SHOW_FPS=").append(prefs.getBoolean("show_fps", false) ? "1" : "").append('\n');
-            env.append("WWE13_RENDERER_2K14=").append(Features.K14 && prefs.getBoolean("renderer_2k14", false) ? "1" : "").append('\n');
+            env.append("WWE13_RENDERER_2K14=").append(Features.K14 && prefs.getBoolean("renderer_2k14", true) ? "1" : "").append('\n');
             write(new File(root, "env.txt"), env.toString());
 
             File drivers = new File(getFilesDir(), "drivers");
@@ -659,6 +671,78 @@ public class LauncherActivity extends Activity {
     }
 
     private boolean syncedBeforePlay = false;
+    private boolean mergedBeforePlay = false;
+
+    /**
+     * The enabled mods' shared game files merged into mods_merged (libk14port.so --merge, modmerge.cpp): mods ship whole
+     * copies of the same files (move tables, motions, select pictures, music, the pac lists), so with two the later one hid
+     * the earlier one's changes and the game read stale pac lists (a crash). Also renumbers clashing new move ids, moves
+     * clashing music to free slots, and lists new moves for the game. Quick when nothing changed (no dialog then).
+     */
+    private void mergeMods(List<String> on, File exe, Runnable then) {
+        final AlertDialog[] dlg = {null};
+        final TextView[] label = {null};
+        final ProgressBar[] bar = {null};
+        new Thread(() -> {
+            String error = null;
+            try {
+                List<String> cmd = new ArrayList<>();
+                cmd.add(exe.getAbsolutePath());
+                cmd.add("--merge");
+                cmd.add("--w13");
+                cmd.add(new File(root, "WWE 13").getAbsolutePath());
+                cmd.add("--out");
+                cmd.add(new File(root, "mods_merged").getAbsolutePath());
+                for (String n : on) cmd.add(new File(modsDir(), n).getAbsolutePath());
+                Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+                java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()));
+                String line;
+                boolean done = false;
+                while ((line = r.readLine()) != null) {
+                    if (line.startsWith("progress ")) {
+                        String[] f = line.split(" ", 3);
+                        final int pct = Integer.parseInt(f[1]);
+                        final String what = f.length > 2 ? f[2] : "";
+                        handler.post(() -> {
+                            if (dlg[0] == null) {
+                                LinearLayout box = new LinearLayout(this);
+                                box.setOrientation(LinearLayout.VERTICAL);
+                                box.setPadding(dp(20), dp(16), dp(20), dp(8));
+                                label[0] = text("", 14, TEXT);
+                                bar[0] = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+                                bar[0].setMax(100);
+                                box.addView(label[0]);
+                                box.addView(bar[0]);
+                                dlg[0] = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                                        .setTitle("Combining your mods").setView(box).setCancelable(false).create();
+                                dlg[0].show();
+                            }
+                            bar[0].setProgress(pct);
+                            label[0].setText(what);
+                        });
+                    } else if (line.startsWith("done ")) {
+                        done = true;
+                    } else if (line.startsWith("error ")) {
+                        error = line.substring(6);
+                    }
+                }
+                p.waitFor();
+                if (!done && error == null) error = "the merge stopped";
+            } catch (Exception e) {
+                error = e.getMessage();
+            }
+            final String err = error;
+            handler.post(() -> {
+                if (dlg[0] != null) dlg[0].dismiss();
+                if (err == null) {
+                    then.run();
+                } else {
+                    mergedBeforePlay = false;
+                    toastDialog("Couldn't combine the enabled mods (" + err + "). Switch one of them off in MODS, or try again.");
+                }
+            });
+        }).start();
+    }
 
     private void recordSync(SaveSync.Result r) {
         if (r.outcome == SaveSync.Outcome.NOT_SET_UP) return;

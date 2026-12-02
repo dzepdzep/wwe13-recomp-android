@@ -345,13 +345,18 @@ extern "C" __attribute__((visibility("default"))) int SDL_main(int argc, char* a
       "--vulkan_texture_load_direct_depth=true",
   };
   // Mods enabled in the launcher: mods/enabled.txt lists mod folder names in load order.
+  // Then mods_merged (the launcher's k14port --merge: the shared game files of those mods merged, their move-id / music
+  // fix-ups), last, when it was made for exactly this list (its for.txt).
   {
     std::string overlays;
-    for (auto& s : ReadLines(root / "mods" / "enabled.txt")) {
+    const auto enabled = ReadLines(root / "mods" / "enabled.txt");
+    for (auto& s : enabled) {
       if (s.find('/') != std::string::npos) continue;
       if (!overlays.empty()) overlays += ';';
       overlays += (root / "mods" / s).string();
     }
+    if (!enabled.empty() && ReadLines(root / "mods_merged" / "for.txt") == enabled)
+      overlays += ';' + (root / "mods_merged").string();
     if (!overlays.empty()) setenv("REX_MOD_OVERLAYS", overlays.c_str(), 1);
   }
   for (const char* env_name : {"env.txt", "env_user.txt"}) {

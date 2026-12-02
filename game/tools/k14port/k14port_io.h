@@ -88,6 +88,26 @@ void plist_replace(const std::string& def, const std::string& arc_in, const std:
                    const std::string& arc_out);
 bool plist_lists(const std::string& def, const std::string& pac);
 
+// Wwise (360, big-endian): event name hash, bank chunks, HIRC objects, AKPK package header
+uint32_t fnv(const std::string& s);
+std::map<std::string, std::pair<size_t, size_t>> bnk_chunks(const Bytes& d);  // tag -> (body offset, length)
+struct HObj {
+  int type;
+  size_t pos, len;  // pos = the object's type byte; body at pos + 5
+};
+std::map<uint32_t, HObj> hirc(const Bytes& d);
+struct Pck {
+  uint32_t ver;
+  Bytes head;  // the whole header
+  size_t ls, es;
+  struct Ent {
+    uint32_t id, blk, size, start, lang;
+  };
+  std::vector<Ent> banks, streams;
+};
+Pck read_pck_head(const Bytes& h);
+Bytes read_pck_head_bytes(FILE* f);  // the header of an open package (from offset 0)
+
 // Xbox 360 game disc (XDVDFS) image
 class Iso {
  public:
