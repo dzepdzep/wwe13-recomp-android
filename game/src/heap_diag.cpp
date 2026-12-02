@@ -44,6 +44,36 @@ void LogHeaps(uint8_t* base, const char* why) {
   }
 }
 
+// The largest free block of a heap, in bytes (the free list walk of LogHeaps).
+uint32_t LargestFree(uint8_t* base, uint32_t heap) {
+  const uint32_t t = PPC_LOAD_U32(kHeapTable);
+  if (!t || heap >= PPC_LOAD_U32(kHeapCount)) return 0;
+  const uint32_t s = PPC_LOAD_U32(t + heap * 36), e = PPC_LOAD_U32(t + heap * 36 + 4);
+  if (!s || e <= s) return 0;
+  const uint32_t units = (e - s) >> 4;
+  uint32_t idx = PPC_LOAD_U32(s + 8), guard = 0, largest = 0;
+  while (idx && idx < units && guard++ < 100000) {
+    const uint32_t b = s + idx * 16;
+    const uint32_t end = PPC_LOAD_U32(b) & 0x0FFFFFFF;
+    if (end > idx) largest = std::max(largest, end - idx);
+    idx = PPC_LOAD_U32(b + 8);
+  }
+  return largest * 16;
+}
+
+// Motion buffer pads (below) only when mods are loaded: the game's own motions fit its buffers, and the pads used the
+// room heap 43 keeps for the next buffer. Austin's 30-man Royal Rumble (Attitude Era) holds four 4.5 MB buffers for
+// the wrestlers in the ring; padded by 256 KB each, the next entrant's 4.5 MB did not fit and the game wrote through
+// the empty pointer (crash a few seconds in, no mods, 2026-12-01, Retroid Flip 2; reported by players). With mods, a
+// pad is also skipped when it would leave no room for another buffer of the same size.
+bool ModsLoaded() {
+  static const bool on = [] { const char* e = std::getenv("REX_MOD_OVERLAYS"); return e && *e; }();
+  return on;
+}
+bool PadFits(uint8_t* base, uint32_t heap, uint32_t bytes, uint32_t pad) {
+  return LargestFree(base, heap) >= uint64_t(bytes) * 2 + pad;
+}
+
 }  // namespace
 
 // Heap 12 holds a match's motion groups (mot0X.pac ZMVM entries, read whole: SPE0 is 9.6 MB). Moves ported from WWE 2K14
@@ -184,12 +214,14 @@ extern "C" PPC_FUNC(__imp__sub_82B17018);
 extern "C" PPC_FUNC(sub_82B173A0);
 extern "C" PPC_FUNC(sub_82B17018) {
   {  // the motion buffer's other allocation path (0x82379494, size in bytes): padded like the one in sub_82B184C0
-    static const bool pad = [] { const char* e = std::getenv("WWE13_MOTION_BUFFER_PAD"); return !e || *e != '0'; }();
+    bool pad = [] { const char* e = std::getenv("WWE13_MOTION_BUFFER_PAD"); return !e || *e != '0'; }() && ModsLoaded();
     bool in43 = false;
     if (pad && ctx.r3.u32 >= 0x40000) {
       PPCContext c = ctx;
       __imp__sub_82B16960(c, base);
       in43 = c.r3.u32 == 43;
+      const uint32_t want_pad = std::max<uint32_t>(0x40000u, g_static_arena_extra);
+      if (!PadFits(base, c.r3.u32, ctx.r3.u32, want_pad)) pad = false, g_static_arena_extra = 0;
     }
     if (pad && ctx.r3.u32 && (uint32_t(ctx.lr) == 0x82379494u || in43)) {
       const uint32_t b = ctx.r3.u32;
@@ -333,7 +365,7 @@ extern "C" PPC_FUNC(sub_828F3460) {
     const char* e = std::getenv("WWE13_STATIC_ARENA_ONLY");
     return e && *e ? std::atoi(e) : -1;
   }();
-  if (fixed && pct && ctx.r3.u32 >= 0x40000 && (only < 0 || uint32_t(only) == kind)) {
+  if (fixed && pct && ctx.r3.u32 >= 0x40000 && ModsLoaded() && (only < 0 || uint32_t(only) == kind)) {
     // (+pct%, at least 256 KB, at most 768 KB: measured use past the game's size was 0-483 KB)
     g_static_arena_extra =
         std::min<uint32_t>(0xC0000u, std::max<uint32_t>(0x40000u, uint32_t(uint64_t(ctx.r3.u32) * pct / 100)));
@@ -357,7 +389,13 @@ extern "C" PPC_FUNC(sub_82B184C0) {
   {
     static const bool pad = [] { const char* e = std::getenv("WWE13_MOTION_BUFFER_PAD"); return !e || *e != '0'; }();
     if (uint32_t(ctx.lr) == 0x823794A8u) g_static_arena_extra = 0;  // (that arena takes the unit path below)
-    if (pad && ctx.r3.u32 && uint32_t(ctx.lr) == 0x823794A8u) {
+    bool fits = false;
+    if (pad && ctx.r3.u32 && uint32_t(ctx.lr) == 0x823794A8u && ModsLoaded()) {
+      PPCContext h = ctx;
+      __imp__sub_82B16960(h, base);  // (the current heap)
+      fits = PadFits(base, h.r3.u32, ctx.r3.u32 * 16, 0x40000);
+    }
+    if (fits) {
       const uint32_t u = ctx.r3.u32;
       ctx.r3.u64 = u + 0x4000;  // (+256 KB: the mod's banks are at most 300 KB bigger)
       static int logged = 0;
