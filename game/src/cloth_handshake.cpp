@@ -94,3 +94,22 @@ extern "C" PPC_FUNC(sub_8249FBE0) {
     REXLOG_INFO("[wwe13-cloth] handshake reorder active: ClearEvent(EndCloth) before SetEvent(StartCloth)");
   }
 }
+
+// Cloth data the game's Havok cannot load: a superstar's cloth parts (attire parts 0x2328-0x2337) are Havok packfiles
+// that sub_825366E8 loads and then searches for its cloth objects (sub_8305CAC0(container, class, 0), Havok's "find
+// object by type" on the loaded root container). WWE '13 runs Havok 2011.3; cloth from WWE 2K14 (Randy Savage's
+// fringed jackets) is Havok 2012.2, the load gives no container (0), and the search read through it (crash at guest
+// 4). With no container the search now answers "not found" (0), which sub_825366E8 already handles: it skips that
+// cloth setup, and the jacket is drawn without cloth motion.
+extern "C" PPC_FUNC(__imp__sub_8305CAC0);
+extern "C" PPC_FUNC(sub_8305CAC0) {
+  if (ctx.r3.u32 == 0) {
+    static std::atomic<int> said{0};
+    if (said.fetch_add(1, std::memory_order_relaxed) < 8)
+      REXLOG_WARN("[wwe13-cloth] cloth data did not load (another Havok version?): that cloth is not simulated "
+                  "(caller {:08x})", uint32_t(ctx.lr));
+    ctx.r3.u64 = 0;
+    return;
+  }
+  __imp__sub_8305CAC0(ctx, base);
+}
