@@ -15,12 +15,14 @@
 // (CommandProcessor::SceneCrowdPush). When the command processor executes the first member's draw it adds the others
 // as instances of that draw (gpu_scene_crowd_batch): one host draw per group instead of one per member, and the game's
 // display list is shorter. The SDK stands down on its own when a list is replayed twice (scene_crowd_blocked).
+// Off with the 2K14 renderer (owner mode): see CrowdBatch below.
 
 #include <cstdlib>
 #include <cstring>
 #include <cstdint>
 #include <vector>
 
+#include <rex/cvar.h>
 #include <rex/logging.h>
 #include <rex/ppc/context.h>
 #include "rex_compat.h"
@@ -41,8 +43,16 @@ void wwe13_crowd_push(const uint32_t* first, const uint32_t* others, uint32_t co
 bool wwe13_crowd_blocked();
 
 namespace {
+// Not with the 2K14 renderer (owner mode, wwe2k14_rdr_owner): it draws from the game's own records and the SDK's command
+// processor idles there, so the members batching took out of the records were never drawn - only each group's first member
+// was, and the stands looked nearly empty (Flip 2, 2026-12-02: full stands with batching off, 60.5 fps in a 1-on-1 match).
+// That renderer instances the crowd itself (wwe2k14_rdr_members_instanced).
 bool CrowdBatch() {
   static const bool on = [] {
+    if (rex::cvar::GetFlagByName("wwe2k14_rdr_owner") == "true") {
+      REXLOG_INFO("[wwe13-crowd] batching off: the 2K14 renderer draws the crowd from the game's own records");
+      return false;
+    }
     const char* value = std::getenv("WWE13_CROWD_BATCH");
     return !(value != nullptr && std::strcmp(value, "0") == 0);
   }();
