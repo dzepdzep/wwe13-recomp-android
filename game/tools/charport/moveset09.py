@@ -95,6 +95,10 @@ def main(svr_misc, svr_etc, w13_waze, w13_etc, ptools, sid, report=None, overrid
     real_s = [i for i in S if i >= 100 and i < 500 and sum(1 for v in S[i][:104] if v in s_name) > 40]
     wpool = [collections.Counter(wn(W[i][wi]) for i in real_w if wn(W[i][wi])) for wi in range(0x120)]
     wids = [collections.Counter(W[i][wi] for i in real_w if W[i][wi] in w_name) for wi in range(0x120)]  # moves the field takes
+    # WWE '13's superstars of the ported superstar's gender (profile +4: 0x4eb9 a woman, 0x4eb6 a man; --female for a woman):
+    # the women have moves of their own a man's signatures / finishers do not take (the named overrides below)
+    female = '--female' in sys.argv
+    same_w = [i for i in real_w if (W[i][2] == 0x4eb9) == female]
     spool = [collections.Counter(sn(S[i][si]) for i in real_s if sn(S[i][si])) for si in range(248)]
     def cos(a, b):
         num = sum(a[k] * b[k] for k in a if k in b)
@@ -150,15 +154,46 @@ def main(svr_misc, svr_etc, w13_waze, w13_etc, ptools, sid, report=None, overrid
         stats[how] += 1
         lines.append('%03x <- svr %03d %-30s -> %d %s (%s)' % (wi * 2, si, n, m2, w_name[m2], how))
         patches.append('%x:%x' % (wi * 2, m2))
-    # named overrides for the slots that define a superstar (WWE '13: 0x22 / 0x24 signatures, 0x26 / 0x28 finishers, 0x3a a
-    # finisher variant; learned from CM Punk, Kofi, Cody, Sin Cara, Christian): "22=Whisper in the Wind,26=Twist of Fate"
+    # named overrides for the slots that define a superstar (WWE '13: 0x22 / 0x24 signatures, 0x26 / 0x28 finishers, 0x3a the
+    # alternate finisher; learned from CM Punk, Kofi, Cody, Sin Cara, Christian): "22=Whisper in the Wind,26=Twist of Fate".
+    # 0x2a is not a finisher copy: every WWE '13 superstar has a 60xxx move there (Rock: Samoan Drop, Christian: Atomic Drop).
+    # A name can be several moves of different kinds: "Twist of Fate" is 15592 (a move WWE '13 only has in 0x4a / 0x4c), 50296
+    # and 50336 (front grapples) and 56016. The first by id (15592) in a finisher slot was no finisher at all: the move-set
+    # editor showed NONE (Flip 2, 2026-12-02). So the move must be of a kind the slot holds: its id thousand among the ones
+    # WWE '13's superstars have in that slot (or its group: 0x26 / 0x28 finishers, 0x22 / 0x24 signatures), twice at
+    # least. Of those: the one named exactly ("Twist of Fate 1"), then one the superstar's own moveset already uses, then one
+    # WWE '13's superstars have in the slot group,
+    # then the most common id thousand there, then the lowest id.
+    # (0x3a is a group of its own: it takes grapples only, Jeff's Swanton Bomb showed NONE there but fine in 0x28)
+    groups = ((0x26, 0x28), (0x22, 0x24))
+    # (not a move only the other gender's superstars have anywhere in their move-sets: "Twist of Fate 2" is Lita's, a man's
+    # finisher slots showed NONE with it on the Hardys; Twist of Fate 1 is the men's. Flip 2, 2026-12-02)
+    other = collections.Counter(m for i in real_w if i not in same_w for m in W[i][:0x120])
+    mine = collections.Counter(m for i in same_w for m in W[i][:0x120])
+    other_only = {m for m in other if m not in mine}
+    own_ids = {int(p.split(':')[1], 16) for p in patches}
+    def slot_move(off, name):
+        group = next((g for g in groups if off in g), (off,))
+        seen = collections.Counter()
+        for o in group:
+            seen.update(W[i][o // 2] for i in same_w if W[i][o // 2] in w_name)
+        kinds = collections.Counter()
+        for m, c in seen.items():
+            kinds[m // 1000] += c
+        want = name.strip().lower()
+        cands = [m for m, n in w_name.items() if n.lower() == want or base_name(n) == base_name(want)]
+        ok = [m for m in cands if kinds[m // 1000] >= 2 and m not in other_only]
+        if not ok:
+            return None, cands
+        return min(ok, key=lambda m: (w_name[m].lower() != want, m not in own_ids, -seen[m], -kinds[m // 1000], m)), cands
     for spec in (overrides or '').split(','):
         if '=' not in spec:
             continue
         off, name = spec.split('=', 1)
-        mid = w_by_name.get(name.strip().lower()) or w_by_name.get(base_name(name))
+        mid, cands = slot_move(int(off, 16), name)
         if not mid:
-            lines.append('override %s: "%s" NOT IN WWE 13' % (off, name))
+            lines.append('override %s: "%s" %s' % (off, name, 'NOT A MOVE THIS SLOT TAKES (%s)' % ', '.join(
+                '%d %s' % (m, w_name[m]) for m in sorted(cands)) if cands else 'NOT IN WWE 13'))
             continue
         patches = [p for p in patches if p.split(':')[0] != off.lower()] + ['%s:%x' % (off.lower(), mid)]
         lines.append('override %s = %d %s' % (off, mid, w_name[mid]))

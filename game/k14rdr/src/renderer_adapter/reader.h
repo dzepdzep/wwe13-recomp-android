@@ -36,6 +36,7 @@
 #include <thread>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #if defined(_M_X64) || defined(__x86_64__)
 #include <emmintrin.h>
 #if defined(_MSC_VER)
@@ -849,6 +850,7 @@ struct Image {
   bool gpu_newer = false;         // S100: a copy wrote it since its memory was last written back (OnTextureLock)
   bool watched = false;           // S100 speed: its pages are write-watched since its last read (EnsureContent)
   uint32_t watch_pages[2][2] = {};  // first and last 4 KB page of its base level and mip block (first > last: none)
+  uint32_t read_seq = 0;          // WWE '13: g_write_seq when it was last read (EnsureContent); a page of it with a newer g_page_seq was written since
   bool dest_watched = false;      // S100 (L26 both ways): a copy destination whose pages are watched since the copy (WatchCopyDest)
   uint32_t dest_pages[2][2] = {};  // those pages (first > last: none)
   bool packed = false;            // S100: an attire's final texture filled on the GPU from the build's atlas (OnAttirePacked), not from memory
@@ -2697,6 +2699,10 @@ inline std::atomic<uint64_t> g_notified_pages_geo[(kPhysBytes >> 12) / 64];
 REXCVAR_DECLARE(bool, wwe2k14_rdr_page_watch);
 REXCVAR_DECLARE(bool, wwe2k14_rdr_debug_notify_verify);
 inline bool PageWatchOn() { return REXCVAR_GET(wwe2k14_rdr_page_watch) || REXCVAR_GET(wwe2k14_rdr_debug_notify_verify); }
+// WWE '13 (src/k14_cvars.cpp): the texture paths (EnsureContent, WatchCopyDest) protect their pages without the geometry's.
+REXCVAR_DECLARE(bool, wwe2k14_rdr_page_watch_textures);
+REXCVAR_DECLARE(bool, wwe2k14_rdr_watch_sample_check);
+inline bool TexturePageWatchOn() { return PageWatchOn() || REXCVAR_GET(wwe2k14_rdr_page_watch_textures); }
 
 template <class Op>
 inline void ForPageMasks(uint32_t first_page, uint32_t last_page, Op op) {
@@ -2706,13 +2712,42 @@ inline void ForPageMasks(uint32_t first_page, uint32_t last_page, Op op) {
     p += n;
   }
 }
+// WWE '13 diagnosis (2026-12-02, the select screen's stale renders): write callbacks, texture protects, texture reads after a write mark,
+// texture reads skipped as unchanged; logged every 5 s by EnsureContent while WWE13_TEX_WATCH_LOG is set.
+inline std::atomic<uint64_t> g_twd_callbacks{0}, g_twd_protects{0}, g_twd_reread{0}, g_twd_skip{0}, g_twd_first{0}, g_twd_missed{0};
+// WWE '13 (2026-12-02): per-page write sequence numbers for the texture reads. g_written_pages is one bit per page shared by every image,
+// and each image's read clears the bits of its pages: an image that shares pages with another (a full-screen picture and the superstar
+// renders loaded into the same memory later, or two neighbours inside one 64 KB mark) lost the mark when the other read first, and was
+// never read again (the select screen's renders: the last superstar, the legal screens, blanks). With a number per page, each image
+// compares against its own last read (Image::read_seq) and nobody clears anything.
+inline std::atomic<uint32_t> g_write_seq{0};
+inline std::atomic<uint32_t> g_page_seq[kPhysBytes >> 12];
+// Host writers' reports only (OnHostWrite): the copy destinations' test (CopyDestCpuWritten) without the texture page watch. Their
+// pages' write faults (64 KB marks around any watched texture's write) made the crowd's and the lighting's GPU copies count as
+// CPU-written minutes into a match: read back from memory, they drew black (2026-12-02).
+inline std::atomic<uint32_t> g_host_page_seq[kPhysBytes >> 12];
+inline void StampPages(uint32_t first_page, uint32_t last_page, std::atomic<uint32_t>* also = nullptr) {
+  const uint32_t seq = g_write_seq.fetch_add(1, std::memory_order_relaxed) + 1;
+  for (uint32_t p = first_page; p <= last_page; ++p) {
+    g_page_seq[p].store(seq, std::memory_order_relaxed);
+    if (also) also[p].store(seq, std::memory_order_relaxed);
+  }
+}
+inline bool PagesNewer(uint32_t first_page, uint32_t last_page, uint32_t seq, const std::atomic<uint32_t>* page_seq = g_page_seq) {
+  for (uint32_t p = first_page; p <= last_page; ++p) {
+    if (int32_t(page_seq[p].load(std::memory_order_relaxed) - seq) > 0) return true;
+  }
+  return false;
+}
 inline std::pair<uint32_t, uint32_t> OnPhysicalWrite(void*, uint32_t start, uint32_t length, bool exact_range) {
+  g_twd_callbacks.fetch_add(1, std::memory_order_relaxed);
   if (!length || start >= kPhysBytes) return {0u, UINT32_MAX};
   uint32_t first = start, last = uint32_t(std::min<uint64_t>(uint64_t(start) + length - 1, kPhysBytes - 1));
   if (!exact_range) {
     first &= ~0xFFFFu;
     last = std::min<uint32_t>(last | 0xFFFFu, kPhysBytes - 1);
   }
+  StampPages(first >> 12, last >> 12);  // the whole range the SDK unwatches: later writes there no longer fault
   ForPageMasks(first >> 12, last >> 12, [](uint32_t word, uint64_t mask) {
     g_written_pages[word].fetch_or(mask, std::memory_order_relaxed);
     g_written_pages_geo[word].fetch_or(mask, std::memory_order_relaxed);
@@ -2727,6 +2762,7 @@ inline void OnHostWrite(uint32_t addr, uint32_t length) {
   const uint32_t phys = wwe2k14::guest_view::ToPhysical(addr);
   if (phys >= kPhysBytes) return;
   const uint32_t last = uint32_t(std::min<uint64_t>(uint64_t(phys) + length - 1, kPhysBytes - 1));
+  StampPages(phys >> 12, last >> 12, g_host_page_seq);  // WWE '13: the texture reads' per-page numbers (and the copy destinations')
   if (wwe2k14::upd_lean::On(wwe2k14::upd_lean::kMarks)) {   // S102 U2 (R22 cut 2): same written marks; the census-only notified marks only while a census is on
     wwe2k14::upd_lean::MarkPagesLean(g_written_pages, g_written_pages_geo, g_notified_pages, g_notified_pages_geo, phys >> 12, last >> 12, wwe2k14::upd_lean::g_census.load(std::memory_order_relaxed));
     return;
@@ -3015,7 +3051,7 @@ inline void WatchCopyDest(Image& img, const uint32_t w[6]) {
     pages[r][1] = range[r][1] ? uint32_t((uint64_t(range[r][0]) + range[r][1] - 1) >> 12) : 0;
     if (!range[r][1]) pages[r][0] = 1;  // empty: first > last
   }
-  const bool protect = PageWatchOn();
+  const bool protect = PageWatchOn();  // (WWE '13: not the textures-only watch: see g_host_page_seq)
   if (protect && !g_write_watch) g_write_watch = REX_KERNEL_MEMORY()->RegisterPhysicalMemoryInvalidationCallback(&OnPhysicalWrite, nullptr);
   for (uint32_t r = 0; r < 2; ++r) {
     if (pages[r][0] > pages[r][1]) continue;
@@ -3024,12 +3060,25 @@ inline void WatchCopyDest(Image& img, const uint32_t w[6]) {
   }
   std::memcpy(img.dest_pages, pages, sizeof(pages));
   img.dest_watched = true;
+  img.read_seq = g_write_seq.load(std::memory_order_relaxed);  // WWE '13: the copy's moment (CopyDestCpuWritten)
   if (range[0][1]) g_copy_dest_by_page[range[0][0] >> 12] = uint32_t(&img - g_reg.images.data()) + 1;  // the coherence census (ById's id)
 }
 inline bool CopyDestCpuWritten(const Image& img) {
   if (!img.dest_watched) return false;
   for (uint32_t r = 0; r < 2; ++r) {
-    if (img.dest_pages[r][0] <= img.dest_pages[r][1] && AnyWritten(img.dest_pages[r][0], img.dest_pages[r][1])) return true;
+    if (img.dest_pages[r][0] <= img.dest_pages[r][1] && PagesNewer(img.dest_pages[r][0], img.dest_pages[r][1], img.read_seq, PageWatchOn() ? g_page_seq : g_host_page_seq)) return true;
+  }
+  if (!PageWatchOn()) {  // WWE '13 diagnosis: a copy the texture page watch's faults alone would have sent back to memory (kept as a copy)
+    for (uint32_t r = 0; r < 2; ++r) {
+      if (img.dest_pages[r][0] <= img.dest_pages[r][1] && PagesNewer(img.dest_pages[r][0], img.dest_pages[r][1], img.read_seq)) {
+        static std::unordered_set<const Image*> seen;
+        if (seen.size() < 64 && seen.insert(&img).second)
+          REXLOG_WARN("[rdr][copy_dest] image {}x{} fmt {} pages {:05X}-{:05X}: a write fault near it at guest frame {}, kept as the GPU's copy",
+                      img.rec.width, img.rec.height, BaseFormat(img.game_format), img.dest_pages[r][0], img.dest_pages[r][1],
+                      wwe2k14::g_guest_frame.load(std::memory_order_relaxed));
+        break;
+      }
+    }
   }
   return false;
 }
@@ -3046,6 +3095,13 @@ inline void EnsureContent(uint32_t id, const uint32_t w[6]) {
     }
     // The CPU wrote it after the copy (L26): a texture from memory again.
     Note("copy_destination_rewritten_by_cpu");
+    static int logged = 0;  // WWE '13 (2026-12-02, the Flip 2's black crowd and lighting minutes into a match): which copies, when
+    if (logged < 64) {
+      ++logged;
+      REXLOG_WARN("[rdr][copy_dest] image {} {}x{} fmt {} @{:08X} back to memory at guest frame {} ({})", id, img.rec.width, img.rec.height,
+                  BaseFormat(img.game_format), w[1] & 0xFFFFF000u, wwe2k14::g_guest_frame.load(std::memory_order_relaxed),
+                  img.flushed ? "a flush named it" : "a host write report");
+    }
     img.copy_dest = false;
     img.gpu_newer = false;
     img.dest_watched = false;
@@ -3089,7 +3145,7 @@ inline void EnsureContent(uint32_t id, const uint32_t w[6]) {
     }
     img.watched = false;
   } else if (watch) {
-    const bool protect = PageWatchOn();
+    const bool protect = TexturePageWatchOn();
     if (protect && !g_write_watch) g_write_watch = REX_KERNEL_MEMORY()->RegisterPhysicalMemoryInvalidationCallback(&OnPhysicalWrite, nullptr);
     uint32_t pages[2][2];
     for (uint32_t r = 0; r < 2; ++r) {
@@ -3100,9 +3156,42 @@ inline void EnsureContent(uint32_t id, const uint32_t w[6]) {
     const bool same_pages = img.watched && std::memcmp(pages, img.watch_pages, sizeof(pages)) == 0;
     bool written = false;
     for (uint32_t r = 0; r < 2; ++r) {
-      if (pages[r][0] <= pages[r][1]) written |= AnyWritten(pages[r][0], pages[r][1]);
+      // WWE '13: this image's own last read against the pages' write numbers (not the shared bits another image's read clears)
+      if (pages[r][0] <= pages[r][1]) written |= PagesNewer(pages[r][0], pages[r][1], img.read_seq);
     }
-    if (img.content_written && !img.flushed && same_pages && !written && !debug_full) return;  // no CPU write since the last read
+    // WWE '13 (2026-12-02): the page watch alone misses some of the select screen's render loads (a write that never faulted: the
+    // stale-picture frames stay with every per-page fix); a sample of the bytes (SampleTexture, 80 words) is checked as well.
+    const bool sample_check = REXCVAR_GET(wwe2k14_rdr_watch_sample_check);
+    const uint64_t sample = sample_check ? SampleTexture(w) : 0;
+    if (img.content_written && !img.flushed && same_pages && !written && !debug_full) {
+      if (!sample_check || sample == img.content_sample) {
+        g_twd_skip.fetch_add(1, std::memory_order_relaxed);
+        return;  // no CPU write since the last read
+      }
+      g_twd_missed.fetch_add(1, std::memory_order_relaxed);
+    }
+    if (img.content_written) {
+      // WWE '13 (2026-12-02): the Flip 2's arena crowd and lights went black minutes into a match; name every texture read again
+      static std::atomic<uint32_t> logged{0};
+      if (logged.fetch_add(1, std::memory_order_relaxed) < 400)
+        REXLOG_WARN("[rdr][texwatch] image {} {}x{} fmt {} @{:08X} read again at guest frame {} ({})", id, img.rec.width, img.rec.height,
+                    BaseFormat(img.game_format), w[1] & 0xFFFFF000u, wwe2k14::g_guest_frame.load(std::memory_order_relaxed),
+                    !same_pages ? "pages moved" : written ? "a write near it" : img.flushed ? "a flush named it" : debug_full ? "debug" : "sample changed");
+    }
+    img.content_sample = sample;
+    (img.content_written ? g_twd_reread : g_twd_first).fetch_add(1, std::memory_order_relaxed);
+    if (protect) g_twd_protects.fetch_add(1, std::memory_order_relaxed);
+    img.read_seq = g_write_seq.load(std::memory_order_relaxed);  // before the protect and the read: a write after either is newer
+    static const bool twd_log = ::getenv("WWE13_TEX_WATCH_LOG") != nullptr;
+    if (twd_log) {
+      static auto last = std::chrono::steady_clock::now();
+      const auto now = std::chrono::steady_clock::now();
+      if (now - last > std::chrono::seconds(5)) {
+        last = now;
+        REXLOG_INFO("[rdr][texwatch] write callbacks {}, texture reads: first {}, again after a write {}, skipped unchanged {}, protects {}, changed without a write fault {}",
+                    g_twd_callbacks.load(), g_twd_first.load(), g_twd_reread.load(), g_twd_skip.load(), g_twd_protects.load(), g_twd_missed.load());
+      }
+    }
     // E2 census: a host writer reported these bytes (as against the page watch alone).
     img.read_notified = false;
     for (uint32_t r = 0; r < 2; ++r) {

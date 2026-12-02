@@ -718,6 +718,13 @@ int run(int argc, char** argv) {
       const Bytes d = unpack_any(dat14.at(uint32_t(cid)));
       for (auto& [wo, ko] : stat_bytes)
         if (size_t(ko) < d.size() && seen[wo].count(d[ko])) stats += (stats.empty() ? "" : ",") + hexs(wo - 4) + ":" + hexs(d[ko]);
+      // brand, 4 bytes (record 0x1c-0x1f <- 2K14 DAT 0x6c-0x6f, the same codes: 0 Raw, 1 SmackDown, 4 Legend, 5 Attitude
+      // Era / retro; learned from the superstars both games have). Without it every ported star kept the copied
+      // superstar's (Del Rio's SmackDown).
+      if (d.size() > 0x6f)
+        for (int b = 0; b < 4; ++b)
+          if (d[0x6c + b] <= 1 || d[0x6c + b] == 4 || d[0x6c + b] == 5)
+            stats += std::string(stats.empty() ? "" : ",") + hexs(0x1c + b) + ":" + hexs(d[0x6c + b]);
       if (d.size() > 0x18) {
         const unsigned wt = le16(&d[0x16]);
         if (wt > 0 && wt < 0x4000) stats += std::string(stats.empty() ? "" : ",") + "30:" + hexs(int(wt >> 8)) + ",31:" + hexs(int(wt & 0xff));

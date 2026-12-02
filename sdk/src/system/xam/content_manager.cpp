@@ -114,7 +114,11 @@ std::string XuidDirName(const std::filesystem::path& root, uint64_t xuid) {
   static std::once_flag once;
   std::call_once(once, [&] {
     std::error_code ec;
-    const auto src = root / s, dst = root / (s + "_TRAINING");
+    // WWE13_TRAINING_FROM=<folder name under userdata>: copy that folder instead (testing with another save, e.g. one
+    // with created superstars, without putting it in place of the player's own).
+    const char* from = std::getenv("WWE13_TRAINING_FROM");
+    const bool from_ok = from && *from && !std::strchr(from, '/') && !std::strchr(from, '\\') && std::strcmp(from, "..") != 0;
+    const auto src = root / (from_ok ? std::string(from) : s), dst = root / (s + "_TRAINING");
     std::filesystem::remove_all(dst, ec);
     if (std::filesystem::exists(src, ec))
       std::filesystem::copy(src, dst, std::filesystem::copy_options::recursive, ec);

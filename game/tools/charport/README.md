@@ -10,7 +10,7 @@ game, WWE '13 template / record base, per superstar id, names, attires, finisher
         -wwe13 "E:\...\charport\wwe13_game" -ptools "E:\...\ptools6" -work "E:\...\charport" -zip
 
 `-wwe13` is a WWE '13 game folder laid out like the device's `WWE 13` (it needs `pac/ch/ch<template>.pac`, `pac/ch/chEtc.pac`,
-`pac/menu/menuHD.pac`, `pac/menu/mvMot.pac`, `pac/misc.pac`, `pac/mot06.pac`, `pac/m3.pac`, `sound/Music.pck`, `plist360*.def/.arc`; `-tu` a title-update folder that wins over it).
+`pac/menu/menuHD.pac`, `pac/menu/mvMot.pac`, `pac/misc.pac`, `pac/mot06.pac`, `pac/m3.pac`, `pac/sound.pac`, `sound/Music.pck`, `plist360*.def/.arc`; `-tu` a title-update folder that wins over it).
 The work folder caches the source files read from the disc and the WWE '13 unpacks; `<work>/renders/<name>_<id>/` holds the
 select pictures as PNGs (written on the first run; edit them and run again). Output: `<work>/out/<mod>/` (or `-out`), ready
 for the device's `mods/` folder. Hardys, 2026-11-30: 3 minutes from a fresh work folder, output identical to the step-by-step
@@ -33,6 +33,7 @@ The steps, each also usable on its own:
 | `svrmot09.py` | Reads SvR 2009 motions (`pac/m.pac` blocks): per-bone keys of the 21 animated bones + root positions. `svrmot09.py <block> [motion id]` lists them. |
 | `taunt09.py` | SvR 2009 taunts -> new WWE '13 taunt moves (motion retargeted onto the WWE '13 skeleton + copies of a WWE '13 taunt's move records), nothing replaced: `taunt09.py <m.pac> <SvR body JBOY> <WWE '13 body JBOY> <WWE '13 dir> <out dir> <SvR id>:<new id or auto>:<name> ...`. Also writes the move-set editor's preview script for each new id (`pac/menu/mvMot.pac`); new taunts play in the editor (docs/CHARACTER_MODS.md section 9). |
 | `moves09.py` | SvR 2009 moves WWE '13 lacks -> new WWE '13 moves (a copy of a WWE '13 move - the base - under a free id with the SvR motion, in every motion group the base is in; move database, move record, preview script, `moves.txt` for the runtime), nothing replaced: `moves09.py <m.pac> <SvR body> <WWE '13 body> <pac dirs> <out> <SvR id>:<base id>:<new id or auto>:<name> ...`. charport runs it for the moves `moveset09.py` lists as "new" (docs/CHARACTER_MODS.md section 9). |
+| `commentary.py` | Commentary for the new moves: each gets its base move's rows in `pac/sound.pac` (the moves' commentary groups, and the base's named call where the base's name word is in the new name): `commentary.py <game sound.pac> <waze.bin> <moves.txt> <out sound.pac> [--named=ID,...] [--no-named=ID,...]`. charport runs it after `moves09.py` (spec: `"commentary": false`, `"commentary_named"`, `"commentary_no_named"`). |
 
 SvR 2009 findings (2026-11-30): Jeff Hardy = id 111 (`ch111.pac`, attires 6F02 ring / 6F04 entrance), Matt Hardy = id 112
 (`ch112.pac`, 7002). See `docs/CHARACTER_MODS.md` section 6.

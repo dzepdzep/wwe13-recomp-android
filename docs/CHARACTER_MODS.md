@@ -263,9 +263,23 @@ What made it work (in order of the bugs found on the device):
   2026-11-30 (later): every WWE '13 field gets one of the superstar's own SvR moves that WWE '13's superstars have in that same
   field (same move family, else a WWE '13 move sharing half its name words; never in/out, front/back... opposites), so the
   game always takes it there: Jeff 179, Matt 184 of the 226 fields WWE '13 uses (was 66 / 72). The rest keep the record base's
-  (Christian's), including the taunts (SvR's are the superstar's own animations, WWE '13 has none of them). 0x2a and 0x3a hold a
-  copy of the finisher in most WWE '13 movesets. SvR's DAT names are scrambled for many superstars, but both games share ids
-  (104 Jericho, 123 Rey, 139 Cena...). Flip 2: a full match, Jeff wins by pinfall, no glitches seen.
+  (Christian's), including the taunts (SvR's are the superstar's own animations, WWE '13 has none of them). SvR's DAT names
+  are scrambled for many superstars, but both games share ids (104 Jericho, 123 Rey, 139 Cena...). Flip 2: a full match, Jeff
+  wins by pinfall, no glitches seen.
+- 2026-12-02, the Hardys' finishers showed NONE in the move-set editor: the spec's "Twist of Fate" was the first move by that
+  name, 15592, a kind WWE '13 only has in 0x4a / 0x4c. Now a named move must be of a kind the slot takes (0x22 / 0x24
+  signatures, 0x26 / 0x28 finishers, 0x3a the alternate finisher: grapples only, Jeff's Swanton Bomb showed NONE there), an
+  exact name wins ("Twist of Fate 1"), and a move only the other gender's superstars have is left out (profile +4: 0x4eb9 a
+  woman; "Twist of Fate 2" is Lita's). 0x2a is not a finisher copy (every WWE '13 superstar has a 60xxx move there).
+  A save made with the earlier build kept the bad moves (only fields still equal to the copied superstar's are replaced), so
+  the spec's per-superstar "was" lists them and roster.txt ends the moveset with "~off:value" entries: a save field holding
+  one gets the new value (a player's own change is kept; an older app build stops reading at the "~"). Flip 2: Jeff Twist of
+  Fate 1 / Swanton Bomb / Twist of Fate 1, Matt Twist of Fate 1 in all three, signatures unchanged.
+- Brand (2026-12-02): runtime record 0x1c-0x1f, the same code in all 4 bytes: 0 Raw, 1 SmackDown, 4 Legend (Edge, JBL,
+  Nash), 5 Attitude Era. Every ported star showed the copied superstar's SmackDown. The spec's "brand" (per superstar or
+  for the mod; the Hardys: legend) goes in roster.txt field 10; k14port takes 2K14's own (DAT 0x6c-0x6f, the same codes:
+  Hogan / Andre Legend, the Shield Raw, Sandow / Cesaro SmackDown, the retro versions Attitude Era). A 2K14 port made
+  before this needs porting again for it. Flip 2: the select screen's superstar info shows each one's logo.
 
 Left:
 1. Done (2026-11-30, Flip 2): own entrance music and titantron. SvR 2009 music id (profile u16 114; 111 Jeff, 112 Matt)
@@ -421,6 +435,12 @@ not get into the moveset (not his taunts):
 - Free field: not one holding a move by its own name, a named finisher / signature, or another new move.
 - charport runs moves09 once for all superstars on top of the taunts' pacs, puts the new ids in the fields, adds the
   changed motion pacs to plist360 and writes moves.txt.
+- Commentary (charport/commentary.py, 2026-12-02): the commentators know a move only from pac/sound.pac's part 300, so a
+  new id was silent. Each new move gets its base's row of entry 17 (the commentary groups: generic calls for its kind),
+  and the base's superstar-0 rows of entry 12 list 41 (the move's name said out loud) only where the base's last name
+  word is in the new name (Neckbreaker 8 -> Extreme Neckbreaker Drop yes; Half Nelson Suplex 1 -> Full Nelson Face
+  Buster no). Hardys: 21 of 23 get calls, 4 also the named call (Slide In's base and Jump Spin Back Kick's id have none).
+  The pac grows by about 1 KB unpacked; charport adds it to plist360.
 - Moves with no free field of their kind stay out (the field holds an exact SvR move already), e.g. Matt's Belly Stomp,
   SS Boston Crab, Diving Moonsault 1; Jeff's Extreme Twist of Fate, Dragonrana Pin.
 - Hardys build (2026-12-01): 23 new moves (Jeff 12, Matt 11) and 8 WWE '13 moves placed as they are. Left out: SS

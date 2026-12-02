@@ -227,8 +227,14 @@ def main():
             os.remove(yuv)
         name = s['name'] + (" '" + year if year else '')
         short = s['short'] + (" '" + year if year else '')
-        lines.append([cid, base, name, short, s.get('dsbd', ''), tron, song, s.get('entrance', ''), moves,
-                      spec.get('body_size', '')])
+        # brand (record 0x1c-0x1f, 4 bytes alike): 0 Raw, 1 SmackDown, 4 Legend, 5 Attitude Era; without it the copied
+        # superstar's (Christian's SmackDown)
+        brands = {'raw': 0, 'smackdown': 1, 'legend': 4, 'attitude era': 5}
+        brand = s.get('brand', spec.get('brand'))
+        rec = [r for r in (spec.get('body_size', ''),) if r]
+        if brand is not None:
+            rec += ['%x:%x' % (0x1c + k, brands[brand.lower()]) for k in range(4)]
+        lines.append([cid, base, name, short, s.get('dsbd', ''), tron, song, s.get('entrance', ''), moves, ','.join(rec)])
 
     # ---- taunts: each superstar's own SvR taunts (profile fields 5-8) as new WWE '13 moves, in his taunt fields 0xb-0xe;
     # nothing of the game's is replaced (taunt09.py: free ids from 37420, copies of Christian 1's records, and the
@@ -308,6 +314,19 @@ def main():
                 rel = os.path.relpath(ln[6:].strip(), mod).replace(os.sep, '/')
                 if rel.startswith('pac/') and rel not in shared:
                     shared.append(rel)
+        # commentary: each new move gets its base's calls in pac/sound.pac (commentary.py; the base's name said out loud only
+        # where it fits the new name). "commentary": false in the spec leaves sound.pac alone; "commentary_named" /
+        # "commentary_no_named" list new move ids to force the named call on or off.
+        mtxt = os.path.join(mod, 'moves.txt')
+        if spec.get('commentary', True) and os.path.exists(mtxt):
+            say('commentary')
+            extra = ['--named=' + ','.join(map(str, spec.get('commentary_named', [])))] if spec.get('commentary_named') else []
+            extra += ['--no-named=' + ','.join(map(str, spec.get('commentary_no_named', [])))] if spec.get('commentary_no_named') else []
+            for ln in py('commentary.py', g13.path('pac/sound.pac'), waze, mtxt, os.path.join(mod, 'pac/sound.pac'), *extra).split('\n'):
+                if ln.startswith('commentary '):
+                    say('  ' + ln[len('commentary '):])
+            if 'pac/sound.pac' not in shared:
+                shared.append('pac/sound.pac')
 
     # ---- shared files: menuHD, plist360, music package, roster
     say('select screen pictures (menuHD)')
@@ -334,6 +353,12 @@ def main():
             if ln.strip():
                 f, n = ln.split()
                 nums[f] = n
+    # values an earlier build of the mod put in a field ("was" in the spec): a save that still has one gets the new value
+    # (roster_mods.cpp; "~off:value" at the end of the moveset, where a build before that stops reading)
+    for i, s in enumerate(stars):
+        was = [w for w in s.get('was', '').split(',') if ':' in w]
+        if was:
+            lines[i][8] = ','.join([lines[i][8]] + ['~' + w.strip().lower() for w in was])
     with open(os.path.join(mod, 'roster.txt'), 'w') as f:
         f.write('# %s: converted by game/tools/charport/charport.py from %s. Record base %d, model template %d.\n'
                 '# id|copy|name|short|DSBD(hex)|titantron|music|entrance|moveset|record bytes\n' % (

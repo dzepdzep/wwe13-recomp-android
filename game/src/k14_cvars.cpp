@@ -325,6 +325,19 @@ namespace wwe2k14::rdr_reader {
 REXCVAR_DEFINE_BOOL(wwe2k14_rdr_page_watch, false, "wwe2k14",
                     "Session 100 (strip-360 E2 / E3): also protect the pages of textures and geometry the reader read (the SDK's write "
                     "faults); off: their changes come from the game's own flush calls and the host writers' reports only");
+// WWE '13 (2026-12-02): nothing reports WWE '13's file reads or its LZX / BPE decoders to the reader (HANDOFF.md, the Undertaker coat
+// entry), so a picture loaded into texture memory the reader had read before kept the old bytes: the select screen's renders of mod and DLC
+// superstars drew the legal / online notice screens or the last superstar. Textures only: their pages are rarely written after a load
+// (geometry's are rewritten every frame, which is what made the full page watch cost frames).
+REXCVAR_DEFINE_BOOL(wwe2k14_rdr_page_watch_textures, true, "wwe2k14",
+                    "WWE '13: protect the pages of the textures the reader read (the SDK's write faults), as wwe2k14_rdr_page_watch does "
+                    "for textures and geometry; a CPU write (file read, decoder, game code) makes the texture read again. false = flushes and "
+                    "host writers' reports only (the select screen's stale renders)");
+// WWE '13 (2026-12-02): the page watch still missed some render loads on the select screen (2 of 87 browse frames stale), so a texture with
+// no write fault is skipped only when a sample of its bytes (SampleTexture, 80 words) is unchanged too.
+REXCVAR_DEFINE_BOOL(wwe2k14_rdr_watch_sample_check, true, "wwe2k14",
+                    "WWE '13: with the texture page watch, also compare a sample of each texture's bytes before skipping it as unchanged "
+                    "(writes that never faulted: the select screen's stale renders); false = the page watch alone");
 }
 //# wwe2k14_rdr_particles_ours
 REXCVAR_DEFINE_BOOL(wwe2k14_rdr_particles_ours, false, "wwe2k14",

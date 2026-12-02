@@ -284,6 +284,11 @@ class Binder {
   int ord_plant = 0;
   uint64_t ord_view_frames = 0, ord_view_dropped_runs = 0;   // census: lasting binds whose scans ran over the full view, and the keyed runs they did not learn
 
+  static bool SameImageRecord(const ImageRecord& a, const ImageRecord& b) {
+    return a.id == b.id && a.width == b.width && a.height == b.height && a.depth == b.depth && a.mips == b.mips && a.layers == b.layers && a.format == b.format &&
+           a.kind == b.kind && a.usage == b.usage && a.source == b.source && a.flags == b.flags && a.game_format == b.game_format && a.role == b.role &&
+           a.role_flags == b.role_flags;
+  }
   template <class Source>
   void CreateImages(const Source& capture) { SyncImages(capture); }
 
@@ -305,10 +310,31 @@ class Binder {
     for (size_t r = 0; r < records.size(); ++r) {
       const ImageRecord& record = records[r];
       if (!record.id || record.id >= image_ids_.size()) continue;
-      if (r < synced_records_.size() && std::memcmp(&synced_records_[r], &record, sizeof(ImageRecord)) == 0) continue;  // unchanged
+      // WWE '13 (2026-12-02): unchanged = the same fields as this id's record last time. The old test (memcmp at the same index) also
+      // compared the padding bytes after `pad`, which are not always zero: unchanged images were destroyed and made again empty, up to
+      // every frame (the Flip 2's arena crowd and lights went black minutes into a match, with a new framebuffer almost every frame).
+      if (const auto prev = rec_index_.find(record.id); prev != rec_index_.end() && prev->second < synced_records_.size() && SameImageRecord(synced_records_[prev->second], record)) continue;  // unchanged
       DropShadowsOurs(record.id);  // lane 123: a changed record: our shadow image is made again when next needed
       tex_alpha_.Erase(record.id);  // S102 C4 (review F2 / F12): a changed record (format, size, usage, flags) invalidates the scan
-      if (image_ids_[record.id] != rdr::kNoImage) renderer_.DestroyImage(image_ids_[record.id]);  // changed (usage gained later): made again
+      if (image_ids_[record.id] != rdr::kNoImage) {
+        // WWE '13 (2026-12-02): the Flip 2's crowd and arena lights went black minutes into a match, with a new framebuffer and texture set
+        // almost every frame from then on; name the images made again and again (counts 1-3, then powers of two), and what changed
+        static std::unordered_map<uint32_t, uint32_t> remade;
+        static uint32_t lines = 0;
+        const uint32_t n = ++remade[record.id];
+        if (lines < 400 && (n <= 3 || (n & (n - 1)) == 0)) {
+          ++lines;
+          const auto old_it = rec_index_.find(record.id);
+          const ImageRecord* old = old_it != rec_index_.end() && old_it->second < synced_records_.size() ? &synced_records_[old_it->second] : nullptr;
+          rdr::Log("[bind][remade] image %u made again (%u times): %ux%ux%u fmt %u game fmt %02X kind %u usage %02X source %u flags %02X mips %u layers %u role %u/%02X; was %ux%ux%u fmt %u game fmt %02X kind %u usage %02X source %u flags %02X mips %u layers %u role %u/%02X",
+                   record.id, n, record.width, record.height, record.depth, uint32_t(record.format), uint32_t(record.game_format), uint32_t(record.kind), uint32_t(record.usage),
+                   uint32_t(record.source), uint32_t(record.flags), uint32_t(record.mips), uint32_t(record.layers), uint32_t(record.role), uint32_t(record.role_flags),
+                   old ? old->width : 0, old ? old->height : 0, old ? old->depth : 0, old ? uint32_t(old->format) : 0, old ? uint32_t(old->game_format) : 0, old ? uint32_t(old->kind) : 0,
+                   old ? uint32_t(old->usage) : 0, old ? uint32_t(old->source) : 0, old ? uint32_t(old->flags) : 0, old ? uint32_t(old->mips) : 0, old ? uint32_t(old->layers) : 0,
+                   old ? uint32_t(old->role) : 0, old ? uint32_t(old->role_flags) : 0);
+        }
+        renderer_.DestroyImage(image_ids_[record.id]);  // changed (usage gained later): made again
+      }
       rdr::ImageDesc desc;
       desc.width = record.width;
       desc.height = record.height;

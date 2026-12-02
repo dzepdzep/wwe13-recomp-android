@@ -6,6 +6,7 @@
   "template": 322,
   "record_base": 276,
   "body_size": "28:16,29:20,2a:16,2b:18",
+  "brand": "legend",
   "move_bases": {
     "Leg Whip": "Leg Sweep 3", "Finishing Leg Drop": "Standing Leg Drop", "SS Surfboard Stretch": "Surfboard Stretch",
     "Stomping Mudhole": "Mudhole Stomping", "Sleeperslam": "Sleeper Slam 1", "Spinning Punch": "Discus Punch",
@@ -15,21 +16,25 @@
     {
       "id": 111, "name": "Jeff Hardy", "short": "Jeff", "dsbd": "457", "entrance": "535",
       "attires": {"02": "6F02", "04": "6F04"},
-      "finishers": "22=Whisper in the Wind,26=Twist of Fate,28=Swanton Bomb,2a=Twist of Fate,3a=Swanton Bomb"
+      "finishers": "22=Whisper in the Wind,26=Twist of Fate 1,28=Swanton Bomb,3a=Twist of Fate 1",
+      "was": "26:3ce8,2a:3ce8,3a:b041"
     },
     {
       "id": 112, "name": "Matt Hardy", "short": "Matt", "dsbd": "461", "entrance": "511",
       "attires": {"02": "7002", "04": "7002"},
-      "finishers": "22=Side Effect,24=Diving Leg Drop,26=Twist of Fate,28=Twist of Fate,2a=Twist of Fate,3a=Twist of Fate"
+      "finishers": "22=Side Effect 1,24=Diving Leg Drop 4,26=Twist of Fate 1,28=Twist of Fate 1,3a=Twist of Fate 1",
+      "was": "26:3ce8,28:3ce8,2a:3ce8,3a:3ce8"
     }
   ],
   "_notes": [
     "template: the WWE '13 superstar whose model the converted ones are built on (skeleton, materials): 322 Alberto Del Rio",
     "record_base: whose record they copy (entrance motion, attributes): 276 Christian; body_size: record bytes (Del Rio's)",
-    "finishers: WWE '13 profile field (hex) = move name; 0x22 / 0x24 signatures, 0x26 / 0x28 finishers, 0x2a / 0x3a copies",
+    "finishers: WWE '13 profile field (hex) = move name; 0x22 / 0x24 signatures, 0x26 / 0x28 finishers, 0x3a the alternate finisher (a grapple; Twist of Fate 2 is Lita's, the men's is 1)",
     "entrance: a WWE '13 entrance id (pac/evt EVP/EVZ); 535 Jeff Hardy, 511 Matt_Hardy, 701 HardyBoyz are in WWE '13 already",
     "optional per superstar: face_box 'x,y,size' (grid face in the SvR chest-up picture), music_id / titantron_id (SvR ids,",
     "default the superstar id), wwe13_titantron (default the id), music / titantron false, key (folder name, default short)",
+    "was: field:value pairs an earlier build put in the profile (a save that still has one gets the new value)",
+    "brand: raw, smackdown, legend or attitude era (per superstar too); the Hardys were not in WWE in 2012: legends",
     "move_bases: SvR move name = the WWE '13 move a new move copies (its kind, phases, timing), where the automatic pick",
     "(moveset09.py: by situation and name) is wrong; moves: false leaves the SvR moves WWE '13 lacks out"
   ]

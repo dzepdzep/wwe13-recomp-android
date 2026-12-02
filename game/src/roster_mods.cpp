@@ -34,6 +34,7 @@ struct NewRecord {
   uint16_t id = 0, from = 0, dsbd = 0, titantron = 0, music = 0, entrance = 0;
   std::string name, short_name;
   std::vector<std::pair<uint16_t, uint16_t>> profile;  // (offset, u16) over the copied profile: moveset etc.
+  std::vector<std::pair<uint16_t, uint16_t>> prev;     // (offset, u16) an earlier build of the mod put there ("~off:value")
   std::vector<std::pair<uint16_t, uint8_t>> record;    // (offset, byte) over the copied record: attributes etc.
 };
 std::vector<NewRecord> g_new_records;
@@ -59,13 +60,17 @@ void ParseRecordLine(const std::string& line) {
   if (f.size() > 6) r.music = uint16_t(std::atoi(f[6].c_str()));      // (Wwise event Play_MUS_<n>_a_b, Music.pck)
   if (f.size() > 7) r.entrance = uint16_t(std::atoi(f[7].c_str()));   // (pac/evt/Entrance*.pac EVP/EVZ <n>)
   if (f.size() > 8) {  // "off:value,…" (hex): profile u16 fields (the moveset, 0x000-0x23f)
+    // "~off:value" (at the end: a build before these stops reading there): a value an earlier build of the mod put in the
+    // field, replaced in a save that still has it (EnsureProfile)
     const char* p = f[8].c_str();
     while (*p) {
+      const bool was = *p == '~';
+      if (was) ++p;
       char* e = nullptr;
       const unsigned long off = std::strtoul(p, &e, 16);
       if (!e || *e != ':') break;
       const unsigned long v = std::strtoul(e + 1, &e, 16);
-      if (off + 2 <= 0x240) r.profile.emplace_back(uint16_t(off), uint16_t(v));
+      if (off + 2 <= 0x240) (was ? r.prev : r.profile).emplace_back(uint16_t(off), uint16_t(v));
       p = e;
       while (*p == ',' || *p == ' ') ++p;
       if (*p == '\r' || *p == '\n') break;
@@ -188,15 +193,19 @@ void EnsureProfile(uint8_t* base, const NewRecord& r) {
   if (!dst || !src) return;
   if (PPC_LOAD_U16(dst + 0x240) != 0 || PPC_LOAD_U16(dst + 0x244) != 0) {
     // Filled already, or the save has one: a save made with an older mod build holds the copied wrestler's moves
-    // and entrance (Del Rio's finishers on the ported stars). A field that still equals the copied wrestler's value
-    // gets the mod's value; a field the player changed in the game is left alone.
+    // and entrance (Del Rio's finishers on the ported stars). A field that still equals the copied wrestler's value, or a
+    // value an earlier build of the mod put there (roster.txt "~off:value": the Hardys' finishers were a move a finisher
+    // slot does not take, NONE in the move-set editor, 2026-12-02), gets the mod's value; a field the player changed in
+    // the game is left alone.
     int fixed = 0;
     // The entrance (music, titantron, entrance motion) always follows roster.txt: a mod update that gives a ported
     // star his own entrance replaces what an older build put in the save.
     auto fix = [&](uint32_t off, uint16_t v, bool always = false) {
       if (!v) return;
       const uint16_t cur = PPC_LOAD_U16(dst + off);
-      if (cur != v && (always || cur == PPC_LOAD_U16(src + off))) {
+      bool was = false;
+      for (const auto& [o, pv] : r.prev) was = was || (o == off && pv == cur);
+      if (cur != v && (always || was || cur == PPC_LOAD_U16(src + off))) {
         PPC_STORE_U16(dst + off, v);
         ++fixed;
       }
@@ -469,16 +478,19 @@ extern "C" PPC_FUNC(sub_82721588) {
   const uint32_t id = ctx.r3.u32;
   const uint32_t lr = uint32_t(ctx.lr);
   __imp__sub_82721588(ctx, base);
-  if (!Trace() || !(id == 322 || (id >= 340 && id < 400))) return;
-  static std::vector<uint64_t> seen;
-  const uint64_t key = (uint64_t(id) << 32) | lr;
-  for (uint64_t k : seen) if (k == key) return;
-  if (seen.size() > 400) return;
-  seen.push_back(key);
+  if (!Trace() || !(id == 111 || id == 112 || id == 276 || id == 322 || (id >= 340 && id < 400))) return;
+  // once per (id, caller), and again whenever the special moves (0x22-0x3a) change
   const uint32_t p = ctx.r3.u32 ? ctx.r3.u32 - 4 : 0;  // (returns the profile after its 4-byte header)
-  REXLOG_INFO("[wwe13-roster] profile({}) = {:08x} for {:08x}: moves {:04x} {:04x} {:04x} {:04x}", id, p, lr,
+  uint64_t moves = 0;
+  for (uint32_t off : {0x22u, 0x24u, 0x26u, 0x28u, 0x2au, 0x3au}) moves = moves * 31 + (p ? PPC_LOAD_U16(p + off) : 0);
+  static std::vector<std::pair<uint64_t, uint64_t>> seen;
+  const uint64_t key = (uint64_t(id) << 32) | lr;
+  for (const auto& [k, m] : seen) if (k == key && m == moves) return;
+  if (seen.size() > 600) return;
+  seen.emplace_back(key, moves);
+  REXLOG_INFO("[wwe13-roster] profile({}) = {:08x} for {:08x}: moves {:04x} {:04x} {:04x} {:04x} {:04x} {:04x}", id, p, lr,
               p ? PPC_LOAD_U16(p + 0x22) : 0, p ? PPC_LOAD_U16(p + 0x24) : 0, p ? PPC_LOAD_U16(p + 0x26) : 0,
-              p ? PPC_LOAD_U16(p + 0x28) : 0);
+              p ? PPC_LOAD_U16(p + 0x28) : 0, p ? PPC_LOAD_U16(p + 0x2a) : 0, p ? PPC_LOAD_U16(p + 0x3a) : 0);
 }
 
 // The game's character records (sub_827216A8): id -> index (u16[500] at 0x83387408), records of 320 bytes at the
