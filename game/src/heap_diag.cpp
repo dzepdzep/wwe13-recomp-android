@@ -477,6 +477,9 @@ extern "C" PPC_FUNC(sub_82B18630) {
   // its blocks plus the editor's own fill heap 12 and a 2-3 MB pac never fits: the game hung on the loading screen.
   // After 64 failures in a row for the same request the block is taken from another heap with room (free in the
   // menus); the cache frees it there later (blocks carry their heap). WWE13_CACHE_HEAP_FALLBACK=0: off.
+  // Not heap 4: the entrance scene uses it as scratch (0x821FE238's 1-2 MB blocks at its start) while a cached pac sat
+  // there; the pac's textures were overwritten and the superstar drew as chrome (Create-an-Entrance, the 44th-47th
+  // superstar after boot, 10.7 MB in heap 4 at AD087000). Heap 43 (motions; 40+ MB free outside Create-a-Moveset) first.
   if (uint32_t(lr) == 0x82B3CC08u) {
     static const bool fb = [] { const char* e = std::getenv("WWE13_CACHE_HEAP_FALLBACK"); return !e || *e != '0'; }();
     thread_local uint32_t last_a = 0, last_b = 0, fails = 0;
@@ -490,7 +493,7 @@ extern "C" PPC_FUNC(sub_82B18630) {
         PPCContext h = in;
         __imp__sub_82B16960(h, base);
         const uint32_t was = h.r3.u32;
-        for (uint32_t heap : {4u, 20u, 11u, 15u, 18u}) {
+        for (uint32_t heap : {43u, 20u, 11u, 15u, 18u}) {
           PPCContext s2 = in;
           s2.r3.u64 = heap;
           sub_82B173A0(s2, base);
