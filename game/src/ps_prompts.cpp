@@ -15,7 +15,7 @@
 #include <rex/ppc/context.h>
 #include "rex_compat.h"
 #include "ps_prompts_data.h"
-#include "ps_prompts_small_data.h"  // the in-match prompt icons that are textures of their own (reversal RT, Y, B, LB)
+#include "ps_prompts_small_data.h"  // the in-match prompt icons that are textures of their own (reversal RT, Y, B, LB, RS; signature / finisher Y, pin B)
 
 namespace {
 bool Enabled() {

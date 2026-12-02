@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The in-match prompt icons that are textures of their own (not cells of the big icon sheets): the reversal prompt over a
-wrestler's head (64x64, RT) and the 64x32 ones (Y, B, LB). Writes src/ps_prompts_small_data.h with one whole-texture
+wrestler's head (64x64, RT), the 64x32 ones (Y, B, LB) and the signature / finisher Y, pin B and RS prompts (128x32, 256x32). Writes src/ps_prompts_small_data.h with one whole-texture
 patch per icon, made from OUR PlayStation artwork already in src/ps_prompts_data.h (make_ps_prompts.py), resampled and
 centred on where the game's icon sits (its alpha bounding box). Plain Python, no libraries.
 
@@ -18,6 +18,11 @@ TARGETS = {
     "64x32_DXT5_95d641d12d2ae9ea.dds": ("circle", (128, 0), 0),   # B
     "64x32_DXT5_8e77d33b27450425.dds": ("L1", (0, 180), 0),       # LB
     "64x32_DXT5_cf74c4d218193c63.dds": ("L1", (0, 180), 0),       # LB
+    # 2026-12-02: prompts still showing Xbox icons in a match (signature / finisher Y, pin B, RS)
+    "128x32_DXT5_ca55ec3da6dd7ef2.dds": ("triangle", (64, 0), 0),  # Y (signature / finisher prompt)
+    "256x32_DXT5_3b92fc1aa01a838a.dds": ("circle", (128, 0), 0),   # B (pin prompt)
+    "256x32_DXT5_bbfe7139f2d0feea.dds": ("circle", (128, 0), 0),   # B
+    "128x32_DXT5_7d86178f12a7bace.dds": ("R", (64, 40), 0),        # RS
 }
 
 
