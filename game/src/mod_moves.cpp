@@ -114,6 +114,12 @@ void DumpWatch(uint8_t* base, const char* when) {
 }
 }  // namespace
 
+// Matches (2026-12-01, Odin 2 Portal, test movesets with one new move in every grapple slot): the two builders below
+// are not used; the match passes its own bitset here (r4, one bit per id that becomes an entry: 1114 / 7688 / 1504 ...),
+// and its move table (table 1) already has the new ids set, their two record words filled like the game's own moves
+// (frame dumps below). Adding the mod ids to every bitset here made matches keep far more and run out of physical memory
+// at load (a crash): not done. Yet Gordbuster 2 (moves09's 50484, a copy of 50140) still froze in its grapple's start in a
+// match (both wrestlers still ~5 s, then they broke off), and a Hardys move left a match stuck: open (moves09's data).
 extern "C" PPC_FUNC(__imp__sub_8235B488);
 extern "C" PPC_FUNC(sub_8235B488) {
   const uint32_t mgr = ctx.r3.u32, n = ctx.r5.u32;
@@ -124,15 +130,41 @@ extern "C" PPC_FUNC(sub_8235B488) {
   const uint32_t entries = PPC_LOAD_U32(block), count = PPC_LOAD_U32(block + 12);
   REXLOG_INFO("[wwe13-moves] table {} at {:08X}: {} entries", n, block, count);
   if (!entries) return;
+  {  // (the table's ids as ranges: what each table holds)
+    std::string s;
+    uint32_t a = 0, b = 0;
+    int runs = 0;
+    for (uint32_t i = 0; i <= count && i < 20000; ++i) {
+      const uint32_t id = i < count ? PPC_LOAD_U16(entries + i * 12) : 0xFFFFFFFF;
+      if (i && id == b + 1) {
+        b = id;
+        continue;
+      }
+      if (i) {
+        if (runs++ < 400) s += (a == b ? std::to_string(a) : std::to_string(a) + "-" + std::to_string(b)) + " ";
+      }
+      a = b = id;
+    }
+    REXLOG_INFO("[wwe13-moves] table {} ids ({} runs): {}", n, runs, s);
+  }
+  int base_moves = 0;
   for (uint32_t i = 0; i < count && i < 20000; ++i) {
     const uint16_t id = PPC_LOAD_U16(entries + i * 12);
-    bool want = id == 50322;
-    for (const ModMove& m : ModMoveIds()) want = want || m.id == id;
+    bool mod = false;
+    for (const ModMove& m : ModMoveIds()) mod = mod || m.id == id;
+    // (the mod ids, and a few of the game's own grapples beside them to compare)
+    const bool want = id == 50322 || id == 50484 || id == 40040 || (!mod && id >= 50100 && id < 50500 && base_moves++ < 4);
     if (!want) continue;
     bool seen = false;
     for (const Watch& w : g_watch) seen = seen || (w.block == block && w.id == id);
     if (!seen && g_watch.size() < 64) g_watch.push_back({block, i, id});
   }
+}
+
+// (diagnostics: the watched entries every 10 s, from the frame hook in roster_mods.cpp - the tables' final state)
+void wwe13_mod_moves_frame(uint8_t* base) {
+  static uint32_t n = 0;
+  if (Diag() && ++n % 600 == 0) DumpWatch(base, "frame");
 }
 
 extern "C" PPC_FUNC(__imp__sub_828F3630);

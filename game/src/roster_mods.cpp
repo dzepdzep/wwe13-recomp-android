@@ -8,6 +8,7 @@
 // A mod folder (REX_MOD_OVERLAYS, from mods/enabled.txt) may hold roster.txt: one id per line (# comments). Those ids
 // go to the FRONT of the table, the original ids follow, and the padding at the end absorbs the shift. Patched once, at
 // the first availability check. WWE13_ROSTER_ADD=<id,id,...> adds ids too (testing).
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -83,7 +84,14 @@ void ParseRecordLine(const std::string& line) {
       if (*p == '\r' || *p == '\n') break;
     }
   }
-  if (r.id >= 100 && r.id < 500 && r.from >= 100 && r.from < 500) g_new_records.push_back(r);
+  if (!(r.id >= 100 && r.id < 500 && r.from >= 100 && r.from < 500)) return;
+  // a later line for the same id (a later overlay: mods_merged's moved music carriers / move ids) replaces the earlier
+  for (NewRecord& old : g_new_records)
+    if (old.id == r.id) {
+      old = r;
+      return;
+    }
+  g_new_records.push_back(r);
 }
 
 void ParseIds(const std::string& text, std::vector<uint16_t>* out) {
@@ -109,7 +117,7 @@ void ParseIds(const std::string& text, std::vector<uint16_t>* out) {
     if (text[i] >= '0' && text[i] <= '9') {
       unsigned v = 0;
       while (i < text.size() && text[i] >= '0' && text[i] <= '9') v = v * 10 + unsigned(text[i++] - '0');
-      if (v >= 100 && v < 500) out->push_back(uint16_t(v));
+      if (v >= 100 && v < 500 && std::find(out->begin(), out->end(), uint16_t(v)) == out->end()) out->push_back(uint16_t(v));
       continue;
     }
     ++i;
@@ -527,10 +535,18 @@ constexpr int kPageCells = 43;
 
 int PageCount() { return int((g_new_records.size() + kPageCells - 1) / kPageCells); }
 
+// Row 1 of the grid: a superstar id first, or (a part mods page, row 2 filled first) an empty first cell with the
+// game's unselectable 323 in its 22nd. (Found by the first cell's id alone, a part page's row 1 was missed and the
+// Attitude rows below were taken for it: the page's superstars showed twice, 2026-12-01.)
+bool GridRow1(uint8_t* base, uint32_t row1) {
+  const uint32_t first = PPC_LOAD_U32(row1);
+  if (first >= 100 && first < 500) return true;
+  return first == 0xFFFFFFFF && PPC_LOAD_U32(row1 + 21 * 4) == 323;
+}
+
 void PatchGridRows(uint8_t* base, uint32_t row1) {
   if (g_new_records.empty() || PPC_LOAD_U32(row1 - 4) != 54) return;
-  const uint32_t first = PPC_LOAD_U32(row1);
-  if (first < 100 || first >= 500) return;
+  if (!GridRow1(base, row1)) return;
   const uint32_t row2 = row1 + (22 + 6) * 4;
   if (PPC_LOAD_U32(row2 - 4) != 54) return;
   g_select_seen_frame.store(g_frame_no.load());
@@ -554,9 +570,17 @@ void PatchGridRows(uint8_t* base, uint32_t row1) {
   if (page <= 0) {
     want = stock;
   } else {
-    for (int k = 0; k < kPageCells; ++k) {
-      const size_t i = size_t(page - 1) * kPageCells + size_t(k);
-      if (i < g_new_records.size()) want[k] = g_new_records[i].id;
+    const size_t start = size_t(page - 1) * kPageCells;
+    const size_t n = start < g_new_records.size() ? std::min<size_t>(kPageCells, g_new_records.size() - start) : 0;
+    if (n == size_t(kPageCells)) {
+      for (int k = 0; k < kPageCells; ++k) want[k] = g_new_records[start + size_t(k)].id;
+    } else {
+      // A part page: row 2 first, centred (the cursor only moves up into the row right above it, and stops at an
+      // empty cell: with the superstars in row 1 over an empty row 2, the Odin 2 Portal's page 2 could not be reached
+      // from the rows below, 2026-12-01), the rest centred in row 1.
+      const size_t in2 = std::min<size_t>(n, 22), in1 = n - in2;
+      for (size_t k = 0; k < in2; ++k) want[21 + (22 - in2) / 2 + k] = g_new_records[start + k].id;
+      for (size_t k = 0; k < in1; ++k) want[(21 - in1) / 2 + k] = g_new_records[start + in2 + k].id;
     }
   }
   bool same = true;
@@ -615,8 +639,11 @@ void wwe13_unlock_select_build(bool begin);                // unlock_all.cpp
 // The game's frames (flips) so far (the FPS counter used it until 2026-11-29; it now counts shown frames).
 uint32_t wwe13_game_frames() { return g_frame_no.load(); }
 
+void wwe13_mod_moves_frame(uint8_t* base);  // mod_moves.cpp (diagnostics)
+
 void wwe13_roster_frame(uint8_t* base) {
   const uint32_t fno = g_frame_no.fetch_add(1) + 1;
+  wwe13_mod_moves_frame(base);
   if (const uint32_t check = g_switch_check_frame.load(); check && fno >= check) {
     if (fno - g_select_seen_frame.load() <= 30 || g_switch_retries.load() <= 0) {
       g_switch_check_frame.store(0);
@@ -747,8 +774,7 @@ uint32_t FindRow(uint8_t* base, uint32_t lo, uint32_t hi) {
   for (uint32_t a = lo; a < hi; a += 4) {
     if (PPC_LOAD_U32(a) != 54) continue;
     if ((PPC_LOAD_U32(a - 12) >> 16) != 0x2004) continue;
-    const uint32_t id = PPC_LOAD_U32(a + 4);
-    if (id >= 100 && id < 500) return a + 4;
+    if (GridRow1(base, a + 4)) return a + 4;
   }
   return 0;
 }
