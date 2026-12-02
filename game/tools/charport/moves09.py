@@ -2,9 +2,10 @@
 
 Each new move is a copy of a WWE '13 move (the base: the nearest move WWE '13 has, e.g. Arm Drag 1 for SvR's Arm Drag
 Leg Drop) under a new id in the base's hundred, with SvR's motions in place of the base's:
-- motion record (mot06/07/08 ZMVM, every group and bank the base is in, both slots of the id's pair): the base's
-  record with each (phase, role) motion SvR has replaced (SvR variant = WWE '13 phase, SvR part = role: 0 attacker,
-  1 victim); a (phase, role) SvR lacks keeps the base's motion.
+- motion record (mot06/07/08 ZMVM, every group and bank the base is in, the id's slot pair): the odd ("direct") slot:
+  the base's record with each (phase, role) motion SvR has replaced (SvR variant = WWE '13 phase, SvR part = role:
+  0 attacker, 1 victim; a (phase, role) SvR lacks keeps the base's motion); the even slot: the base's own record there,
+  retitled (a different, shorter record; with the converted one in it, matches froze in the grapple's start).
 - move database (m3 PRM part 0, subs 0 1 4 6 + LE copies): the base's rows (all phases, roles) under the new id, the
   timed events (sub 5) scaled to the new motion's length.
 - move record (misc WAZE): the base's, with the name and id. Preview script (menu/mvMot.pac MTDA/WAZA): the base's.
@@ -385,7 +386,12 @@ def main(argv):
                         x = x + 2 * (it['nid'] // 100 - it['base'] // 100)  # the new id's slot (same role parity)
                         ents = dict(N.pach(xs[x])) if x in xs else {}
                         assert it['nid'] not in ents
-                        if os.environ.get('MOVES09_COPY') == '2':  # (test: the base's own record of this slot, retitled)
+                        # An even slot: the base's own record there, retitled. A move's slot pair holds two different
+                        # records (Arm Drag / Gordbuster: 75 frames, flag 01 at x even; 234 frames, flag ff at x odd);
+                        # the SvR motion is converted onto the odd ("direct") one. With it in both, the editor's preview
+                        # played, but in a match the grapple stopped in its start (both still ~5 s, broke off) and a
+                        # CPU's move left the match stuck (2026-12-01, Odin 2 Portal).
+                        if x % 2 == 0 or os.environ.get('MOVES09_COPY') == '2':  # (test 2: in the odd slot too)
                             ou = unpack_any(old)
                             fst = struct.unpack_from('>I', ou, 12)[0]
                             ou = ou[:fst].replace(b'%d\0' % it['base'], b'%d\0' % it['nid'], 1) + ou[fst:]
