@@ -5100,6 +5100,33 @@ inline void NoteDeviceFloatMasks(const uint8_t* base, uint32_t dev) {
   if (const uint64_t m = db::Ld64(base, dev + 8)) g_bank_marked[1].fetch_or(BlocksOfDeviceMask(m), std::memory_order_relaxed);
 }
 
+// WWE '13 port (2026-12-03): the launcher's 480p / 576p / 1080p setting. The game lays its 2D screens out for the reduced scene (c0.xy =
+// 2/w, 2/h) and the frame is shown 16:9, so menus came out zoomed from the top-left. The SDK renderer fixes it in its register file
+// (command_processor.cpp IssueDraw, cvar wwe13_ui_c0_remap "v1:fromx:fromy:tox:toy:hashes", set at start by scene_resolution.cpp); in owner
+// mode that code doesn't run, so the reader applies the same swap to the 2D quad programs (the w13_shader_alias zero= ones). The cvar is
+// looked at every 256th call until it is set, then parsed once.
+struct W13UiC0Remap {
+  bool parsed = false, active = false;
+  uint32_t checks = 0, from_x = 0, from_y = 0, to_x = 0, to_y = 0;
+};
+inline W13UiC0Remap& W13UiRemap() {
+  static W13UiC0Remap s;
+  if (s.parsed || (s.checks++ & 255u)) return s;
+  const std::string v = rex::cvar::GetFlagByName("wwe13_ui_c0_remap");
+  if (v.empty()) return s;
+  s.parsed = true;
+  uint32_t f[4] = {};
+  size_t at = v.find(':');
+  for (uint32_t i = 0; i < 4 && at != std::string::npos; ++i) {
+    f[i] = uint32_t(std::strtoul(v.c_str() + at + 1, nullptr, 16));
+    at = v.find(':', at + 1);
+  }
+  s.from_x = f[0], s.from_y = f[1], s.to_x = f[2], s.to_y = f[3];
+  s.active = v.rfind("v1:", 0) == 0 && s.from_x && s.from_y && s.to_x && s.to_y;
+  REXLOG_INFO("[rdr][w13] ui c0 remap {} ({:08X}/{:08X} -> {:08X}/{:08X})", s.active ? "on" : "off", s.from_x, s.from_y, s.to_x, s.to_y);
+  return s;
+}
+
 // The 64-byte blocks of `candidates` whose device bytes differ from our copy.
 inline uint64_t ChangedBankBlocks(const uint8_t* device_raw, const uint8_t* raw, uint64_t candidates) {
   uint64_t mask = 0;
@@ -5291,7 +5318,17 @@ inline uint32_t PushBanks(uint8_t* base, uint32_t dev, const VertexShaderInfo* v
       }
     }
   }
-  const uint64_t lit_mask[2] = {lc.mask[0], lc.mask[1]};
+  // WWE '13 port: the 480p / 576p 2D layout swap (W13UiRemap above): block 0 is rebuilt for this draw (and, through vs_lit_last, the next).
+  bool ui_remap = false;
+  uint32_t ui_to[2] = {};
+  if (vs && c.vs_base.dwords[0] && rdr_adapter::w13_shader_alias::ZeroRegisters(vs->original_hash)) {
+    if (const W13UiC0Remap& rm = W13UiRemap(); rm.active && c.vs_base.dwords[0] == rm.from_x && c.vs_base.dwords[1] == rm.from_y) {
+      ui_remap = true;
+      ui_to[0] = rm.to_x;
+      ui_to[1] = rm.to_y;
+    }
+  }
+  const uint64_t lit_mask[2] = {lc.mask[0] | uint64_t(ui_remap), lc.mask[1]};
   if (g_fine_on) {
     g_fine.lits += lits.size();
     g_fine.touched += std::popcount(c.vs_dirty | lit_mask[0] | c.vs_lit_last) + std::popcount(c.ps_dirty | lit_mask[1] | c.ps_lit_last);
@@ -5306,6 +5343,7 @@ inline uint32_t PushBanks(uint8_t* base, uint32_t dev, const VertexShaderInfo* v
   auto block_of = [&](const cap::ConstantBank& base_bank, uint32_t stage, uint32_t b, uint32_t out[16]) {
     std::memcpy(out, base_bank.dwords + 16 * b, 64);
     for (uint32_t i = lc.start[stage][b]; i < lc.start[stage][b + 1]; ++i) out[lc.by_block[stage][i].dword & 15] = lc.by_block[stage][i].value;
+    if (ui_remap && stage == 0 && b == 0) out[0] = ui_to[0], out[1] = ui_to[1];
   };
   if (dirty_on) {
     g_bank_dirty.emits += 2;  // (a call is two stage emits)
@@ -5324,6 +5362,7 @@ inline uint32_t PushBanks(uint8_t* base, uint32_t dev, const VertexShaderInfo* v
       for (const LitEntry& e : lits) {
         if ((e.dword >> 10) == stage) full.dwords[e.dword & 1023] = e.value;
       }
+      if (ui_remap && stage == 0) full.dwords[0] = ui_to[0], full.dwords[1] = ui_to[1];
       last = full;
       last_def = uint32_t(t.bank_defs.size());
       t.bank_defs.push_back(d);

@@ -68,6 +68,11 @@ namespace {
 
 using namespace vk;
 
+// WWE '13 port (2026-12-03): the width the game's frame is SHOWN at, for the present's fit. WWE '13 always draws for a 16:9 screen: at the
+// launcher's 480p setting its whole frame is 640x480 and anamorphic (the Xbox scaled it to 16:9; the SDK renderer stretches it to the window),
+// and fitted by its pixel shape it came out as a 4:3 box with black bars. 16:9 frames (720p, 576p, 1080p) are unchanged.
+inline float ShownSourceWidth(float w, float h) { return h > 0.0f ? h * 16.0f / 9.0f : w; }
+
 constexpr uint32_t kChunkBits = 8;
 constexpr uint32_t kChunkSize = 1u << kChunkBits;
 constexpr uint32_t kMaxChunks = 256;
@@ -5040,8 +5045,8 @@ bool Renderer::Impl::RecordPresent(VkCommandBuffer cmd, const PresentOp& present
       count(kPcDeclCap);
     } else {
       const uint32_t panel_w = swapchain.extent().width, panel_h = swapchain.extent().height;
-      const float s_w = float(present.source_rect.width ? present.source_rect.width : source.desc.width);
       const float s_h = float(present.source_rect.height ? present.source_rect.height : source.desc.height);
+      const float s_w = ShownSourceWidth(float(present.source_rect.width ? present.source_rect.width : source.desc.width), s_h);  // WWE '13: shown 16:9
       const float s_fit = std::min(float(panel_w) / s_w, float(panel_h) / s_h);
       const float v_w = options.present_fill ? float(panel_w) : std::floor(s_w * s_fit + 0.5f), v_h = options.present_fill ? float(panel_h) : std::floor(s_h * s_fit + 0.5f);
       const bool whole = present.source_rect.x == 0 && present.source_rect.y == 0 && (present.source_rect.width == 0 || present.source_rect.width == int32_t(source.desc.width)) &&
@@ -5071,8 +5076,8 @@ bool Renderer::Impl::RecordPresent(VkCommandBuffer cmd, const PresentOp& present
   const float fb_w = float(swapchain.extent().width), fb_h = float(swapchain.extent().height);
   const bool turned = (swapchain.quarter_turns() & 1) != 0;
   const float shown_w = turned ? fb_h : fb_w, shown_h = turned ? fb_w : fb_h;
-  const float src_w = float(present.source_rect.width ? present.source_rect.width : source.desc.width);
   const float src_h = float(present.source_rect.height ? present.source_rect.height : source.desc.height);
+  const float src_w = ShownSourceWidth(float(present.source_rect.width ? present.source_rect.width : source.desc.width), src_h);  // WWE '13: shown 16:9
   const float fit = std::min(shown_w / src_w, shown_h / src_h);
   // Settings parity S5: with the screen-shape setting the reader drew the scene anamorphic (squeezed by the window's factor): stretched back here.
   const float view_shown_w = options.present_fill ? shown_w : std::floor(src_w * fit + 0.5f);
