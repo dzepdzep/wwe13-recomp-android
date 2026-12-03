@@ -18,8 +18,8 @@ a Snapdragon 8 Gen 2 handheld (AYN Odin 2 Portal), and since v1.0.7, with the re
 - Controllers (Bluetooth or built-in handheld controls).
 - **2K14 renderer** (v1.0.7, on by default; launcher GRAPHICS page): the game is drawn with the Vulkan renderer from
   Jarrod's WWE 2K14 recomp, ported into this project (`game/k14rdr`). Matches on the Retroid Pocket Flip 2 run at about
-  60 FPS instead of 37–48. Turn it off in GRAPHICS to go back to the original renderer. Known issue: the dark band
-  behind the main menu's items is see-through with it.
+  60 FPS instead of 37–48. Turn it off in GRAPHICS to go back to the original renderer. v1.0.7.1 fixes the main menu's
+  dark band behind the items (it was see-through with this renderer).
 - **CPU kick-outs** (launcher, GAME page): Normal / Fewer / Much fewer after big moves and finishers. Only the CPU's
   kick-outs from your pins change; difficulty, reversals and your own kick-outs stay the same.
 - **Attitude Era fix:** retro Shawn Michaels (and other wrestlers whose attires the game builds while loading) no
