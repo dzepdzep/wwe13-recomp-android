@@ -8,6 +8,8 @@ a Snapdragon 8 Gen 2 handheld (AYN Odin 2 Portal), and since v1.0.7, with the re
 
 **No game files are included.** You need your own copy of the Xbox 360 version of WWE '13.
 
+What changed in each release: [CHANGELOG.md](CHANGELOG.md).
+
 ## What works
 - All main modes tested: exhibition matches (one-on-one, tag, ladder, steel cage, Hell in a Cell, Royal Rumble), Attitude
   Era, WWE Universe.
