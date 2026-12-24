@@ -82,20 +82,25 @@ final class TouchControls extends View implements InputManager.InputDeviceListen
             // The right stick pad (drawn and handled separately; listed here so the editor can move and resize it).
             new Btn("", "", RS_PAD, GREY, true, 0.74f, 0.86f, 0.075f),
             new Btn("HIDE", "", COLLAPSE, GREY, true, 0.10f, 0.055f, 0.04f),
+            // LT held for as long as the finger stays on it (grab and drag, carry); RUN is a toggle. Added last so
+            // saved layouts (stored by index) keep their positions.
+            new Btn("DRAG", "HOLD · LT", LT_HOLD, ORANGE, false, 0.82f, 0.74f, 0.075f),
     };
-    private static final int RS_PAD = 200, COLLAPSE = 201;  // not gamepad buttons
-    private Btn collapseBtn() { return buttons[buttons.length - 1]; }
+    private static final int RS_PAD = 200, COLLAPSE = 201, LT_HOLD = 202;  // not gamepad buttons
+    private Btn byId(int id) { for (Btn b : buttons) if (b.id == id) return b; throw new IllegalStateException(); }
+    private Btn collapseBtn() { return byId(COLLAPSE); }
     private float scale = 0.70f;  // "Button size": small / medium / large
     private boolean collapsed;
     private int collapsePointer = -1;
     private boolean collapseLong;
-    private Btn rsBtn() { return buttons[buttons.length - 2]; }
+    private Btn rsBtn() { return byId(RS_PAD); }
 
     // Movement stick: appears where the left thumb lands (left half, lower part). Right stick: fixed and small.
     private int stickPointer = -1;
     private float stickBaseX, stickBaseY, stickX, stickY, stickR;
     private boolean running;     // stick pushed to the edge
     private boolean runToggled;  // RUN tapped on
+    private boolean ltHeld;      // DRAG held
     private boolean ltDown;      // what the game currently gets for LT
     private boolean vibrate;
     // Layout editor.
@@ -436,6 +441,7 @@ final class TouchControls extends View implements InputManager.InputDeviceListen
     private void releaseAll() {
         for (Btn b : buttons) if (b.pointer >= 0) { b.pointer = -1; press(b, false); }
         runToggled = false;
+        ltHeld = false;
         if (stickPointer >= 0) { stickPointer = -1; nativeAxis(AX_LX, 0); nativeAxis(AX_LY, 0); }
         if (rsPointer >= 0) { rsPointer = -1; nativeAxis(AX_RX, 0); nativeAxis(AX_RY, 0); }
         setRunning(false);
@@ -454,7 +460,10 @@ final class TouchControls extends View implements InputManager.InputDeviceListen
         } else {
             b.downTime = System.currentTimeMillis();
         }
-        if (b.id >= TRIGGER) {
+        if (b.id == LT_HOLD) {
+            ltHeld = down;
+            updateLt();
+        } else if (b.id >= TRIGGER) {
             nativeAxis(b.id - TRIGGER, down ? 1f : 0f);
         } else {
             nativeButton(b.id, down);
@@ -478,9 +487,9 @@ final class TouchControls extends View implements InputManager.InputDeviceListen
         updateLt();
     }
 
-    /** LT (run) is held while RUN is switched on or the stick is pushed past its ring. */
+    /** LT is held while RUN is switched on, the stick is pushed past its ring or DRAG is held. */
     private void updateLt() {
-        boolean want = runToggled || running;
+        boolean want = runToggled || running || ltHeld;
         if (want == ltDown || !attached) return;
         ltDown = want;
         nativeAxis(AX_LT, want ? 1f : 0f);

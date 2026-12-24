@@ -37,7 +37,7 @@ What changed in each release: [CHANGELOG.md](CHANGELOG.md).
   files are changed.
 - **Updates inside the launcher:** it checks this page for a new release and installs it for you (Android asks you
   to allow installs from the app the first time).
-- **Touch controls** made for WWE '13: GRAPPLE, STRIKE, WHIP / PIN, FINISHER, REVERSAL, RUN (tap to switch on or off),
+- **Touch controls** made for WWE '13: GRAPPLE, STRIKE, WHIP / PIN, FINISHER, REVERSAL, RUN (tap to switch on or off), DRAG (holds LT),
   CLIMB / TAG, LIMB / ITEM, a taunt d-pad and a small right stick. They hide while a controller is connected (launcher
   settings: Automatic / Always on / Off, button size, opacity, vibration, Edit touch layout). HIDE / SHOW in the
   top-right corner hides the buttons and brings them back; hold it to move and resize them.

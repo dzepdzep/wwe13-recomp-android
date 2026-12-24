@@ -278,6 +278,8 @@ public class LauncherActivity extends Activity {
         settings.addView(button("Add GPU driver (.zip)…", v -> pick(REQ_DRIVER, false)), wrap(dp(4)));
         settings.addView(checkbox("Faster anti-aliasing (2x instead of 4x)", prefs.getBoolean("aa_faster", false),
                 c -> prefs.edit().putBoolean("aa_faster", c).apply()));
+        settings.addView(checkbox("Depth of field (background blur; off = a sharper picture)", prefs.getBoolean("depth_of_field", true),
+                c -> prefs.edit().putBoolean("depth_of_field", c).apply()));
         settings.addView(checkbox("Stretch the picture to fill the screen", prefs.getBoolean("stretch", false),
                 c -> prefs.edit().putBoolean("stretch", c).apply()));
         settings.addView(checkbox("Show an FPS counter in the game", prefs.getBoolean("show_fps", false),
@@ -327,7 +329,7 @@ public class LauncherActivity extends Activity {
         settings.addView(button("Edit touch layout…", v -> startActivity(new Intent(this, TouchLayoutActivity.class))), wrap(dp(4)));
         settings.addView(checkbox("Vibrate when a touch button is pressed", prefs.getBoolean("touch_vibrate", true),
                 c -> prefs.edit().putBoolean("touch_vibrate", c).apply()));
-        settings.addView(text("Touch controls: tap RUN to switch running on or off (or push the stick past its ring). HIDE / SHOW "
+        settings.addView(text("Touch controls: tap RUN to switch running on or off (or push the stick past its ring). DRAG holds LT for as long as you hold it (grab and drag, carry). HIDE / SHOW "
                 + "in the game's top-right corner hides the buttons and brings them back; hold it (or use Edit touch layout) to move and resize them.", 13, DIM));
 
         // ---- MUSIC
@@ -647,6 +649,7 @@ public class LauncherActivity extends Activity {
             opts.append(resArg[res]).append('\n');
             if (res == 4) opts.append("--resolution_scale=2\n");
             if (prefs.getBoolean("stretch", false)) opts.append("--present_letterbox=false\n");
+            if (!prefs.getBoolean("depth_of_field", true)) opts.append("--gpu_depth_of_field=false\n");
             write(new File(root, "launch_options.txt"), opts.toString());
 
             StringBuilder env = new StringBuilder();
