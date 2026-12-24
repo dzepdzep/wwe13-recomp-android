@@ -282,6 +282,9 @@ bool LoadCreation(const fs::path& package_path, ParsedCreation* parsed, std::str
   CreationInfo info;
   info.kind = *kind;
   info.display_name = metadata.display_name;
+  // Old community packs can have an empty display name: WWE '13 crashes on such a header (its
+  // saved-content name parser reads through a NULL pointer), so name the creation after its file.
+  if (info.display_name.find_first_not_of(" \t") == std::string::npos) info.display_name = package_name;
   info.package_name = package_name;
   info.slot = SlotFromName(package_name, *kind);
   info.title_id = metadata.title_id;

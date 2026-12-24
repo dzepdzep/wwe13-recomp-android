@@ -418,6 +418,26 @@ int ListRealItems(const fs::path& userdata) {
 
 }  // namespace
 
+// Old community packs have empty display names; WWE '13 crashes on an empty header name, so the
+// importer names such a creation after its file (and a blank-only name counts as empty).
+void TestEmptyDisplayName(const fs::path& root) {
+  const fs::path input = root / "input-empty";
+  const fs::path star = input / "02CustomSuperStar.cas";
+  const fs::path arena = input / "03CustomArena.car";
+  WriteCreationPackage(star, "");
+  WriteCreationPackage(arena, "   ");
+  Paths paths = MakePaths(root / "empty-names");
+  CancelFlag cancel{false};
+  const Result imported = ImportCreations(paths, {star, arena}, false, {}, cancel);
+  Check(imported.ok, "empty-name creation import failed: " + imported.error);
+  const auto installed = ListInstalledCreations(paths);
+  Check(Find(installed, "02CustomSuperStar.cas") &&
+            Find(installed, "02CustomSuperStar.cas")->display_name == "02CustomSuperStar.cas" &&
+            Find(installed, "03CustomArena.car") &&
+            Find(installed, "03CustomArena.car")->display_name == "03CustomArena.car",
+        "an empty display name was not replaced by the package's file name");
+}
+
 int main(int argc, char** argv) {
   try {
     if (argc == 4 && std::string(argv[1]) == "--install-pack") {
@@ -436,11 +456,12 @@ int main(int argc, char** argv) {
     TestCreationImport(root);
     TestPackRemovalRestore(root);
     TestPackNameManifest(root);
+    TestEmptyDisplayName(root);
     std::error_code error;
     fs::remove_all(root, error);
     Check(!error, "temporary creation fixture folder could not be removed");
     std::cout << "creations_test: PASS (inspect, title normalization, install, backup, replace, full save, "
-                 "safe removal, pack removal, pack name manifest)\n";
+                 "safe removal, pack removal, pack name manifest, empty names)\n";
     return 0;
   } catch (const std::exception& error) {
     std::cerr << "creations_test: FAIL: " << error.what() << '\n';

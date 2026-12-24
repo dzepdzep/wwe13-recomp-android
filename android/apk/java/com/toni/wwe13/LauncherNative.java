@@ -22,6 +22,7 @@ final class LauncherNative {
     static native String importPackage(String path);
     static native String importCreations(String[] paths, String packName, boolean replace);
     /** One line per creation: "kind|display name|package name". */
+    static native String importFullSave(String path);
     static native String listCreations();
     static native String removeCreation(String packageName);
     /** One line per song: "path|title|format|seconds". */

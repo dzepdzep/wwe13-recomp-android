@@ -39,6 +39,8 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Locale;
 
@@ -339,15 +341,16 @@ public class LauncherActivity extends Activity {
         music.addView(songList);
 
         currentTab = "MODS";
+        // Creations from an Xbox 360 (all builds)
+        LinearLayout mods = section(page, "Creations");
+        mods.addView(text("Install creations from an Xbox 360: Superstars (CAWs), entrances, arenas and logos "
+                + "(the files from the console's Content\\…\\545108B4\\00000001 folder, e.g. 00CustomSuperStar.cas). "
+                + "Pick several at once. Your saves are backed up first.", 13, DIM));
+        mods.addView(button("Import creations…", v -> pick(REQ_CREATIONS, true)), wrap(dp(8)));
+        creationList = new LinearLayout(this);
+        creationList.setOrientation(LinearLayout.VERTICAL);
+        mods.addView(creationList);
         if (Features.EXTRAS) {
-            // Creations (mods)
-            LinearLayout mods = section(page, "Creations and mods");
-            mods.addView(text("Install community creations: Superstars (CAWs), entrances, arenas and logos "
-                    + "(Xbox 360 creation packages). Your saves are backed up first.", 13, DIM));
-            mods.addView(button("Import creations…", v -> pick(REQ_CREATIONS, true)), wrap(dp(8)));
-            creationList = new LinearLayout(this);
-            creationList.setOrientation(LinearLayout.VERTICAL);
-            mods.addView(creationList);
 
             // Superstars from WWE 2K14, built on this device from the player's own disc
             LinearLayout k14 = section(page, "Superstars from WWE 2K14");
@@ -388,6 +391,9 @@ public class LauncherActivity extends Activity {
             toastDialog(err.isEmpty() ? "Saves backed up." : err);
             refresh();
         }), wrap(dp(4)));
+        saves.addView(text("Xbox 360 save: pick the console's SaveData.dat package, and its creations too (.cas, .enc, "
+                + ".car, .pt) if the save uses them. It replaces your current save; a backup is made first.", 13, DIM));
+        saves.addView(button("Import an Xbox 360 save…", v -> pick(REQ_CREATIONS, true)), wrap(dp(4)));
         backupList = new LinearLayout(this);
         backupList.setOrientation(LinearLayout.VERTICAL);
         saves.addView(backupList);
@@ -1230,26 +1236,79 @@ public class LauncherActivity extends Activity {
         });
     }
 
+    /** Xbox 360 creation packages and / or a full save (SaveData.dat), picked together or alone. Asks before
+     *  replacing the save or a creation slot that is already installed; saves are backed up by the core first. */
     private void importCreations(List<Uri> uris) {
-        runLong("Importing creations", () -> {
+        Uri save = null;
+        List<Uri> creations = new ArrayList<>();
+        StringBuilder skipped = new StringBuilder();
+        for (Uri uri : uris) {
+            String lower = displayName(uri).toLowerCase(Locale.ROOT);
+            if (lower.endsWith(".dat")) {
+                if (save != null) skipped.append(displayName(uri)).append(" (only one save at a time)\n");
+                else save = uri;
+            } else if (lower.endsWith(".cas") || lower.endsWith(".enc") || lower.endsWith(".car") || lower.endsWith(".pt")) {
+                creations.add(uri);
+            } else {
+                skipped.append(displayName(uri)).append(" (not a WWE '13 creation or save)\n");
+            }
+        }
+        if (save == null && creations.isEmpty()) {
+            toastDialog("Nothing to import.\n" + skipped);
+            return;
+        }
+        Set<String> installed = new HashSet<>();
+        for (String line : lines(LauncherNative.listCreations())) {
+            String[] p = line.split("\\|");
+            if (p.length >= 3) installed.add(p[2].toLowerCase(Locale.ROOT));
+        }
+        StringBuilder replaced = new StringBuilder();
+        if (save != null) replaced.append("your current save (SaveData.dat)\n");
+        for (Uri uri : creations) {
+            String n = displayName(uri);
+            if (installed.contains(n.toLowerCase(Locale.ROOT))) replaced.append(n).append('\n');
+        }
+        final Uri saveUri = save;
+        final String skippedText = skipped.toString();
+        Runnable go = () -> runLong(saveUri != null ? "Importing the Xbox 360 save" : "Importing creations", () -> {
+            StringBuilder out = new StringBuilder();
             List<String> paths = new ArrayList<>();
             List<File> copies = new ArrayList<>();
-            for (Uri uri : uris) {
-                File copy = copyToCache(uri, "creations");
-                copies.add(copy);
-                paths.add(copy.getAbsolutePath());
+            try {
+                for (Uri uri : creations) {
+                    File copy = copyToCache(uri, "creations");
+                    copies.add(copy);
+                    paths.add(copy.getAbsolutePath());
+                }
+                if (!paths.isEmpty()) {
+                    String err = LauncherNative.importCreations(paths.toArray(new String[0]), copies.get(0).getName(), true);
+                    out.append(err.isEmpty() ? copies.size() + " creation(s) installed." : err).append('\n');
+                    if (!err.isEmpty()) return out.toString().trim();
+                }
+                if (saveUri != null) {
+                    File copy = copyToCache(saveUri, "creations", "SaveData.dat");
+                    copies.add(copy);
+                    String err = LauncherNative.importFullSave(copy.getAbsolutePath());
+                    out.append(err.isEmpty() ? "Xbox 360 save installed." : err).append('\n');
+                }
+            } finally {
+                for (File c : copies) c.delete();
             }
-            String pack = copies.isEmpty() ? "" : copies.get(0).getName();
-            String err = LauncherNative.importCreations(paths.toArray(new String[0]), pack, false);
-            for (File c : copies) c.delete();
-            return err.isEmpty() ? copies.size() + " creation(s) installed." : err;
+            if (!skippedText.isEmpty()) out.append("Skipped:\n").append(skippedText);
+            return out.toString().trim();
         });
+        if (replaced.length() > 0) confirm("This replaces:\n" + replaced + "\nYour saves are backed up first. Continue?", go);
+        else go.run();
     }
 
     private File copyToCache(Uri uri, String sub) throws Exception {
+        return copyToCache(uri, sub, displayName(uri));
+    }
+
+    private File copyToCache(Uri uri, String sub, String name) throws Exception {
         File dir = new File(getCacheDir(), sub);
         dir.mkdirs();
-        File dest = new File(dir, displayName(uri));
+        File dest = new File(dir, name);
         try (InputStream in = getContentResolver().openInputStream(uri); OutputStream out = new FileOutputStream(dest)) {
             copy(in, out);
         }

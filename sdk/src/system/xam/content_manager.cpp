@@ -300,6 +300,19 @@ X_RESULT ContentManager::ReadContentHeaderFile(const std::string_view file_name,
   }
 
   std::memcpy(&data, buffer.data(), buffer.size());
+  // Old community CAW / arena packs can carry an empty display name (or file name). WWE '13's
+  // saved-content name parser reads through a NULL pointer on an empty name and crashes the game,
+  // so give such headers the package's file name, the same name a package without a header gets.
+  if (data.file_name().empty()) data.set_file_name(file_name);
+  bool blank_name = true;
+  for (uint16_t ch : data.display_name_raw.uint) {
+    if (ch == 0) break;
+    if (ch != 0x2000 && ch != 0x0900) {  // byte-swapped ' ' and '\t'
+      blank_name = false;
+      break;
+    }
+  }
+  if (blank_name) data.set_display_name(rex::string::to_utf16(file_name));
   return X_ERROR_SUCCESS;
 }
 

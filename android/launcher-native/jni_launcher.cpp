@@ -114,6 +114,12 @@ FN(jstring, importCreations)(JNIEnv* env, jclass, jobjectArray paths, jstring pa
   return R(env, lc::ImportCreations(g_paths, files, replace, Progress, g_cancel, Str(env, pack_name)));
 }
 
+// A full Xbox 360 save package (SaveData.dat); replaces the current save after a backup.
+FN(jstring, importFullSave)(JNIEnv* env, jclass, jstring path) {
+  ResetProgress();
+  return R(env, lc::ImportFullSave(g_paths, fs::path(Str(env, path)), Progress, g_cancel));
+}
+
 // One line per creation: "kind|display name|package name"
 FN(jstring, listCreations)(JNIEnv* env, jclass) {
   std::ostringstream o;
