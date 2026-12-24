@@ -15,8 +15,8 @@ inline int g_tex_plant = 0;
 
 namespace rdr_scene::live::particles {
 
-inline constexpr uint32_t kTextureHandleGlobal = 0x00000000u;  // WWE '13: k14:0x8392DD9C -> 0x00000000 (NOT PORTED: past WWE '13's image (the recompiler's function table); 0 = unreadable until mapped)
-inline constexpr uint32_t kWrapperVtableA = 0x8206ADB8u, kWrapperVtableB = 0x82210B40u;
+inline constexpr uint32_t kTextureHandleGlobal = 0x835B2EF8u;  // WWE '13: k14 8392DD9C -> 835B2EF8 (sub_8222BEC8, the twin of k14 sub_82294F20, resolves handles in [0x835B2EF8] the same way)
+inline constexpr uint32_t kWrapperVtableA = 0xFFFFFFFFu, kWrapperVtableB = 0xFFFFFFFFu;  // WWE '13: never matches (0xFFFFFFFF): k14 8206ADB8 not found in WWE '13  // WWE '13: never matches (0xFFFFFFFF): k14 82210B40 not found in WWE '13
 inline constexpr uint32_t kWrapperKind = 52, kWrapperTexture = 80, kHeaderFetch = 28;
 
 enum class TexWalk { Ok, NoHandle, NotWrapper2D, NoHeader, Unreadable };

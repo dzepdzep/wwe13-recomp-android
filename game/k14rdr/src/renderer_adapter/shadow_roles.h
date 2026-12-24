@@ -17,10 +17,10 @@
 
 namespace rdr_adapter::shadow_roles {
 
-inline constexpr uint32_t kMapPassSite = 0x82C04634u;
-inline constexpr uint32_t kPlanePassSite = 0x82BF4D38u;
-inline constexpr uint32_t kCircleCallSite = 0x828131E4u;
-inline constexpr uint32_t kRimPassSite = 0x82BFBD58u;
+inline constexpr uint32_t kMapPassSite = 0x82AEE28Cu;  // WWE '13: k14 82C04634->82AEE28C
+inline constexpr uint32_t kPlanePassSite = 0x82ADE9F8u;  // WWE '13: k14 82BF4D38->82ADE9F8
+inline constexpr uint32_t kCircleCallSite = 0x827581D8u;  // WWE '13: k14 828131E4->827581D8
+inline constexpr uint32_t kRimPassSite = 0x82AE59B4u;  // WWE '13: k14 82BFBD58->82AE59B4
 
 // ---- the old hash lists (Session 85 / S12): the fallback for unnamed draws, and the twin the checker compares against --------------------
 inline bool LegacyChainNot(uint64_t ps_hash) {

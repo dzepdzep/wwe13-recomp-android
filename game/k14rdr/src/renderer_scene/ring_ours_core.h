@@ -63,7 +63,7 @@ using rdr_adapter::KeepWhy;
 
 // lane 137 (WHATS_LEFT N9): WM30 (arena 29) draws the rope plane-shadow proxy (ring entry 956: 261 / 72 vertices, 12 instances) in the scene pass at this T_Lambert site, in the prop vertex layout,
 // not at the plane-shadow site. The ring claims it here for entry 956 only.
-inline constexpr uint32_t kRingLambertSite = 0x82BF80A4u;   // lane 137
+inline constexpr uint32_t kRingLambertSite = 0x82AE1D64u;   // lane 137  // WWE '13: k14 82BF80A4->82AE1D64
 
 // One built mesh in one stream layout. The hook puts its GPU buffers in `gpu`.
 struct RingPrepared {

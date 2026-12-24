@@ -54,10 +54,10 @@ inline Mode DecideRunMode(int raw, bool cut_switch, int scene_crowd, bool crowd_
 // Set by the hook on every observed run (census or cut): the palette observer (the manager's thread) records only then.
 inline std::atomic<bool> g_observed{false};
 
-inline constexpr uint32_t kStandsOp15Return = 0x82518578u;   // the return address of the stands member loop's op-15 recorder call (bl at 0x82518574)
-inline constexpr uint32_t kFloorOp15Return = 0x8276ED64u;    // the floor loop's (bl at 0x8276ED60)
-inline constexpr uint32_t kStandsOp14Return = 0x82518450u;   // the group's op 14 (bl at 0x8251844C): a stands run begins
-inline constexpr uint32_t kFloorOp14Return = 0x8276EC14u;    // the floor object's op 14 (bl at 0x8276EC10): a floor run begins
+inline constexpr uint32_t kStandsOp15Return = 0x8249E340u;   // the return address of the stands member loop's op-15 recorder call (bl at 0x82518574)  // WWE '13: k14 82518578->8249E340
+inline constexpr uint32_t kFloorOp15Return = 0x826C02D4u;    // the floor loop's (bl at 0x8276ED60)  // WWE '13: k14 8276ED64 -> 826C02D4 (the only op-15 call in the floor draw sub_826C0040, 0x28 after its op 21 as in 2K14)
+inline constexpr uint32_t kStandsOp14Return = 0x8249E218u;   // the group's op 14 (bl at 0x8251844C): a stands run begins  // WWE '13: k14 82518450->8249E218
+inline constexpr uint32_t kFloorOp14Return = 0x826C0190u;    // the floor object's op 14 (bl at 0x8276EC10): a floor run begins  // WWE '13: k14 8276EC14 -> 826C0190 (the only op-14 call, sub_82AA0998, in sub_826C0040)
 inline constexpr int SiteOfOp15(uint32_t lr) { return lr == kStandsOp15Return ? int(kStands) : lr == kFloorOp15Return ? int(kFloor) : -1; }
 inline constexpr int SiteOfOp14(uint32_t lr) { return lr == kStandsOp14Return ? int(kStands) : lr == kFloorOp14Return ? int(kFloor) : -1; }
 
@@ -159,7 +159,7 @@ struct Decider {
 // ---- S102 UQ2 (wwe2k14_rdr_record_skip bits 2 / 4): a member's op 21 goes with its op 15 (stands 0x82518554 / 74, floor 0x8276ED38 / 60: straight-line pairs, no branch between; listings read 2026-11-15) ----
 // Same rules as the cards (card_thin_core.h Op21Step): the op 21 is skipped only when the SAME member's op 15 is certain to be dropped (PeekDrop, after the observer has read the member's world and class),
 // the op 15 then follows the op 21's decision, and the loop's exit records ONE op 21 with the last skipped member's world so the constant shadow ends as the game's would.
-inline constexpr uint32_t kStandsOp21Return = 0x82518558u, kFloorOp21Return = 0x8276ED3Cu;
+inline constexpr uint32_t kStandsOp21Return = 0x8249E320u, kFloorOp21Return = 0x826C02ACu;  // WWE '13: k14 82518558->8249E320 8276ED3C->826C02AC
 inline constexpr int SiteOfOp21(uint32_t lr) { return lr == kStandsOp21Return ? int(kStands) : lr == kFloorOp21Return ? int(kFloor) : -1; }
 struct MTally {   // per thread, plain counters (flushed by the hook once a run)
   uint32_t taken[kSites] = {}, declined[kSites] = {}, forced[kSites] = {}, tail[kSites] = {};

@@ -48,7 +48,7 @@ inline constexpr uint32_t kOffExtra = 232, kOffTexCount = 256, kOffTexKeys = 260
                           kOffRangeTwo = 548, kOffDesc = 824, kOffOverride = 832, kOvArray = 1132, kOvCount = 1136;
 // S105 A5c (docs\research\s105\A5c.md items 1-2 [C]): the CAW model's logo callback. sub_822E6DE8 stores the callback sub_822E6CC8 at [model+324] and the editor object E at [model+328]; the model draw sub_82C04DF0 calls it at
 // 0x82C09810; it reads composer = [E+2608], buf = [composer+100], set = [composer+116+4*buf], arr = [set+4] and binds the picture of arr+0 at fetch slot 7 and of arr+8 at slot 4 (each entry: word 0 = the registry handle, word 1).
-inline constexpr uint32_t kOffLogoCb = 324, kOffLogoArg = 328, kEditComposer = 2608, kCompBuf = 100, kCompLogoSet = 116, kLogoCb = 0x822E6CC8u, kLogoSetArr = 4, kLogoEntry = 8;
+inline constexpr uint32_t kOffLogoCb = 324, kOffLogoArg = 328, kEditComposer = 2608, kCompBuf = 100, kCompLogoSet = 116, kLogoCb = 0x822AEFD8u, kLogoSetArr = 4, kLogoEntry = 8;  // WWE '13: k14 822E6CC8->822AEFD8
 inline constexpr uint32_t kDescStride = 184, kDescVertices = 0, kDescPalCount = 8, kDescPal = 12, kDescExtraIndex = 96, kDescEffect = 124, kDescParamCount = 148, kDescParams = 152;
 inline constexpr uint32_t kMaxParts = 64, kMaxVertices = 1u << 20, kMaxStride = 256, kMaxVertexBytes = 32u << 20, kMaxIndices = 1u << 20, kMaxNodes = 20, kMaxSamplers = 6, kMaxOverrides = 64, kNameBytes = 16, kOvDump = 12;
 inline constexpr uint32_t kParamSampler = 15;

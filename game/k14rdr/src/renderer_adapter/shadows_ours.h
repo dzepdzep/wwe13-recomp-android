@@ -64,7 +64,7 @@ inline bool ParseFault(const char* text, Fault& out) {
 }
 
 inline constexpr uint32_t kStreamMapSize = 512;  // the 360's map edge: our factor is g_shadow_map_size / this
-inline constexpr uint32_t kColourPassSites[2] = {0x82C0A950u, 0x82C0B94Cu};  // the arena's / props' colour pass (the `p` plant)
+inline constexpr uint32_t kColourPassSites[2] = {0x82AF45A8u, 0x82AF55A4u};  // the arena's / props' colour pass (the `p` plant)  // WWE '13: k14 82C0A950->82AF45A8 82C0B94C->82AF55A4
 
 // The scale of a chain's images against the stream's, per axis.
 struct Factor {
@@ -205,7 +205,7 @@ class Plan {
         } else if (role != uint8_t(SurfaceRole::ShadowMap) && role != uint8_t(SurfaceRole::RimMap) && !chain.count(target) && d.texture_count) {
           for (uint32_t s = 0; s < d.texture_count; ++s)
             if ((Of(frame.texture_slots[d.texture_first + s].image) != kNone || reduce_dest_set.count(frame.texture_slots[d.texture_first + s].image)) && o &&
-                o->call_site == 0x82C1F514u) {  // the coverage reduction (site from SHADOW_PROMOTION_MAP.md 1.1)
+                o->call_site == 0x82B07FBCu) {  // the coverage reduction (site from SHADOW_PROMOTION_MAP.md 1.1)  // WWE '13: k14 82C1F514->82B07FBC
               reduce_targets[target] = 1;
               break;
             }

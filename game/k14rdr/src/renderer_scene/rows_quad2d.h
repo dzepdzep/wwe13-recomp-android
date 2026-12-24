@@ -75,7 +75,7 @@ static_assert(sizeof(Quad2D) == 324, "Quad2D is a flat POD table");
 // draws page 00 every frame: the Inferno). While our own page is on (stage_lmpage::On) the page is composed by the arena (rf_arena_live.cpp), so the row is not a 2D row the host drops: the census counts it `page_rows`
 // and the frame stays 2D-whole. `twin_off` = the planted twin (the old census: the row is a `pass_offscreen` drop). [C: HOL2 IP, log 019 / 017: 600 offscreen rows per 600-frame window]
 inline bool IsStagePageRow(const Quad2D& r, bool own_page_on, bool page_ctx, bool twin_off = false) {   // page_ctx (review A3): the record has a kSlPageClock or kSlEntrance stage-look row (a match / entrance with a page); site 0x82BC5688 is the general UI sprite routine, so a menu / CAW 512x512 offscreen row is not a page row
-  return !twin_off && own_page_on && page_ctx && r.pass == kQpOffscreen && r.site == 0x82BC5688u && (r.have & kQhTarget) && r.target_size[0] == 512 && r.target_size[1] == 512;
+  return !twin_off && own_page_on && page_ctx && r.pass == kQpOffscreen && r.site == 0xFFFFFFFFu /* WWE '13: INACTIVE, twin 0x82AB1380 (quads2d_core.h) */ && (r.have & kQhTarget) && r.target_size[0] == 512 && r.target_size[1] == 512;  // WWE '13: k14 82BC5688->82AB1380
 }
 
 // S103 I1: why ONE 2D row is not usable ("" = fine): an unknown layout / kind / pass / blend, no vertices, a non-finite number.

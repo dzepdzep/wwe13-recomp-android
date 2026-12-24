@@ -9,11 +9,11 @@
 
 namespace rdr_scene::live::skin {
 
-inline constexpr uint32_t kSkinModelVtable = 0x8206AF90u, kSkinForwardOff = 220, kSkinNodeTableOff = 296, kSkinNodeCountOff = 300;
-inline constexpr uint32_t kSkinDataVtable = 0x8206C7A0u, kSkinDataBlockOff = 12, kSkinDataCountOff = 24, kSkinDataTableOff = 32;
-inline constexpr uint32_t kSkinDataCountFn = 0x82C27620u;   // sub_82C27620 = D's vtable slot 2 (the word the game dispatches through): [[y]+8]
+inline constexpr uint32_t kSkinModelVtable = 0x82066958u, kSkinForwardOff = 220, kSkinNodeTableOff = 296, kSkinNodeCountOff = 300;  // WWE '13: k14 8206AF90->82066958
+inline constexpr uint32_t kSkinDataVtable = 0x820681A8u, kSkinDataBlockOff = 12, kSkinDataCountOff = 24, kSkinDataTableOff = 32;  // WWE '13: k14 8206C7A0 -> 820681A8 (the vtable whose slot 2 is sub_82B10488 = kSkinDataCountFn)
+inline constexpr uint32_t kSkinDataCountFn = 0x82B10488u;   // sub_82C27620 = D's vtable slot 2 (the word the game dispatches through): [[y]+8]  // WWE '13: k14 82C27620->82B10488
 inline constexpr uint32_t kSkinDataPartCountOff = 16, kSkinDataPartsOff = 20, kSkinPartStride = 184;   // H +16 / +20 (CC R3: the descriptor array the draw falls back to when [m+824] == 0)
-inline constexpr uint32_t kSkinDataBlockGetterFn = 0x827C17B8u;   // sub_827C17B8 = D's vtable slot +60: `return [this+12]` (the draw's fallback getter, 0x82C05958)
+inline constexpr uint32_t kSkinDataBlockGetterFn = 0x82765078u;   // sub_827C17B8 = D's vtable slot +60: `return [this+12]` (the draw's fallback getter, 0x82C05958)  // WWE '13: k14 827C17B8 -> 82765078 (slot +60 of 0x820681A8: lwz r3,12(r3); blr)
 inline constexpr uint32_t kSkinDataBlockGetterOff = 60;
 
 struct SkinGetters { int32_t count = -1; uint32_t table = 0; bool forward = false; uint32_t forward_vt = 0; };

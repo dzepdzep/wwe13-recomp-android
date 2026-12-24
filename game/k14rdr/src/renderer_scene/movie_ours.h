@@ -18,7 +18,7 @@
 
 namespace rdr_scene {
 
-inline constexpr uint32_t kMovieCallSite = 0x82BC7E50u;   // sub_82BC7A10's draw call (T_SpriteYUVAlpha) [C: UI_PROMOTION_MAP.md:42, the l125 Bryan / menu captures]
+inline constexpr uint32_t kMovieCallSite = 0xFFFFFFFFu;   // sub_82BC7A10's draw call (T_SpriteYUVAlpha) [C: UI_PROMOTION_MAP.md:42, the l125 Bryan / menu captures]  // WWE '13: k14 82BC7E50->82AB2EF0  // WWE '13: INACTIVE (0xFFFFFFFF): the twin is 0x82AB2EF0, but WWE '13's 2D objects are laid out differently (sub_82AB0648 resolves the sprite texture at +320, 2K14 +400), so the game keeps drawing this until the layout is ported
 
 // Planted faults (the acceptance test's twins: each must fail its exact check).
 struct MovieFaults {

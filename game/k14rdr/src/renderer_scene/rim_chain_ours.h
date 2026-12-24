@@ -23,8 +23,8 @@
 
 namespace rdr_scene {
 
-inline constexpr uint32_t kRimReduceCallSite = 0x82C1F48Cu;   // the generic post queue site the two reductions are recorded from (sub_82C1F48C) [C: tools\rim\rim_chain_inspect.py]
-inline constexpr uint32_t kRimBlurCallSite = 0x82814080u;     // sub_82813EB0's draw (T_ShadowMapBlur); the rim blur is its yBlur/t2 draw [C]
+inline constexpr uint32_t kRimReduceCallSite = 0x82B07F34u;   // the generic post queue site the two reductions are recorded from (sub_82C1F48C) [C: tools\rim\rim_chain_inspect.py]  // WWE '13: k14 82C1F48C->82B07F34
+inline constexpr uint32_t kRimBlurCallSite = 0x82759070u;     // sub_82813EB0's draw (T_ShadowMapBlur); the rim blur is its yBlur/t2 draw [C]  // WWE '13: k14 82814080->82759070
 
 // Planted faults (the acceptance test's twins: each must fail its exact check). --replace-fault rimchain.NAME
 struct RimChainFaults {

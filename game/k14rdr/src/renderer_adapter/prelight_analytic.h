@@ -41,7 +41,7 @@ namespace rdr_adapter::prelight_analytic {
 inline std::atomic<bool> g_fview{false};
 inline int64_t g_off_from = -1;   // fview TEST ONLY (--prelight-analytic-off-from N): the switch reads off N frames after the first bound one (the switch-off plant)
 
-inline constexpr uint32_t kPreLightCallSite = 0x82C20B90u;   // sub_82C20AB8's draw (db: prelight_slots.md)
+inline constexpr uint32_t kPreLightCallSite = 0x82B09768u;   // sub_82C20AB8's draw (db: prelight_slots.md)  // WWE '13: k14 82C20B90->82B09768
 inline constexpr uint32_t kStripW = 384, kStripH = 64, kFace = 64, kFaces = 6;
 inline constexpr uint32_t kReaderSlot = 13;                  // the light cube's fetch slot in the character shaders
 inline constexpr uint32_t kRegisterBase = 232;               // compile_shaders.py ANALYTIC_REGISTER: the twin's PreLightK range (the binder overwrites it)

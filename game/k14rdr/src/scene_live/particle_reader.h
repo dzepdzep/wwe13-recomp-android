@@ -38,11 +38,11 @@ struct TextureNamer {
   virtual bool Name(uint32_t handle_id, uint32_t cached_ptr, std::string& pac, std::string& entry) const = 0;
 };
 
-inline constexpr uint32_t kSpriteItemVtable = 0x82057280u;   // [C] the camera-facing sprite item (slot 3 = sub_82A0D0E0, image word 0x8205728C)
-inline constexpr uint32_t kQuadItemVtable = 0x820572A0u;     // [C] the oriented quad item (slot 3 = sub_82A0DAC8, image word 0x820572AC); its own matrix per key
+inline constexpr uint32_t kSpriteItemVtable = 0x82054428u;  /* WWE '13: k14 82057280 -> 82054428 (slot 3 = sub_82925C08) */   // [C] the camera-facing sprite item (slot 3 = sub_82A0D0E0, image word 0x8205728C)
+inline constexpr uint32_t kQuadItemVtable = 0x82054448u;  /* WWE '13: k14 820572A0 -> 82054448 (slot 3 = sub_829265F0) */     // [C] the oriented quad item (slot 3 = sub_82A0DAC8, image word 0x820572AC); its own matrix per key
 // S103 PRT (PNS.md): kMaxEntries = 255 is the game's own array bound (side arrays are 255 bytes, ctor 0x82254B00 +10C; the largest bank in prtcls.pac has 243) [C]; kMaxKeysPerItem 512: bank 4119 effect 0 has 300 particles [C file].
 inline constexpr uint32_t kMaxEntries = 255, kMaxItemsPerEntry = 64, kMaxKeysPerItem = 512;  // sanity caps (counted when hit)
-inline constexpr uint32_t kThirdItemVtable = 0x8205725Cu;   // S103 PRT [L basis, PNS.md 3.5]: the third class (mode 1, draw sub_82A0E3D8, bank 0104): read as a sprite with roll 0 (cs = 1, sn = 0)
+inline constexpr uint32_t kThirdItemVtable = 0x82054408u;  /* WWE '13: k14 8205725C -> 82054408 (slot 3 = sub_82926F00) */   // S103 PRT [L basis, PNS.md 3.5]: the third class (mode 1, draw sub_82A0E3D8, bank 0104): read as a sprite with roll 0 (cs = 1, sn = 0)
 inline constexpr uint32_t kMaxTextureIndex = 4096;           // sanity bound on the slot-33 table index (the table's length is not read: [U])
 inline constexpr float kHalfExtentPerSize = 10.f;            // [C: sub_82A0C758: corners (pivot +-1.0) * 10.0, constants 1.0 @0x8218B8C0 and 10.0 @0x82192140; the log agrees: size 20 -> 200]
 inline constexpr float kZOffsetPerInt = 0.001f;              // [C: 0x82A0D380 / 0x82A0DD5C: c200.x = (int32 at *[[o48 + 28 * idx + 108]]) * the float 0.001 @0x82033C7C]

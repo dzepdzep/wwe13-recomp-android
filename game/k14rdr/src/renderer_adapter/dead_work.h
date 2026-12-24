@@ -39,10 +39,10 @@ inline std::atomic<bool> g_skip_card_bake{false};
 inline std::atomic<bool> g_skip_prelight{false};
 inline std::atomic<bool> g_census_only{false};   // plan and count, cut nothing
 
-inline constexpr uint32_t kBakePassSite = 0x82C01F60u;
-inline constexpr uint32_t kPreLightPassSite = 0x82C20AB8u;
-inline constexpr uint32_t kPreLightCallSite = 0x82C20B90u;
-inline constexpr uint32_t kFarCardCallSite = 0x825130C4u;
+inline constexpr uint32_t kBakePassSite = 0x82AEBBB8u;  // WWE '13: k14 82C01F60->82AEBBB8
+inline constexpr uint32_t kPreLightPassSite = 0x82B09690u;  // WWE '13: k14 82C20AB8->82B09690
+inline constexpr uint32_t kPreLightCallSite = 0x82B09768u;  // WWE '13: k14 82C20B90->82B09768
+inline constexpr uint32_t kFarCardCallSite = 0x824992E4u;  // WWE '13: k14 825130C4->824992E4
 
 enum Class : uint8_t { kCardBake = 0, kPreLight, kClassCount };
 inline const char* ClassName(int c) { return c == kCardBake ? "crowd card bake" : c == kPreLight ? "pre-light" : "?"; }

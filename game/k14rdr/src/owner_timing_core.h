@@ -26,7 +26,7 @@ struct Item {
 enum class Count { Fence, Gated, Released, Interrupt, Flip, DispatchWait, Vblank };
 
 // The guest scene-timing pair (ADAPTER_CALLS.md section 5; listings: 0x82C16978 start, 0x82C16980 end).
-inline constexpr uint32_t kSceneTimingBegin = 0x82C16978u, kSceneTimingEnd = 0x82C16980u;
+inline constexpr uint32_t kSceneTimingBegin = 0x82B00508u, kSceneTimingEnd = 0x82B00510u;  // WWE '13: k14 82C16978->82B00508 82C16980->82B00510
 
 // The ticks that make the scene-timing readers see `ms` milliseconds: they compute ticks * scale * 1000 (scale = the guest float, seconds per tick). 0 = leave the
 // measured value (ms or scale not positive).

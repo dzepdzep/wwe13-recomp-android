@@ -11,7 +11,7 @@
 
 namespace rdr_scene::small_passes {
 
-inline constexpr uint32_t kSweatCopyA = 0x8279A19Cu, kSweatCopyB = 0x82799CB4u, kSweatApply = 0x82799DC8u, kPreLight = 0x82C20B90u;   // the call sites of sub_82799B60 x3 / sub_82C20AB8 [C: names.h origins]
+inline constexpr uint32_t kSweatCopyA = 0x826EBF14u, kSweatCopyB = 0x826EBFE8u, kSweatApply = 0x826EBF14u, kPreLight = 0x82B09768u;   // the call sites of sub_82799B60 x3 / sub_82C20AB8 [C: names.h origins]  // WWE '13: k14 82799CB4->826EBFE8 82799DC8->826EBF14 8279A19C->826EBF14 82C20B90->82B09768
 
 // ---- the sweat patch: 11 rings x 17 points (16 segments + the closing point), one strip per ring pair --------------------------------------------------------------------
 inline constexpr uint32_t kDiscRings = 11, kDiscPoints = 17, kDiscVertices = kDiscRings * kDiscPoints, kDiscIndices = (kDiscRings - 1) * (kDiscPoints * 2 + 1);

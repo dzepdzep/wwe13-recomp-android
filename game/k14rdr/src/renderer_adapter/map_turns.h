@@ -213,7 +213,7 @@ class Planner {
   static bool InFamily(const DrawOrigin* o) {
     return o->pass_site == shadow_roles::kMapPassSite || o->pass_site == shadow_roles::kPlanePassSite || o->pass_site == shadow_roles::kRimPassSite || o->call_site == shadow_roles::kCircleCallSite || o->call_site == kBlurCallSite;
   }
-  static constexpr uint32_t kBlurCallSite = 0x82814080u;   // [C] docs\renderer\SHADOW_PROMOTION_MAP.md section 1.1 (T_ShadowMapBlur call)
+  static constexpr uint32_t kBlurCallSite = 0x82759070u;   // [C] docs\renderer\SHADOW_PROMOTION_MAP.md section 1.1 (T_ShadowMapBlur call)  // WWE '13: k14 82814080->82759070
 
   static bool On(uint8_t g) { return g <= kPrelight && g_on[g].load(std::memory_order_relaxed); }
 

@@ -19,8 +19,8 @@
 
 namespace rdr_scene::plane {
 
-inline constexpr uint32_t kMaskSite = 0x82BF4D38u;       // T_PlaneShadowMap: pass_site of the mask's part draws (shadow_roles::kPlanePassSite)
-inline constexpr uint32_t kBlurCallSite = 0x827EEC84u;   // T_PlaneShadowBlur: call_site of the blur draws (yBlur plane_x, plane_z)
+inline constexpr uint32_t kMaskSite = 0x82ADE9F8u;       // T_PlaneShadowMap: pass_site of the mask's part draws (shadow_roles::kPlanePassSite)  // WWE '13: k14 82BF4D38->82ADE9F8
+inline constexpr uint32_t kBlurCallSite = 0x827357ACu;   // T_PlaneShadowBlur: call_site of the blur draws (yBlur plane_x, plane_z)  // WWE '13: k14 827EEC84->827357AC
 inline constexpr uint32_t kRunRows = 17;                 // the mask's override run: c0..c16
 inline constexpr uint32_t kBlurFirstReg = 33, kBlurRunRows = 8;   // the blur's: c33..c40
 

@@ -79,7 +79,7 @@ inline DrawOrigin TakeDrawOriginInto(std::string& strings, std::unordered_map<co
   // Only when the submitter is a text-object function: the gradient draw sub_82BC6A18 runs INSIDE sub_82BC8180 and keeps its outer scope (so its
   // Key carries the text flag too), but its quads are gradients, not glyphs (review D3).
 #ifndef S101_PLANT_NO_TEXT_PROMOTION  // planted fault (tools\names\ui_names_selftest.py): the promotion line removed; the main checks must then fail
-  if (k.text && o.klass == DrawClass::Sprite && sub && (sub->start == 0x82BC3518u || sub->start == 0x82BC8180u)) o.klass = DrawClass::Text;
+  if (k.text && o.klass == DrawClass::Sprite && sub && (sub->start == 0xFFFFFFFFu || sub->start == 0xFFFFFFFFu)) o.klass = DrawClass::Text;  // WWE '13: k14 glyph leaves 82BC3518 / 82BC8180 have no twin: never promoted
 #endif
   ++g_names.by_class[uint8_t(o.klass)];
   if (k.run && o.klass == DrawClass::Text && run) {

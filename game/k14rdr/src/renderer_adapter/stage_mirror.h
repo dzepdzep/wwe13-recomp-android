@@ -21,8 +21,8 @@
 namespace rdr_adapter::stage_mirror {
 
 // The generic post queue sites (post_census.py SITE_QUEUE / SITE_COMBINE; origin_table.h comment "Op 68 inside a post scope").
-inline constexpr uint32_t kPostQueueSite = 0x82C1F48Cu;
-inline constexpr uint32_t kPostCombineSite = 0x82C1F674u;
+inline constexpr uint32_t kPostQueueSite = 0x82B07F34u;  // WWE '13: k14 82C1F48C->82B07F34
+inline constexpr uint32_t kPostCombineSite = 0x82B0811Cu;  // WWE '13: k14 82C1F674->82B0811C
 
 inline std::vector<uint64_t> ParseFrames(const std::string& list) {
   std::vector<uint64_t> out;

@@ -9,76 +9,76 @@ namespace rdr_adapter::origin {
 struct FnRow { uint32_t start, end; DrawClass klass; const char* technique; };
 
 inline constexpr FnRow kPasses[] = {
-    {0x82BEF748u, 0x82BF22C4u, DrawClass::ModelPart, "T_ZPass"},
-    {0x82BF22C8u, 0x82BF4DF8u, DrawClass::Shadow, "T_PlaneShadowMap"},
-    {0x82BF4DF8u, 0x82BF5C54u, DrawClass::ModelPart, ""},
-    {0x82BF5C58u, 0x82BF8118u, DrawClass::ModelPart, "T_Lambert"},
-    {0x82BF9878u, 0x82BFBE30u, DrawClass::ModelPart, "T_RimLightMap"},
-    {0x82BFE998u, 0x82C01FDCu, DrawClass::ModelPart, ""},
-    {0x82C01FE0u, 0x82C0470Cu, DrawClass::Shadow, "T_ShadowMap"},
-    {0x82C04DF0u, 0x82C0CA08u, DrawClass::ModelPart, ""},
-    {0x82C0CA08u, 0x82C0F528u, DrawClass::ModelPart, ""},
-    {0x82C0F528u, 0x82C13A7Cu, DrawClass::ModelPart, ""},
+    {0x82AD9408u, 0x82ADBF84u, DrawClass::ModelPart, "T_ZPass"},  // WWE '13: k14 82BEF748->82AD9408 82BF22C4->82ADBF84
+    {0x82ADBF88u, 0x82ADEAB8u, DrawClass::Shadow, "T_PlaneShadowMap"},  // WWE '13: k14 82BF22C8->82ADBF88 82BF4DF8->82ADEAB8
+    {0x82ADEAB8u, 0x82ADF914u, DrawClass::ModelPart, ""},  // WWE '13: k14 82BF4DF8->82ADEAB8 82BF5C54->82ADF914
+    {0x82ADF918u, 0x82AE1DD8u, DrawClass::ModelPart, "T_Lambert"},  // WWE '13: k14 82BF5C58->82ADF918 82BF8118->82AE1DD8
+    {0x82AE3538u, 0x82AE5A88u, DrawClass::ModelPart, "T_RimLightMap"},  // WWE '13: k14 82BF9878->82AE3538 82BFBE30->82AE5A88
+    {0x82AE85F0u, 0x82AEBC34u, DrawClass::ModelPart, ""},  // WWE '13: k14 82BFE998->82AE85F0 82C01FDC->82AEBC34
+    {0x82AEBC38u, 0x82AEE364u, DrawClass::Shadow, "T_ShadowMap"},  // WWE '13: k14 82C01FE0->82AEBC38 82C0470C->82AEE364
+    {0x82AEEA48u, 0x82AF6660u, DrawClass::ModelPart, ""},  // WWE '13: k14 82C04DF0->82AEEA48 82C0CA08->82AF6660
+    {0x82AF6660u, 0x82AF9180u, DrawClass::ModelPart, ""},  // WWE '13: k14 82C0CA08->82AF6660 82C0F528->82AF9180
+    {0x82AF9180u, 0x82AFD6D4u, DrawClass::ModelPart, ""},  // WWE '13: k14 82C0F528->82AF9180 82C13A7C->82AFD6D4
 };
 
 inline constexpr FnRow kSubmitters[] = {
-    {0x822F9B88u, 0x822F9BDCu, DrawClass::Other, ""},
-    {0x82512F70u, 0x825130E0u, DrawClass::Crowd, "T_Audience2D"},
-    {0x82518340u, 0x825185B0u, DrawClass::Crowd, "T_Audience"},
-    {0x82518950u, 0x82518EB8u, DrawClass::Crowd, "T_Audience_LightMap"},
-    {0x82518EB8u, 0x82519504u, DrawClass::Crowd, "T_Audience"},
-    {0x827568E0u, 0x82756FA0u, DrawClass::Post, "T_PartsBlur"},
-    {0x8276EAA0u, 0x8276EDB4u, DrawClass::Crowd, ""},
-    {0x82799B60u, 0x8279A328u, DrawClass::Other, "T_Paste"},
-    {0x8279A328u, 0x8279ABE8u, DrawClass::Other, "T_Paste"},
-    {0x827E89C0u, 0x827E8CC4u, DrawClass::Shadow, "T_ShadowMapBlur"},
-    {0x827EA098u, 0x827EA4ECu, DrawClass::Shadow, "T_GaussianBlur5x5"},
-    {0x827EEAE0u, 0x827EED58u, DrawClass::Shadow, "T_PlaneShadowBlur"},
-    {0x827FBFE0u, 0x827FC1A4u, DrawClass::Other, ""},
-    {0x82812E90u, 0x82813224u, DrawClass::Shadow, "T_CircleShadow"},
-    {0x82813BD0u, 0x82813EACu, DrawClass::Shadow, "T_EffectMask_DownScale"},
-    {0x82813EB0u, 0x8281408Cu, DrawClass::Shadow, "T_ShadowMapBlur"},
-    {0x82814760u, 0x828148C0u, DrawClass::Shadow, ""},
-    {0x82815840u, 0x82815BE8u, DrawClass::Post, ""},
-    {0x82A0D0E0u, 0x82A0DAC4u, DrawClass::Particle, ""},
-    {0x82A0DAC8u, 0x82A0E3D4u, DrawClass::Particle, ""},
-    {0x82A0E3D8u, 0x82A0ED9Cu, DrawClass::Particle, ""},
-    {0x82BC3098u, 0x82BC32C4u, DrawClass::Sprite, ""},
-    {0x82BC3518u, 0x82BC3790u, DrawClass::Sprite, ""},
-    {0x82BC3C18u, 0x82BC3F2Cu, DrawClass::Sprite, "T_Rect"},
-    {0x82BC3F30u, 0x82BC444Cu, DrawClass::Sprite, "T_RectColor"},
-    {0x82BC4450u, 0x82BC488Cu, DrawClass::Sprite, "T_Rect"},
-    {0x82BC4890u, 0x82BC56D0u, DrawClass::Sprite, "T_Sprite"},
-    {0x82BC56D0u, 0x82BC59CCu, DrawClass::Sprite, "T_Sprite"},
-    {0x82BC59D0u, 0x82BC6A18u, DrawClass::Sprite, "T_SpriteC"},
-    {0x82BC6A18u, 0x82BC7250u, DrawClass::Sprite, "T_SpriteG"},
-    {0x82BC7250u, 0x82BC75ACu, DrawClass::Sprite, "T_Sprite"},
-    {0x82BC75B0u, 0x82BC7A10u, DrawClass::Movie, "T_SpriteYUV"},
-    {0x82BC7A10u, 0x82BC7ED4u, DrawClass::Movie, "T_SpriteYUVAlpha"},
-    {0x82BC8180u, 0x82BC8C4Cu, DrawClass::Sprite, "T_SpriteM"},
-    {0x82BDED40u, 0x82BE06B8u, DrawClass::ModelPart, ""},
-    {0x82C1CA70u, 0x82C1CC30u, DrawClass::Post, "T_CalculateAdaptedLum"},
-    {0x82C1CC30u, 0x82C1CE08u, DrawClass::Post, "T_DownScale2x2DownColor"},
-    {0x82C1CE08u, 0x82C1D280u, DrawClass::Post, "T_Bloom"},
-    {0x82C1D280u, 0x82C1D9C0u, DrawClass::Post, "T_Star"},
-    {0x82C1D9C0u, 0x82C1DA6Cu, DrawClass::Post, "T_Final"},
-    {0x82C1DC70u, 0x82C1E1CCu, DrawClass::Post, "T_SampleLum"},
-    {0x82C1F420u, 0x82C1F4BCu, DrawClass::Post, ""},
-    {0x82C1F4C0u, 0x82C1F528u, DrawClass::Post, ""},
-    {0x82C1F5E8u, 0x82C1F608u, DrawClass::Post, ""},
-    {0x82C1F610u, 0x82C1F688u, DrawClass::Post, ""},
-    {0x82C1F728u, 0x82C1FA50u, DrawClass::Post, "T_FillColorDepth"},
-    {0x82C20AB8u, 0x82C20BC8u, DrawClass::Other, ""},
-    {0x82C28A70u, 0x82C28E40u, DrawClass::Post, "T_RetroFilm"},
-    {0x82C28F68u, 0x82C29248u, DrawClass::Post, "T_Emboss"},
-    {0x82C29478u, 0x82C29648u, DrawClass::Post, "T_PostEffectDefocusAdjustHue"},
-    {0x82C29818u, 0x82C2A408u, DrawClass::Post, "T_PostEffectHalation"},
-    {0x82C2A6E0u, 0x82C2A864u, DrawClass::Post, "T_PostEffectMonotone"},
-    {0x82C2B258u, 0x82C2B8A4u, DrawClass::Post, "T_GaussianBlur"},
-    {0x82C2B8A8u, 0x82C2BBE4u, DrawClass::Post, "T_DownScale2x2_DOF"},
-    {0x82C2BF00u, 0x82C2C1ECu, DrawClass::Post, "T_Antialiasing"},
-    {0x83419CC8u, 0x8341A274u, DrawClass::Other, "T_SSComp"},
-    {0x8341B228u, 0x8341B2BCu, DrawClass::Other, ""},
+    {0x822BD5A0u, 0x822BD5F4u, DrawClass::Other, ""},  // WWE '13: k14 822F9B88->822BD5A0 822F9BDC->822BD5F4
+    {0x82499190u, 0x82499300u, DrawClass::Crowd, "T_Audience2D"},  // WWE '13: k14 82512F70->82499190 825130E0->82499300
+    {0x8249E108u, 0x8249E378u, DrawClass::Crowd, "T_Audience"},  // WWE '13: k14 82518340->8249E108 825185B0->8249E378
+    {0x8249E708u, 0x8249E708u, DrawClass::Crowd, "T_Audience_LightMap"},  // WWE '13: k14 82518950->8249E708 82518EB8->8249E708
+    {0x8249E708u, 0x8249EBB4u, DrawClass::Crowd, "T_Audience"},  // WWE '13: k14 82518EB8->8249E708 82519504->8249EBB4
+    {0x826AF960u, 0x826B0090u, DrawClass::Post, "T_PartsBlur"},  // WWE '13: k14 827568E0->826AF960 82756FA0->826B0090
+    {0x826C0040u, 0x826C031Cu, DrawClass::Crowd, ""},  // WWE '13: k14 8276EAA0->826C0040 8276EDB4->826C031C
+    {0x826EBE08u, 0x826EC440u, DrawClass::Other, "T_Paste"},  // WWE '13: k14 82799B60->826EBE08 8279A328->826EC440
+    {0x826EC440u, 0x826ECC48u, DrawClass::Other, "T_Paste"},  // WWE '13: k14 8279A328->826EC440 8279ABE8->826ECC48
+    {0x8272F720u, 0x8272FA24u, DrawClass::Shadow, "T_ShadowMapBlur"},  // WWE '13: k14 827E89C0->8272F720 827E8CC4->8272FA24
+    {0x82730DF0u, 0x82731244u, DrawClass::Shadow, "T_GaussianBlur5x5"},  // WWE '13: k14 827EA098->82730DF0 827EA4EC->82731244
+    {0x82735608u, 0x82735880u, DrawClass::Shadow, "T_PlaneShadowBlur"},  // WWE '13: k14 827EEAE0->82735608 827EED58->82735880
+    {0x827414D0u, 0x82741694u, DrawClass::Other, ""},  // WWE '13: k14 827FBFE0->827414D0 827FC1A4->82741694
+    {0x82757F68u, 0x82758214u, DrawClass::Shadow, "T_CircleShadow"},  // WWE '13: k14 82812E90->82757F68 82813224->82758214
+    {0x82758BC0u, 0x82758E9Cu, DrawClass::Shadow, "T_EffectMask_DownScale"},  // WWE '13: k14 82813BD0->82758BC0 82813EAC->82758E9C
+    {0x82758EA0u, 0x8275907Cu, DrawClass::Shadow, "T_ShadowMapBlur"},  // WWE '13: k14 82813EB0->82758EA0 8281408C->8275907C
+    {0x82759790u, 0x827598F0u, DrawClass::Shadow, ""},  // WWE '13: k14 82814760->82759790 828148C0->827598F0
+    {0x8275A900u, 0x8275ACA8u, DrawClass::Post, ""},  // WWE '13: k14 82815840->8275A900 82815BE8->8275ACA8
+    {0x82925C08u, 0x829265ECu, DrawClass::Particle, ""},  // WWE '13: k14 82A0D0E0->82925C08 82A0DAC4->829265EC
+    {0x829265F0u, 0x82926EFCu, DrawClass::Particle, ""},  // WWE '13: k14 82A0DAC8->829265F0 82A0E3D4->82926EFC
+    {0x82926F00u, 0x829278C4u, DrawClass::Particle, ""},  // WWE '13: k14 82A0E3D8->82926F00 82A0ED9C->829278C4
+    {0x82AAF370u, 0x82AAF54Cu, DrawClass::Sprite, ""},  // WWE '13: k14 82BC3098->82AAF370 82BC32C4->82AAF54C
+    {0x00000000u, 0x00000000u, DrawClass::Sprite, ""},  // WWE '13: k14 82BC3518..82BC3790 (glyph leaf): WWE '13 has no twin (its text and these sprites are not op-19 leaves): an empty row
+    {0x82AAFE20u, 0x82AB012Cu, DrawClass::Sprite, "T_Rect"},  // WWE '13: k14 82BC3C18->82AAFE20 82BC3F2C->82AB012C
+    {0x82AB0130u, 0x82AB0644u, DrawClass::Sprite, "T_RectColor"},  // WWE '13: k14 82BC3F30->82AB0130 82BC444C->82AB0644
+    {0x00000000u, 0x00000000u, DrawClass::Sprite, "T_Rect"},  // WWE '13: k14 82BC4450..82BC488C (gradation rect): WWE '13 has no twin (its text and these sprites are not op-19 leaves): an empty row
+    {0x82AB0648u, 0x82AB13C8u, DrawClass::Sprite, "T_Sprite"},  // WWE '13: k14 82BC4890->82AB0648 82BC56D0->82AB13C8
+    {0x82AB13C8u, 0x82AB1654u, DrawClass::Sprite, "T_Sprite"},  // WWE '13: k14 82BC56D0->82AB13C8 82BC59CC->82AB1654
+    {0x82AB1658u, 0x82AB265Cu, DrawClass::Sprite, "T_SpriteC"},  // WWE '13: k14 82BC59D0->82AB1658; end = the next function 82AB2660 - 4
+    {0x00000000u, 0x00000000u, DrawClass::Sprite, "T_SpriteG"},  // WWE '13: k14 82BC6A18..82BC7250 (gradient sprites): WWE '13 has no twin (its text and these sprites are not op-19 leaves): an empty row
+    {0x00000000u, 0x00000000u, DrawClass::Sprite, "T_Sprite"},  // WWE '13: k14 82BC7250..82BC75AC: WWE '13 has no twin (its text and these sprites are not op-19 leaves): an empty row
+    {0x82AB2660u, 0x82AB2AB8u, DrawClass::Movie, "T_SpriteYUV"},  // WWE '13: k14 82BC75B0->82AB2660 82BC7A10->82AB2AB8
+    {0x82AB2AB8u, 0x82AB2F74u, DrawClass::Movie, "T_SpriteYUVAlpha"},  // WWE '13: k14 82BC7A10->82AB2AB8 82BC7ED4->82AB2F74
+    {0x00000000u, 0x00000000u, DrawClass::Sprite, "T_SpriteM"},  // WWE '13: k14 82BC8180..82BC8C4C (sprite-variant glyph leaf): WWE '13 has no twin (its text and these sprites are not op-19 leaves): an empty row
+    {0x82AC8A00u, 0x82ACA378u, DrawClass::ModelPart, ""},  // WWE '13: k14 82BDED40->82AC8A00 82BE06B8->82ACA378
+    {0x82B05640u, 0x82B05800u, DrawClass::Post, "T_CalculateAdaptedLum"},  // WWE '13: k14 82C1CA70->82B05640 82C1CC30->82B05800
+    {0x82B05800u, 0x82B059D8u, DrawClass::Post, "T_DownScale2x2DownColor"},  // WWE '13: k14 82C1CC30->82B05800 82C1CE08->82B059D8
+    {0x82B059D8u, 0x82B05E50u, DrawClass::Post, "T_Bloom"},  // WWE '13: k14 82C1CE08->82B059D8 82C1D280->82B05E50
+    {0x82B05E50u, 0x82B06590u, DrawClass::Post, "T_Star"},  // WWE '13: k14 82C1D280->82B05E50 82C1D9C0->82B06590
+    {0x82B06590u, 0x82B0663Cu, DrawClass::Post, "T_Final"},  // WWE '13: k14 82C1D9C0->82B06590 82C1DA6C->82B0663C
+    {0x82B06840u, 0x82B06D9Cu, DrawClass::Post, "T_SampleLum"},  // WWE '13: k14 82C1DC70->82B06840 82C1E1CC->82B06D9C
+    {0x82B07EC8u, 0x82B07F64u, DrawClass::Post, ""},  // WWE '13: k14 82C1F420->82B07EC8 82C1F4BC->82B07F64
+    {0x82B07F68u, 0x82B07FD0u, DrawClass::Post, ""},  // WWE '13: k14 82C1F4C0->82B07F68 82C1F528->82B07FD0
+    {0x82B08090u, 0x82B080B0u, DrawClass::Post, ""},  // WWE '13: k14 82C1F5E8->82B08090 82C1F608->82B080B0
+    {0x82B080B8u, 0x82B08588u, DrawClass::Post, ""},  // WWE '13: k14 82C1F610->82B080B8 82C1F688->82B08588
+    {0x82B08260u, 0x82B08628u, DrawClass::Post, "T_FillColorDepth"},  // WWE '13: k14 82C1F728->82B08260 82C1FA50->82B08628
+    {0x82B09690u, 0x82B097A0u, DrawClass::Other, ""},  // WWE '13: k14 82C20AB8->82B09690 82C20BC8->82B097A0
+    {0x82B118C8u, 0x82B12140u, DrawClass::Post, "T_RetroFilm"},  // WWE '13: k14 82C28A70->82B118C8 82C28E40->82B12140
+    {0x82B11DC0u, 0x82B133A8u, DrawClass::Post, "T_Emboss"},  // WWE '13: k14 82C28F68->82B11DC0 82C29248->82B133A8
+    {0x82B12248u, 0x82B12418u, DrawClass::Post, "T_PostEffectDefocusAdjustHue"},  // WWE '13: k14 82C29478->82B12248 82C29648->82B12418
+    {0x82B125E8u, 0x82B131D8u, DrawClass::Post, "T_PostEffectHalation"},  // WWE '13: k14 82C29818->82B125E8 82C2A408->82B131D8
+    {0x82B13538u, 0x82B136BCu, DrawClass::Post, "T_PostEffectMonotone"},  // WWE '13: k14 82C2A6E0->82B13538 82C2A864->82B136BC
+    {0x82B140B0u, 0x82B146FCu, DrawClass::Post, "T_GaussianBlur"},  // WWE '13: k14 82C2B258->82B140B0 82C2B8A4->82B146FC
+    {0x82B14700u, 0x82B14A3Cu, DrawClass::Post, "T_DownScale2x2_DOF"},  // WWE '13: k14 82C2B8A8->82B14700 82C2BBE4->82B14A3C
+    {0x82B14D58u, 0x82B15044u, DrawClass::Post, "T_Antialiasing"},  // WWE '13: k14 82C2BF00->82B14D58 82C2C1EC->82B15044
+    {0x00000000u, 0x00000000u, DrawClass::Other, "T_SSComp"},  // WWE '13: k14 83419CC8..8341A274 (2K14 attire compositor) not found in WWE '13: an empty row
+    {0x00000000u, 0x00000000u, DrawClass::Other, ""},  // WWE '13: k14 8341B228..8341B2BC not found in WWE '13: an empty row
 };
 
 // The row whose function holds `site`, or nullptr. The tables are short (tens of rows): a linear scan.

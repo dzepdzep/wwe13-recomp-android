@@ -27,7 +27,7 @@
 
 namespace rdr_scene {
 
-inline constexpr uint32_t kModelPartScreensSite = 0x82C0F4BCu;   // sub_82C0CA08: the stage screens' pass (UNCLAIMED_MODEL_PARTS.md 1.2)
+inline constexpr uint32_t kModelPartScreensSite = 0x82AF9114u;   // sub_82C0CA08: the stage screens' pass (UNCLAIMED_MODEL_PARTS.md 1.2)  // WWE '13: k14 82C0F4BC->82AF9114
 
 // Planted faults (each must fail its exact check).
 struct ScreensFaults {

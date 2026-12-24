@@ -32,14 +32,14 @@ inline std::atomic<uint32_t> g_fault{0};
 enum Fault : uint32_t { kFaultNone = 0, kFaultNoReduce = 1, kFaultTakePlane = 2, kFaultOverlap = 3 };
 
 // The recorder's sites (guest addresses), the same constants as tools\shadow\shadow_census.py [C: SHADOW_PROMOTION_MAP.md 1.1, RIM_MAP_OURS.md].
-inline constexpr uint32_t kMapPassSite = 0x82C04634u;     // the part draw inside T_ShadowMap: props map, maps A / B
-inline constexpr uint32_t kPlanePassSite = 0x82BF4D38u;   // inside T_PlaneShadowMap (category 0, not this lane's)
-inline constexpr uint32_t kRimPassSite = 0x82BFBD58u;     // inside T_RimLightMap
-inline constexpr uint32_t kCircleCall = 0x828131E4u;      // the circle blobs (inside the props map pass)
-inline constexpr uint32_t kReduceCall = 0x82C1F514u;      // the module's two coverage reductions
-inline constexpr uint32_t kRimReduceCall = 0x82C1F48Cu;   // the rim map's reductions (yBlur flag_any); the same site as other post quads
-inline constexpr uint32_t kMinBlurCall = 0x82814080u;     // the module's min blurs AND the rim's blur (yBlur t2): told apart by the pixel program
-inline constexpr uint32_t kPlaneBlurCall = 0x827EEC84u, kPlaneDownCall = 0x828159FCu;
+inline constexpr uint32_t kMapPassSite = 0x82AEE28Cu;     // the part draw inside T_ShadowMap: props map, maps A / B  // WWE '13: k14 82C04634->82AEE28C
+inline constexpr uint32_t kPlanePassSite = 0x82ADE9F8u;   // inside T_PlaneShadowMap (category 0, not this lane's)  // WWE '13: k14 82BF4D38->82ADE9F8
+inline constexpr uint32_t kRimPassSite = 0x82AE59B4u;     // inside T_RimLightMap  // WWE '13: k14 82BFBD58->82AE59B4
+inline constexpr uint32_t kCircleCall = 0x827581D8u;      // the circle blobs (inside the props map pass)  // WWE '13: k14 828131E4->827581D8
+inline constexpr uint32_t kReduceCall = 0x82B07FBCu;      // the module's two coverage reductions  // WWE '13: k14 82C1F514->82B07FBC
+inline constexpr uint32_t kRimReduceCall = 0x82B07F34u;   // the rim map's reductions (yBlur flag_any); the same site as other post quads  // WWE '13: k14 82C1F48C->82B07F34
+inline constexpr uint32_t kMinBlurCall = 0x82759070u;     // the module's min blurs AND the rim's blur (yBlur t2): told apart by the pixel program  // WWE '13: k14 82814080->82759070
+inline constexpr uint32_t kPlaneBlurCall = 0x827357ACu, kPlaneDownCall = 0x8275AABCu;  // WWE '13: k14 827EEC84->827357AC 828159FC->8275AABC
 
 // One pass of a frame as the binder saw it (the planner needs nothing else).
 struct PassFacts {
@@ -72,7 +72,7 @@ struct DrawFacts {
   uint32_t pass_site = 0, call_site = 0, part = 0;
   bool ps_flag_any = false, ps_t2 = false, ps_min = false;   // yBlur flag_any / t2 / min_*
 };
-inline constexpr uint32_t kGenericQueue3 = 0x82C1F674u;
+inline constexpr uint32_t kGenericQueue3 = 0x82B0811Cu;  // WWE '13: k14 82C1F674->82B0811C
 inline uint32_t QueueSite(const DrawFacts& d) {   // pcap.queue_site: the generic queue site rides in `part` for an op-68 record
   const bool generic = d.op == 68 && (d.part == kRimReduceCall || d.part == kReduceCall || d.part == kGenericQueue3);
   return generic ? d.part : d.call_site;

@@ -191,6 +191,6 @@ inline std::string CensusLine() {
 // What the binder counts for the DOUBLE check (FRAME_CONTRACT 3): a stream frame stamped OURS must hold none of these. 3D scene = these origin classes
 // (names.h DrawClass: ModelPart, Crowd, Particle, Shadow, Post; the unit test pins the list against names.h) plus the three 'other' submitters below
 // (SCENE_SKIPS.md section 5). Everything else (Sprite, Text, Movie, Clear, Unnamed and the other 'other' rows) is the remnant.
-inline constexpr uint32_t kSceneSubmitterOther[] = {0x82799B60u, 0x8279A328u, 0x82C20AB8u};   // T_Paste (sweat map) x2, the pre-light bake draw
+inline constexpr uint32_t kSceneSubmitterOther[] = {0x826EBE08u, 0x826EC440u, 0x82B09690u};   // T_Paste (sweat map) x2, the pre-light bake draw  // WWE '13: k14 82799B60->826EBE08 8279A328->826EC440 82C20AB8->82B09690
 
 }  // namespace scene_skip

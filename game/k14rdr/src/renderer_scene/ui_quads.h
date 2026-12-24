@@ -16,11 +16,11 @@
 
 namespace rdr_scene {
 
-inline constexpr uint32_t kUiQuadSpriteSite = 0x82BC5688u;   // sub_82BC4890's draw call (T_Sprite) [C: UI_PROMOTION_MAP.md 1.1]
-inline constexpr uint32_t kUiQuadGlyphSite = 0x82BC3784u;    // S103 I3: sub_82BC3518's draw call (a glyph quad of a text run); taken ONLY under the offline row rig (--quads-2d-rows)
-inline constexpr uint32_t kUiQuadRectStripSite = 0x82BC484Cu;   // S103 P3b: sub_82BC4450's single flat T_Rect (a 4-vertex strip); taken ONLY under the offline row rig
-inline constexpr uint32_t kUiQuadSpriteMSite = 0x82BC8BECu;      // S103 P3b: sub_82BC8180's plain T_Sprite (technique 0x8206AA0C) (a 4-vertex strip); taken ONLY under the offline row rig
-inline constexpr uint32_t kUiQuadRectSite = 0x82BC3EE8u;     // sub_82BC3C18's draw call (T_Rect) [C: UI_PROMOTION_MAP.md 1.1]
+inline constexpr uint32_t kUiQuadSpriteSite = 0xFFFFFFFFu;   // sub_82BC4890's draw call (T_Sprite) [C: UI_PROMOTION_MAP.md 1.1]  // WWE '13: k14 82BC5688->82AB1380  // WWE '13: INACTIVE (0xFFFFFFFF): the twin is 0x82AB1380, but WWE '13's 2D objects are laid out differently (sub_82AB0648 resolves the sprite texture at +320, 2K14 +400), so the game keeps drawing this until the layout is ported
+inline constexpr uint32_t kUiQuadGlyphSite = 0xFFFFFFFFu;    // S103 I3: sub_82BC3518's draw call (a glyph quad of a text run); taken ONLY under the offline row rig (--quads-2d-rows)  // WWE '13: k14 82BC3784: no twin in WWE '13 (never a site)
+inline constexpr uint32_t kUiQuadRectStripSite = 0xFFFFFFFFu;   // S103 P3b: sub_82BC4450's single flat T_Rect (a 4-vertex strip); taken ONLY under the offline row rig  // WWE '13: k14 82BC484C: no twin in WWE '13 (never a site)
+inline constexpr uint32_t kUiQuadSpriteMSite = 0xFFFFFFFFu;      // S103 P3b: sub_82BC8180's plain T_Sprite (technique 0x8206AA0C) (a 4-vertex strip); taken ONLY under the offline row rig  // WWE '13: k14 82BC8BEC: no twin in WWE '13 (never a site)
+inline constexpr uint32_t kUiQuadRectSite = 0xFFFFFFFFu;     // sub_82BC3C18's draw call (T_Rect) [C: UI_PROMOTION_MAP.md 1.1]  // WWE '13: k14 82BC3EE8->82AB00E8  // WWE '13: INACTIVE (0xFFFFFFFF): the twin is 0x82AB00E8, but WWE '13's 2D objects are laid out differently (sub_82AB0648 resolves the sprite texture at +320, 2K14 +400), so the game keeps drawing this until the layout is ported
 
 // The switch: fview / rplay --ui-quads, live --wwe2k14_rdr_ui_quads_ours (ui_quads_factory-less: read by MakeUiOurs). Default off.
 inline bool g_ui_quads = false;

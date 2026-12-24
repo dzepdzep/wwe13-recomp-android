@@ -234,10 +234,10 @@ class ThinStore {
         break;
       case Fault::WrongSiteTemplate:  // Session 97's half-arena class: the ORIGINAL's template used on the mirrored copy. In Check B both sites draw the same meshes with the same template (measured: a
                                       // pure site swap changes nothing), so the plant takes the colour site's template of the object's PART 0 for the mirror-site key of any part
-        if (key.pass_site == 0x82C0B94Cu) {
+        if (key.pass_site == 0x82AF55A4u) {  // WWE '13: k14 82C0B94C->82AF55A4
           auto it = map_.begin();
           for (; it != map_.end(); ++it)
-            if (it->second.key.pass_site == 0x82C0A950u && it->second.key.object == key.object && it->second.key.part == 0 && it->second.key.ordinal == 0) break;
+            if (it->second.key.pass_site == 0x82AF45A8u && it->second.key.object == key.object && it->second.key.part == 0 && it->second.key.ordinal == 0) break;  // WWE '13: k14 82C0A950->82AF45A8
           if (it != map_.end()) {
             ThinTemplate original = it->second.t;
             original.cls = t.cls, original.stream_vertex_count = t.stream_vertex_count, original.stream_index_count = t.stream_index_count, original.blend_base = t.blend_base;

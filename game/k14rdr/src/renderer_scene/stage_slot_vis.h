@@ -143,7 +143,7 @@ inline void BuildVisSkips(const uint8_t* recs, const SlotVisWords& w, std::vecto
 // h without [0x836F3970], e at phase 1, w at phase 1 without both [0x836F394C] and [0x835E1924], g at phase != 1 (0x83420F50-0x83420FFC). NOT read (unconfirmed): the sub_82BA77A8([0x83929A68]) skip.
 inline constexpr uint32_t kCycleGroupsAt = 22132, kCycleMaxGroups = 16, kCycleMaxSlots = 24;
 inline constexpr uint32_t kCycleVt0 = 0x82131098, kCycleVt24 = 0x82131090, kCycleVt40 = 0x82131088;  // k14:0x821C2678,0x821C2670,0x821C2668
-inline constexpr uint32_t kCycleGateBlockWord = 0x83409EF4, kCycleGateOff = 368, kCycleWord835E1924 = 0x835E1924;  // k14:0x83767B74
+inline constexpr uint32_t kCycleGateBlockWord = 0x83409EF4, kCycleGateOff = 368, kCycleWord835E1924 = 0x8338AA50;  // k14:0x83767B74  // WWE '13: k14 835E1924 -> 8338AA50 (sub_831602C0, the cycle draw: w at phase 1 / 4 needs [0x83408E3C] and [0x8338AA50])
 
 struct CycleGroup {
   uint32_t n = 0;                          // u8 count
@@ -174,7 +174,7 @@ inline void CycleSkips(const std::vector<CycleGroup>& groups, const CycleWords& 
     bool pick_shown = !w.whole_skip;
     if (pick_shown && g.slot[p] < kSlotVisSlots && recs) {
       const uint8_t b6 = recs[g.slot[p] * kStageRecordSize + 6];
-      const bool r31 = w.phase == 1;
+      const bool r31 = w.phase == 1 || w.phase == 4;   // WWE '13: sub_831602C0 sets r31 for phase 1 OR 4 (2K14: 1 only)
       if ((b6 & 4) && w.w3970 == 0) pick_shown = false;
       if ((b6 & 1) && r31) pick_shown = false;
       if ((b6 & 2) && r31 && (w.w394C == 0 || w.w1924 == 0)) pick_shown = false;

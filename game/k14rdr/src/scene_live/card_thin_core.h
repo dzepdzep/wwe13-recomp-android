@@ -294,8 +294,8 @@ inline Gate g_gate;   // the one gate: the binder reports into it (binder.h), th
 inline CountRing g_counts;   // the hook writes, the binder (crowd_ours via live.cpp) reads
 
 // ---- S102 UQ1 (wwe2k14_rdr_record_skip bit 1): the two hook bodies as PURE functions, so the unit test drives the shipped code and not a hand-made mirror (review F2) ----
-inline constexpr uint32_t kCardOp21Return = 0x825130B0u;   // the return address of the card loop's op-21 recorder call (bl at 0x825130AC; scene_crowd.h kCardOp21Return)
-inline constexpr uint32_t kCardOp15Return = 0x825130C8u;   // the return address of the card loop's op-15 recorder call (bl at 0x825130C4; scene_crowd.h kCardOp15Return)
+inline constexpr uint32_t kCardOp21Return = 0x824992D0u;   // the return address of the card loop's op-21 recorder call (bl at 0x825130AC; scene_crowd.h kCardOp21Return)  // WWE '13: k14 825130B0->824992D0
+inline constexpr uint32_t kCardOp15Return = 0x824992E8u;   // the return address of the card loop's op-15 recorder call (bl at 0x825130C4; scene_crowd.h kCardOp15Return)  // WWE '13: k14 825130C8->824992E8
 
 // The wwe2k14_rdr_record_skip mask of the crowd draw run in progress, read once per run by card_thin's OnCrowdDraw (the first crowd observer) and used by member_thin's (bit 2 stands, bit 4 floor).
 inline std::atomic<int64_t> g_rs_mask{0};

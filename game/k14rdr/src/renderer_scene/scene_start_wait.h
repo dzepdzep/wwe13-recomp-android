@@ -36,7 +36,7 @@ inline int g_plant = 0;   // test only: 1 no wait; 2 a build from before the ask
 #define START_WAIT_PLANT(n) false
 #endif
 
-inline constexpr uint32_t kStoryPartVtable = 0x8200A410u;    // sub_8232D1A0 (read only by plant 7, the refuted rule)
+inline constexpr uint32_t kStoryPartVtable = 0x8200D1C0u;    // sub_8232D1A0 (read only by plant 7, the refuted rule)  // WWE '13: k14 8200A410->8200D1C0
 inline constexpr uint32_t kPartStartedOff = 124u;             // sub_8232E1E8 +10 reads it; sub_8232E728 +74 sets it
 inline constexpr uint32_t kLoadDelayOff = 8u, kLoadStepOff = 12u, kLoadStepFirst = 0u, kLoadStepStart = 3u;   // sub_8273D0C0 +C / +4C; step 0 = +74..+B0, step 3 = +1A4..+294
 inline constexpr uint32_t kSceneWord = 0x83408E30u, kSceneWordEntrances = 4u;            // sub_8273D0C0 +25C  // WWE '13: k14:0x836F3940 -> 0x83408E30 (rest_map sure)

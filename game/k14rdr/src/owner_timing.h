@@ -123,7 +123,7 @@ inline Thread g_t;
 
 static_assert(wwe2k14::owner_boot::kDevFenceBlock == dn::kDevFenceBlock, "owner_boot_submit.h: the fence block offset");
 // The guest float the scene-timing readers scale ticks by (listing 0x824D7988: lis 0x8393 / lfs -5772 -> 0x8392E974), see LEAVE_THE_COMMAND_STREAM.md 10.1.
-inline constexpr uint32_t kSceneTimingScaleAddr = 0x8392E974u;   // WWE '13 port: 2K14's data address, NOT mapped: read only with --wwe2k14_owner_scene_timing_fixed_ms > 0 or our vblank (both off)
+inline constexpr uint32_t kSceneTimingScaleAddr = 0x835B3AD0u;   // WWE '13: k14 8392E974 -> 835B3AD0 (the word at the same distance from the sure pair 8392DDA4; a float that sub_8246D390 / sub_82737780 load with lfs and sub_82B005B8, next to the ported timing functions, stores). Read only with --wwe2k14_owner_scene_timing_fixed_ms > 0 or our vblank (both off)
 
 static_assert(wwe2k14::owner_boot::kDevRingWrite == 11088 && wwe2k14::owner_boot::kDevRingMask == 15304, "owner_boot_submit.h: ring words");
 

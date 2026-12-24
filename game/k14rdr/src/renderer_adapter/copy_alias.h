@@ -877,9 +877,9 @@ class Planner {
     const auto site = site_of_.find(c.source.image);
     const uint32_t s = site == site_of_.end() ? 0 : site->second;
     const uint8_t role = facts.role ? facts.role(c.source.image) : 0;
-    if (s == 0x82C01F60u) return kBake;
-    if (s == 0x82C04634u || s == 0x82BF4D38u || role == uint8_t(SurfaceRole::ShadowMap)) return kShadow;
-    if (s == 0x82BFBD58u || role == uint8_t(SurfaceRole::RimMap)) return kRim;
+    if (s == 0x82AEBBB8u) return kBake;  // WWE '13: k14 82C01F60->82AEBBB8
+    if (s == 0x82AEE28Cu || s == 0x82ADE9F8u || role == uint8_t(SurfaceRole::ShadowMap)) return kShadow;  // WWE '13: k14 82BF4D38->82ADE9F8 82C04634->82AEE28C
+    if (s == 0x82AE59B4u || role == uint8_t(SurfaceRole::RimMap)) return kRim;  // WWE '13: k14 82BFBD58->82AE59B4
     if (role == uint8_t(SurfaceRole::PostStep)) return kPost;
     if (role == uint8_t(SurfaceRole::SceneColor)) return kScene;
     return kOther;

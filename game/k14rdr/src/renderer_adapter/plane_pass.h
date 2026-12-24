@@ -12,8 +12,8 @@
 
 namespace rdr_adapter {
 
-inline constexpr uint32_t kPlaneDownCallSite = 0x828159FCu;   // the downscale draw's call site (CALL_DOWN in tools\shadow\shadow_census.py)
-inline constexpr uint32_t kPlaneBlurCallSite = 0x827EEC84u;   // the two blur draws (blur x then blur z); the mask's pass site is kPlaneShadowSite (draw_replace_hook.h)
+inline constexpr uint32_t kPlaneDownCallSite = 0x8275AABCu;   // the downscale draw's call site (CALL_DOWN in tools\shadow\shadow_census.py)  // WWE '13: k14 828159FC->8275AABC
+inline constexpr uint32_t kPlaneBlurCallSite = 0x827357ACu;   // the two blur draws (blur x then blur z); the mask's pass site is kPlaneShadowSite (draw_replace_hook.h)  // WWE '13: k14 827EEC84->827357AC
 
 inline std::atomic<bool> g_own_plane{false};        // S102 P3: live --wwe2k14_rdr_own_plane (NOT wired in this step: needs P0's node switch), fview / rplay --own-plane[=none]; default off
 inline std::atomic<bool> g_own_plane_none{false};   // test arm: the chain's ops are taken out and NOT re-issued ("no plane chain at all": the ring mat reads the pictures the game left)

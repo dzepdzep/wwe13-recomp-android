@@ -14,7 +14,7 @@
 
 namespace wwe2k14::caw_portrait {
 
-inline constexpr uint32_t kUntileLr = 0x8341B780;   // return address of `bl 0x82cfa318` at 0x8341B77C in sub_8341B6A8 [C asm, q asm sub_8341B6A8]
+inline constexpr uint32_t kUntileLr = 0xFFFFFFFFu;   // return address of `bl 0x82cfa318` at 0x8341B77C in sub_8341B6A8 [C asm, q asm sub_8341B6A8]  // WWE '13: never matches (0xFFFFFFFF): k14 8341B780 not found in WWE '13
 inline constexpr uint32_t kWidth = 736, kHeight = 1280, kTexel = 4;
 inline constexpr uint32_t kMinPitch = kWidth * kTexel;   // 2944: the destination row pitch (r4) is at least one row
 

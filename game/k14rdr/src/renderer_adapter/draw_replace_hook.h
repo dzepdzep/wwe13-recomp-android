@@ -23,11 +23,11 @@ namespace rdr_adapter {
 
 // The stage / model-part colour sites of sub_82C04DF0 [C: Check B 7051 capture, both design readers]: 0x82C0A950 draws a part's stored copy;
 // 0x82C0B94C draws the mirrored `r` twin of an arena slot (ViewProj c56-c59 with x negated). Origin pass_site values.
-inline constexpr uint32_t kModelPartColourSite = 0x82C0A950u;
-inline constexpr uint32_t kModelPartMirrorSite = 0x82C0B94Cu;
+inline constexpr uint32_t kModelPartColourSite = 0x82AF45A8u;  // WWE '13: k14 82C0A950->82AF45A8
+inline constexpr uint32_t kModelPartMirrorSite = 0x82AF55A4u;  // WWE '13: k14 82C0B94C->82AF55A4
 // S101 lane 99 (SHADOW_PROMOTION_MAP.md section 4): the two shadow-pass part-draw sites. 0x82C04634 = T_ShadowMap (the props map and the wrestler maps A / B), 0x82BF4D38 = T_PlaneShadowMap (the plane mask's proxies).
-inline constexpr uint32_t kShadowMapSite = 0x82C04634u;
-inline constexpr uint32_t kPlaneShadowSite = 0x82BF4D38u;
+inline constexpr uint32_t kShadowMapSite = 0x82AEE28Cu;  // WWE '13: k14 82C04634->82AEE28C
+inline constexpr uint32_t kPlaneShadowSite = 0x82ADE9F8u;  // WWE '13: k14 82BF4D38->82ADE9F8
 
 // One candidate draw, as the binder knows it before it builds the draw (after the variant choice and the layout, before State / Textures /
 // Geometry / Draw).

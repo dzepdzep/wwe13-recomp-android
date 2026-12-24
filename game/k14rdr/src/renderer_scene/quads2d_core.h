@@ -26,16 +26,16 @@
 
 namespace rdr_scene::q2d {
 
-inline constexpr uint32_t kSiteRect = 0x82BC3EE8u;       // sub_82BC3C18's draw call (T_Rect)   [C: UI_PROMOTION_MAP.md 1.1]
-inline constexpr uint32_t kSiteMovieYuv = 0x82BC799Cu;   // S103 SVY: sub_82BC75B0's draw call (T_SpriteYUV: the no-alpha movie sprite the season videos use) [C: SVD.md]
-inline constexpr uint32_t kSiteMovie = 0x82BC7E50u;      // sub_82BC7A10's draw call (T_SpriteYUVAlpha)   [C: UI_PROMOTION_MAP.md:42]
-inline constexpr uint32_t kSiteSprite = 0x82BC5688u;     // S103 I2: sub_82BC4890's draw call (T_Sprite; the second draw call of that leaf, 0x82BC5408, is another path: counted, not recorded)   [C: listing sub_82BC4890 0x82BC5688 bl sub_82C1B350, r4 13, r5 4, r6 20; REMNANT_MAP 1.2]
-inline constexpr uint32_t kSiteGlyph = 0x82BC3784u;      // S103 I3: sub_82BC3518's draw call (a glyph quad of a text run; its second call, 0x82BC3758 inside the per-part loop, is another path: counted, not recorded)   [C: listing sub_82BC3518 0x82BC3784 bl sub_82C1B350, r4 6, r5 = the vertex count the caller gives (4 per glyph on every capture), r6 = the format's size; REMNANT_MAP 1.2]
-inline constexpr uint32_t kSiteGlyphM = 0x82BC8BECu;     // S103 I3: sub_82BC8180's draw call (the sprite-variant leaf's glyph route)   [C: REMNANT_MAP 1.2 / 2.1]. S103 P3b: a draw from it is a row ONLY when it is the plain T_Sprite (technique 0x8206AA0C) (kind Sprite, strip, picture times colour: the c2d_menu / options / play captures, 882 draws, every one yAudience_color_alpha); a draw with a channel selector (c4), a hue shift (c2) or a blur / gradation offset block (c3) uploaded in the scope, or another vertex shape, is a hole (no capture shows those programs)
+inline constexpr uint32_t kSiteRect = 0xFFFFFFFFu;       // sub_82BC3C18's draw call (T_Rect)   [C: UI_PROMOTION_MAP.md 1.1]  // WWE '13: k14 82BC3EE8->82AB00E8  // WWE '13: INACTIVE (0xFFFFFFFF): the twin is 0x82AB00E8, but WWE '13's 2D objects are laid out differently (sub_82AB0648 resolves the sprite texture at +320, 2K14 +400), so the game keeps drawing this until the layout is ported
+inline constexpr uint32_t kSiteMovieYuv = 0xFFFFFFFFu;   // S103 SVY: sub_82BC75B0's draw call (T_SpriteYUV: the no-alpha movie sprite the season videos use) [C: SVD.md]  // WWE '13: k14 82BC799C->82AB2A44  // WWE '13: INACTIVE (0xFFFFFFFF): the twin is 0x82AB2A44, but WWE '13's 2D objects are laid out differently (sub_82AB0648 resolves the sprite texture at +320, 2K14 +400), so the game keeps drawing this until the layout is ported
+inline constexpr uint32_t kSiteMovie = 0xFFFFFFFFu;      // sub_82BC7A10's draw call (T_SpriteYUVAlpha)   [C: UI_PROMOTION_MAP.md:42]  // WWE '13: k14 82BC7E50->82AB2EF0  // WWE '13: INACTIVE (0xFFFFFFFF): the twin is 0x82AB2EF0, but WWE '13's 2D objects are laid out differently (sub_82AB0648 resolves the sprite texture at +320, 2K14 +400), so the game keeps drawing this until the layout is ported
+inline constexpr uint32_t kSiteSprite = 0xFFFFFFFFu;     // S103 I2: sub_82BC4890's draw call (T_Sprite; the second draw call of that leaf, 0x82BC5408, is another path: counted, not recorded)   [C: listing sub_82BC4890 0x82BC5688 bl sub_82C1B350, r4 13, r5 4, r6 20; REMNANT_MAP 1.2]  // WWE '13: k14 82BC5688->82AB1380  // WWE '13: INACTIVE (0xFFFFFFFF): the twin is 0x82AB1380, but WWE '13's 2D objects are laid out differently (sub_82AB0648 resolves the sprite texture at +320, 2K14 +400), so the game keeps drawing this until the layout is ported
+inline constexpr uint32_t kSiteGlyph = 0xFFFFFFFFu;      // S103 I3: sub_82BC3518's draw call (a glyph quad of a text run; its second call, 0x82BC3758 inside the per-part loop, is another path: counted, not recorded)   [C: listing sub_82BC3518 0x82BC3784 bl sub_82C1B350, r4 6, r5 = the vertex count the caller gives (4 per glyph on every capture), r6 = the format's size; REMNANT_MAP 1.2]  // WWE '13: k14 0x82BC3784; WWE '13 has no twin of this 2K14 leaf: never a site
+inline constexpr uint32_t kSiteGlyphM = 0xFFFFFFFFu;     // S103 I3: sub_82BC8180's draw call (the sprite-variant leaf's glyph route)   [C: REMNANT_MAP 1.2 / 2.1]. S103 P3b: a draw from it is a row ONLY when it is the plain T_Sprite (technique 0x8206AA0C) (kind Sprite, strip, picture times colour: the c2d_menu / options / play captures, 882 draws, every one yAudience_color_alpha); a draw with a channel selector (c4), a hue shift (c2) or a blur / gradation offset block (c3) uploaded in the scope, or another vertex shape, is a hole (no capture shows those programs)  // WWE '13: k14 0x82BC8BEC; WWE '13 has no twin of this 2K14 leaf: never a site
 inline constexpr uint32_t kGlyphKeyOffset = 416;         // S103 I3: both glyph leaves read the sheet's handle at object + 416 (word 0 = the key)   [C: listing sub_82BC3518 0x82BC3528 addi r29,r3,416; draw_origin.h S101_UI_TEXT_SCOPE(.., 416)]
 inline constexpr uint32_t kSelectorReg = 4;              // S103 I3: the vertex constant XfmChannelSelector (ySprite.fx.json channel_select: register 4, count 1); the leaf uploads it only when the text object's word at +444 is set (0x82BC3618-0x82BC3664), so a row takes the REGISTER'S last value (Shadow)
-inline constexpr uint32_t kSiteRectGrad = 0x82BC484Cu;   // S103 I3 review: sub_82BC4450's single draw call (the name is historical). S103 P3b: with the leaf's vertex format 1 (xyz, stride 12) and the technique T_Rect it is a FLAT RECTANGLE drawn as a 4-vertex strip: a kQkRect row (c2d_menu / options / play / select: 102 draws, all T_Rect yDebugPrimitive); any other shape (the vertex-colour or gradation formats have another stride) is a hole   [C: listing sub_82BC4450 0x82BC4538-0x82BC4568 (technique), 0x82BC46A8-0x82BC46D0 (format 1 | 2 | 8 -> vertex size), 0x82BC4848-0x82BC484C (prim 6, count r21); census 2026-11-17]
-inline constexpr uint32_t kSiteRectColor = 0x82BC4404u;  // S105 A8: sub_82BC3F30's draw call (T_RectColor: the 30 Years narration caption's dark box and every other vertex-colour rect): a quad list (prim 13, 4 vertices, stride 28 = x y z + r g b a floats = the object's corner colours / 255; vertex order = the perimeter), c0 / c1 / c28 / c29..c32 uploaded by the leaf before it   [C: listing sub_82BC3F30 0x82BC4404 bl sub_82C1B350, r4 13, r5 4, r6 28; docs\research\s105\A8.md "Leaf format"]
+inline constexpr uint32_t kSiteRectGrad = 0xFFFFFFFFu;   // S103 I3 review: sub_82BC4450's single draw call (the name is historical). S103 P3b: with the leaf's vertex format 1 (xyz, stride 12) and the technique T_Rect it is a FLAT RECTANGLE drawn as a 4-vertex strip: a kQkRect row (c2d_menu / options / play / select: 102 draws, all T_Rect yDebugPrimitive); any other shape (the vertex-colour or gradation formats have another stride) is a hole   [C: listing sub_82BC4450 0x82BC4538-0x82BC4568 (technique), 0x82BC46A8-0x82BC46D0 (format 1 | 2 | 8 -> vertex size), 0x82BC4848-0x82BC484C (prim 6, count r21); census 2026-11-17]  // WWE '13: k14 0x82BC484C; WWE '13 has no twin of this 2K14 leaf: never a site
+inline constexpr uint32_t kSiteRectColor = 0xFFFFFFFFu;  // S105 A8: sub_82BC3F30's draw call (T_RectColor: the 30 Years narration caption's dark box and every other vertex-colour rect): a quad list (prim 13, 4 vertices, stride 28 = x y z + r g b a floats = the object's corner colours / 255; vertex order = the perimeter), c0 / c1 / c28 / c29..c32 uploaded by the leaf before it   [C: listing sub_82BC3F30 0x82BC4404 bl sub_82C1B350, r4 13, r5 4, r6 28; docs\research\s105\A8.md "Leaf format"]  // WWE '13: k14 82BC4404->82AB05FC  // WWE '13: INACTIVE (0xFFFFFFFF): the twin is 0x82AB05FC, but WWE '13's 2D objects are laid out differently (sub_82AB0648 resolves the sprite texture at +320, 2K14 +400), so the game keeps drawing this until the layout is ported
 inline constexpr uint32_t kSiteRectColorPrim = kSiteRectColorPrimWord;
 inline constexpr uint32_t kSpriteKeyOffset = 400;        // S103 I2: the sprite object's texture handle, word 0 = the key   [C: draw_origin.h S101_UI_SCOPE(sub_82BC4890, 400), UI_OURS.md]
 inline constexpr uint32_t kHslReg = 2, kVariantReg = 3;  // S103 I2: pixel-constant registers the leaf uploads through the op-28 recorder sub_82BB1CF8 (r4 = first register, r5 = payload, r6 = count): c2 x 1 = the hue-shift triple (0x82BC4B08), c3 x 8 = blur / gradation offsets (0x82BC4C8C, 0x82BC4E30)   [C: listing]
@@ -61,29 +61,28 @@ struct Op19Site {
   SiteClass cls;
   uint8_t kind;      // Row sites: the Quad2DKind
 };
+// WWE '13 (2026-12-24): rebuilt from WWE '13's own callers of the op-19 recorder sub_82B03F20 (= 2K14 sub_82C1B350; `ctx.lr` of every
+// `bl 0x82b03f20` in the generated code): 24 sites in 12 functions. Each function is matched to 2K14's (tools\k14port maps, site offsets
+// checked: the same offset, or the same shift for both sites of a function). WWE '13 has NO twin of 2K14's glyph leaves sub_82BC3518 /
+// sub_82BC8180, the gradation rect sub_82BC4450, the gradient sprites sub_82BC6A18 or sub_833A1F40: those 12 2K14 sites are gone.
+// The 2K14 Row sites' twins are Leaf2D here (the game draws them): WWE '13's 2D objects differ (texture handle +320, not +400); port the layout first.
 inline constexpr Op19Site kOp19Sites[] = {   // ascending by site (ClassOfSite searches it)
-    {0x82756E98u, 0x827568E0u, SiteClass::Unknown, kQkNone}, {0x82756EB0u, 0x827568E0u, SiteClass::Unknown, kQkNone}, {0x82756EC8u, 0x827568E0u, SiteClass::Unknown, kQkNone},
-    {0x82756EE0u, 0x827568E0u, SiteClass::Unknown, kQkNone}, {0x82756EF8u, 0x827568E0u, SiteClass::Unknown, kQkNone}, {0x82756F10u, 0x827568E0u, SiteClass::Unknown, kQkNone},
-    {0x82756F28u, 0x827568E0u, SiteClass::Unknown, kQkNone}, {0x82756F40u, 0x827568E0u, SiteClass::Unknown, kQkNone},
-    {0x8279A4D8u, 0x8279A328u, SiteClass::Unknown, kQkNone}, {0x8279AB04u, 0x8279A328u, SiteClass::Unknown, kQkNone},
-    {0x82A0DA58u, 0x82A0D0E0u, SiteClass::Particle, kQkNone}, {0x82A0E338u, 0x82A0DAC8u, SiteClass::Particle, kQkNone}, {0x82A0ED2Cu, 0x82A0E3D8u, SiteClass::Particle, kQkNone},
-    {0x82BC32B8u, 0x82BC3098u, SiteClass::Leaf2D, kQkNone},                                                       // textured rect / line (in_ring)
-    {0x82BC3758u, 0x82BC3518u, SiteClass::Leaf2D, kQkNone}, {0x82BC3784u, 0x82BC3518u, SiteClass::Row, kQkGlyph},   // glyph: per-part loop / the glyph quad
-    {0x82BC3EE8u, 0x82BC3C18u, SiteClass::Row, kQkRect},                                                          // T_Rect
-    {0x82BC4404u, 0x82BC3F30u, SiteClass::Row, kQkRectColor},                                                     // T_RectColor (S105 A8: a row: the corner colours ride in verts[v][3..4])
-    {0x82BC47C8u, 0x82BC4450u, SiteClass::Leaf2D, kQkNone}, {0x82BC484Cu, 0x82BC4450u, SiteClass::Row, kQkRect},   // gradation band loop (a hole) / the single flat T_Rect strip (P3b: a row)
-    {0x82BC5408u, 0x82BC4890u, SiteClass::Leaf2D, kQkNone}, {0x82BC5688u, 0x82BC4890u, SiteClass::Row, kQkSprite},  // sprite: the r4 13 path / T_Sprite
-    {0x82BC6748u, 0x82BC59D0u, SiteClass::Leaf2D, kQkNone}, {0x82BC69D0u, 0x82BC59D0u, SiteClass::Leaf2D, kQkNone},   // T_SpriteC*
-    {0x82BC6E78u, 0x82BC6A18u, SiteClass::Leaf2D, kQkNone}, {0x82BC6EFCu, 0x82BC6A18u, SiteClass::Leaf2D, kQkNone},   // gradient sprites
-    {0x82BC7208u, 0x82BC6A18u, SiteClass::Leaf2D, kQkNone}, {0x82BC723Cu, 0x82BC6A18u, SiteClass::Leaf2D, kQkNone},
-    {0x82BC799Cu, 0x82BC75B0u, SiteClass::Row, kQkYuv},                                                           // T_SpriteYUV
-    {0x82BC7E50u, 0x82BC7A10u, SiteClass::Row, kQkYuvAlpha},                                                      // T_SpriteYUVAlpha
-    {0x82BC8B68u, 0x82BC8180u, SiteClass::Leaf2D, kQkNone}, {0x82BC8BECu, 0x82BC8180u, SiteClass::Row, kQkSprite},   // the band loop (a hole) / the plain T_Sprite (technique 0x8206AA0C) strip (P3b: a row; variants are holes)
-    {0x83328200u, 0x83327F00u, SiteClass::Unknown, kQkNone}, {0x83328394u, 0x83327F00u, SiteClass::Unknown, kQkNone},
-    {0x833A2240u, 0x833A1F40u, SiteClass::Unknown, kQkNone}, {0x833A23FCu, 0x833A1F40u, SiteClass::Unknown, kQkNone},
+    {0x826AFF18u, 0x826AF960u, SiteClass::Unknown, kQkNone}, {0x826AFF30u, 0x826AF960u, SiteClass::Unknown, kQkNone}, {0x826AFF48u, 0x826AF960u, SiteClass::Unknown, kQkNone},   // k14 sub_827568E0 (T_PartsBlur)
+    {0x826AFF60u, 0x826AF960u, SiteClass::Unknown, kQkNone}, {0x826AFF78u, 0x826AF960u, SiteClass::Unknown, kQkNone}, {0x826AFF90u, 0x826AF960u, SiteClass::Unknown, kQkNone},
+    {0x826AFFA8u, 0x826AF960u, SiteClass::Unknown, kQkNone}, {0x826AFFC0u, 0x826AF960u, SiteClass::Unknown, kQkNone},
+    {0x826EC5A8u, 0x826EC440u, SiteClass::Unknown, kQkNone}, {0x826ECB64u, 0x826EC440u, SiteClass::Unknown, kQkNone},   // k14 sub_8279A328
+    {0x82926580u, 0x82925C08u, SiteClass::Particle, kQkNone}, {0x82926E60u, 0x829265F0u, SiteClass::Particle, kQkNone}, {0x82927854u, 0x82926F00u, SiteClass::Particle, kQkNone},   // k14 82A0D0E0 / 82A0DAC8 / 82A0E3D8
+    {0x82AAF544u, 0x82AAF370u, SiteClass::Leaf2D, kQkNone},                                                       // textured rect / line (in_ring)  k14 82BC32B8
+    {0x82AB00E8u, 0x82AAFE20u, SiteClass::Leaf2D, kQkNone},                                                          // T_Rect  k14 82BC3EE8
+    {0x82AB05FCu, 0x82AB0130u, SiteClass::Leaf2D, kQkNone},                                                     // T_RectColor  k14 82BC4404
+    {0x82AB1108u, 0x82AB0648u, SiteClass::Leaf2D, kQkNone}, {0x82AB1380u, 0x82AB0648u, SiteClass::Leaf2D, kQkNone},  // sprite: the r4 13 path / T_Sprite  k14 82BC5408 / 82BC5688
+    {0x82AB2398u, 0x82AB1658u, SiteClass::Leaf2D, kQkNone}, {0x82AB2618u, 0x82AB1658u, SiteClass::Leaf2D, kQkNone},   // T_SpriteC*  k14 82BC6748 / 82BC69D0
+    {0x82AB2A44u, 0x82AB2660u, SiteClass::Leaf2D, kQkNone},                                                           // T_SpriteYUV  k14 82BC799C
+    {0x82AB2EF0u, 0x82AB2AB8u, SiteClass::Leaf2D, kQkNone},                                                      // T_SpriteYUVAlpha  k14 82BC7E50
+    {0x8309B998u, 0x8309B698u, SiteClass::Unknown, kQkNone}, {0x8309BB2Cu, 0x8309B698u, SiteClass::Unknown, kQkNone},   // k14 sub_83327F00
 };
 inline constexpr size_t kOp19SiteCount = sizeof(kOp19Sites) / sizeof(kOp19Sites[0]);
-static_assert(kOp19SiteCount == 36, "q callers 82C1B350: 36 call sites");
+static_assert(kOp19SiteCount == 24, "WWE '13: 24 callers of sub_82B03F20 (2K14 had 36)");
 inline const Op19Site* SiteOf(uint32_t site) {
   size_t lo = 0, hi = kOp19SiteCount;
   while (lo < hi) {
@@ -300,7 +299,7 @@ struct Saves {
   }
 };
 // The device's default scissor table (sub_82CABC68 +0x6C..+0x88: [0x82082448 .. 0x82082454] -> device +13052..13064; PFR.md [C]; the last two words are 65535 by the image).
-inline constexpr uint32_t kScissorTable = 0x82082448u;
+inline constexpr uint32_t kScissorTable = 0x8207CC98u;  // WWE '13: k14 82082448->8207CC98
 template <class Mem>
 bool DefaultScissorOf(Scissor& sc, const Mem& m) {
   uint32_t w[4];

@@ -38,7 +38,7 @@
 namespace rdr_scene {
 
 // The call sites of the three functions that draw a textured 2D quad (UI_PROMOTION_MAP.md 1.1). Origin op 19 (inline vertices).
-inline constexpr uint32_t kUiSpriteSite = 0x82BC5688u, kUiGlyphSite = 0x82BC3784u, kUiSpriteMSite = 0x82BC8BECu;
+inline constexpr uint32_t kUiSpriteSite = 0xFFFFFFFFu, kUiGlyphSite = 0xFFFFFFFFu, kUiSpriteMSite = 0xFFFFFFFFu;  // WWE '13: k14 82BC5688->82AB1380  // WWE '13: k14 82BC3784,82BC8BEC: no twin in WWE '13 (never a site)  // WWE '13: INACTIVE (0xFFFFFFFF): the twin is 0x82AB1380, but WWE '13's 2D objects are laid out differently (sub_82AB0648 resolves the sprite texture at +320, 2K14 +400), so the game keeps drawing this until the layout is ported
 
 
 // For each of the view's channels R, G, B, A: which memory byte of a texel it reads, given the storage label and the slot swizzle (VkComponentSwizzle 0 = identity,

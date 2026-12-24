@@ -79,7 +79,7 @@ inline Refuse BlocksOf(const Quad2D& row, Blocks& out) {
     if (row.kind == kQkSprite && (row.have & kQhHsl)) return Refuse::Variant;   // (no matrix variant of the hue-shifted program: no capture has one)
   } else if (!(row.have & kQhPosScale)) return Refuse::MissingConstants;
   if (row.kind == kQkSprite && (row.have & kQhVariant)) return Refuse::Variant;   // a blur / gradation sprite: another program, not this drawer's
-  if (row.kind == kQkSprite && row.site == 0x82BC8BECu && (row.have & kQhHsl)) return Refuse::Variant;   // S103 P3b: the variant leaf's hue-shifted draw: no capture shows its program (a plain T_Sprite (technique 0x8206AA0C) only)
+  if (row.kind == kQkSprite && row.site == 0xFFFFFFFFu && (row.have & kQhHsl)) return Refuse::Variant;   // S103 P3b: the variant leaf's hue-shifted draw: no capture shows its program (a plain T_Sprite (technique 0x8206AA0C) only)  // WWE '13: k14 82BC8BEC: no twin in WWE '13 (never a site)
   if (row.kind == kQkGlyph && !(row.have & kQhChannel)) return Refuse::MissingConstants;   // S103 I3: no channel selector, no glyph
   // S103 P3c review: a matrix-placed rect / sprite row is a strip (the shader draws 0 1 2 / 2 1 3) or a quad list: any other primitive is refused, not drawn as a quad (the pixel-placed rows of the older sites keep their old rule)
   if ((row.kind == kQkGlyph || (proj && (row.kind == kQkRect || row.kind == kQkSprite))) && !Q2D_PLANT(17) && row.prim != kGlyphPrimStrip && row.prim != kGlyphPrimQuadList) return Refuse::Prim;

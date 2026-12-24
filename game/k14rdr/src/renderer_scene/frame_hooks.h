@@ -42,7 +42,7 @@ struct FrameHooksOptions {
 // The function must draw at `ctx.width x ctx.height` (the scene target) with the scene's depth attached (quads2d_draw.h Context::scene_depth).
 // The two row sites the scene hook takes (RFF B2 [C]): 0x82BC3EE8 = the T_Rect screen flash, 0x82BC5688 = the T_Sprite lens flare element. Any other scene-colour site is NOT drawn here (it keeps the host's
 // DropPass and is counted by site in the tap's census, quads2d_tap.h), so a third thing in the scene pass shows up instead of being drawn on a guess.
-constexpr bool Scene2DSite(uint32_t site) { return site == 0x82BC3EE8u || site == 0x82BC5688u; }
+constexpr bool Scene2DSite(uint32_t site) { return site == 0xFFFFFFFFu || site == 0xFFFFFFFFu; }  // WWE '13: INACTIVE (twins 0x82AB00E8 / 0x82AB1380): see quads2d_core.h kSiteRect  // WWE '13: k14 82BC3EE8->82AB00E8 82BC5688->82AB1380
 
 class LiveScene2D final : public StageHook {
  public:

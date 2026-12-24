@@ -12,20 +12,20 @@ enum class ScaleRule : uint8_t { No, Yes, IfScreenShaped };
 struct CreatorRow { uint32_t start, end; SurfaceRole role; ScaleRule scales; bool lasting; const char* name; };
 
 inline constexpr CreatorRow kCreators[] = {
-    {0x825BB398u, 0x825BB5ACu, SurfaceRole::AtlasTarget, ScaleRule::No, true, "crowd atlas"},
-    {0x82799890u, 0x82799A70u, SurfaceRole::FeedbackMap, ScaleRule::No, true, "yliquidmap (sweat / damage)"},
-    {0x827E8CC8u, 0x827E917Cu, SurfaceRole::ShadowMap, ScaleRule::No, false, "wrestler shadow maps A (T_ShadowMap, yBlur)"},
-    {0x827EA4F0u, 0x827EA7B8u, SurfaceRole::RimMap, ScaleRule::No, false, "rim light map (T_RimLightMap 512x256: colour, depth, blur target) [S101 lane 86: was tagged shadow_map as 'shadow maps B']"},
-    {0x827EE480u, 0x827EE5C0u, SurfaceRole::ShadowMap, ScaleRule::No, false, "plane shadow blur (yBlur)"},
-    {0x827EE5C0u, 0x827EE84Cu, SurfaceRole::ShadowMap, ScaleRule::No, false, "ring plane shadow mask (T_PlaneShadowMap)"},
-    {0x827FD3C8u, 0x827FD4C4u, SurfaceRole::AtlasTarget, ScaleRule::No, false, "crowd thumbnails (redrawn every frame: not lasting until a later-frame read is shown)"},
-    {0x82BC39E0u, 0x82BC3AD4u, SurfaceRole::Other, ScaleRule::IfScreenShaped, false, "screen-size RT pair [U which create; S102 G6: db draw_submit.json calls it a colour surface + texture pair, the Bryan capture's frame buffer (images 8 / 9) is colour + depth with no creator row, so no role is declared here: the stamps derive frame_buffer from facts (binder stamp_roles.h)]"},
-    {0x82C1C278u, 0x82C1C764u, SurfaceRole::PostStep, ScaleRule::IfScreenShaped, false, "HDR chain (yDownScale, yBlur, yToneMap, yGlareEtc)"},
-    {0x82C202D0u, 0x82C2043Cu, SurfaceRole::LightStrip, ScaleRule::No, true, "light-cube strips (yprelight) [S102 G6: was other]"},
-    {0x82C22AF8u, 0x82C22C70u, SurfaceRole::SceneColor, ScaleRule::IfScreenShaped, false, "scene targets (colour +272, depth +276; also the 736x1280 roster picture object, tiling_hooks.h)"},
-    {0x82C296C0u, 0x82C29818u, SurfaceRole::PostStep, ScaleRule::IfScreenShaped, false, "halation / radial blur"},
-    {0x82C2B128u, 0x82C2B254u, SurfaceRole::PostStep, ScaleRule::IfScreenShaped, false, "DoF downsample / blur (candidate)"},
-    {0x83419478u, 0x83419CC8u, SurfaceRole::AtlasTarget, ScaleRule::No, true, "attire atlas (CEditExSSCompositTexture)"},
+    {0x825416D8u, 0x825418ECu, SurfaceRole::AtlasTarget, ScaleRule::No, true, "crowd atlas"},  // WWE '13: k14 825BB398->825416D8 825BB5AC->825418EC
+    {0x826EBAE0u, 0x826EBD18u, SurfaceRole::FeedbackMap, ScaleRule::No, true, "yliquidmap (sweat / damage)"},  // WWE '13: k14 82799890->826EBAE0 82799A70->826EBD18
+    {0x8272FA28u, 0x8272FED4u, SurfaceRole::ShadowMap, ScaleRule::No, false, "wrestler shadow maps A (T_ShadowMap, yBlur)"},  // WWE '13: k14 827E8CC8->8272FA28 827E917C->8272FED4
+    {0x82731248u, 0x82731510u, SurfaceRole::RimMap, ScaleRule::No, false, "rim light map (T_RimLightMap 512x256: colour, depth, blur target) [S101 lane 86: was tagged shadow_map as 'shadow maps B']"},  // WWE '13: k14 827EA4F0->82731248 827EA7B8->82731510
+    {0x82734FB8u, 0x827350F8u, SurfaceRole::ShadowMap, ScaleRule::No, false, "plane shadow blur (yBlur)"},  // WWE '13: k14 827EE480->82734FB8 827EE5C0->827350F8
+    {0x827350F8u, 0x82735374u, SurfaceRole::ShadowMap, ScaleRule::No, false, "ring plane shadow mask (T_PlaneShadowMap)"},  // WWE '13: k14 827EE5C0->827350F8 827EE84C->82735374
+    {0x827427E0u, 0x827428DCu, SurfaceRole::AtlasTarget, ScaleRule::No, false, "crowd thumbnails (redrawn every frame: not lasting until a later-frame read is shown)"},  // WWE '13: k14 827FD3C8->827427E0 827FD4C4->827428DC
+    {0x82AAF890u, 0x82AAF984u, SurfaceRole::Other, ScaleRule::IfScreenShaped, false, "screen-size RT pair [U which create; S102 G6: db draw_submit.json calls it a colour surface + texture pair, the Bryan capture's frame buffer (images 8 / 9) is colour + depth with no creator row, so no role is declared here: the stamps derive frame_buffer from facts (binder stamp_roles.h)]"},  // WWE '13: k14 82BC39E0->82AAF890 82BC3AD4->82AAF984
+    {0x82B04E48u, 0x82B05334u, SurfaceRole::PostStep, ScaleRule::IfScreenShaped, false, "HDR chain (yDownScale, yBlur, yToneMap, yGlareEtc)"},  // WWE '13: k14 82C1C278->82B04E48 82C1C764->82B05334
+    {0x82B08EA8u, 0x82B09014u, SurfaceRole::LightStrip, ScaleRule::No, true, "light-cube strips (yprelight) [S102 G6: was other]"},  // WWE '13: k14 82C202D0->82B08EA8 82C2043C->82B09014
+    {0x82B0AD40u, 0x82B0AE80u, SurfaceRole::SceneColor, ScaleRule::IfScreenShaped, false, "scene targets (colour +272, depth +276; also the 736x1280 roster picture object, tiling_hooks.h)"},  // WWE '13: k14 82C22AF8->82B0AD40 82C22C70->82B0AE80
+    {0x82B12490u, 0x82B125E8u, SurfaceRole::PostStep, ScaleRule::IfScreenShaped, false, "halation / radial blur"},  // WWE '13: k14 82C296C0->82B12490 82C29818->82B125E8
+    {0x82B13F80u, 0x82B140ACu, SurfaceRole::PostStep, ScaleRule::IfScreenShaped, false, "DoF downsample / blur (candidate)"},  // WWE '13: k14 82C2B128->82B13F80 82C2B254->82B140AC
+    {0x00000000u, 0x00000000u, SurfaceRole::AtlasTarget, ScaleRule::No, true, "attire atlas (CEditExSSCompositTexture)"},  // WWE '13: k14 83419478..83419CC8 (2K14 attire atlas) not found in WWE '13: an empty row
 };
 
 inline const CreatorRow* FindCreator(uint32_t site) {

@@ -103,7 +103,7 @@ inline std::string RenderKey(const std::string& why, bool loading) {
 
 // op-19 sites (LANDING2_PLAN section 2; `q callers 82C1B350`: 36 sites in 18 functions). A site that is a ROW today, or a particle site (lane F, not 2D), is not an unknown 2D site.
 // (S103 SVY review: IsRecordedSite had no callers and was deleted; the recorded sites are q2d::ClassOfSite(site) == SiteClass::Row)
-inline bool IsParticleSite(uint32_t site) { return site == 0x82A0DA58u || site == 0x82A0E338u || site == 0x82A0ED2Cu; }
+inline bool IsParticleSite(uint32_t site) { return site == 0x82926580u || site == 0x82926E60u || site == 0x82927854u; }  // WWE '13: k14 82A0DA58->82926580 82A0E338->82926E60 82A0ED2C->82927854
 
 class Census {
  public:

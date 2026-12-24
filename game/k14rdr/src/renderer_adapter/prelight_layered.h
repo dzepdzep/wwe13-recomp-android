@@ -39,7 +39,7 @@ namespace rdr_adapter::prelight_layered {
 // fview / rplay: --prelight-direct (the table's fallback until the first refresh; live reads the PerFrame table every frame).
 inline std::atomic<bool> g_fview{false};
 
-inline constexpr uint32_t kPreLightCallSite = 0x82C20B90u;   // sub_82C20AB8's draw (db: prelight_slots.md)
+inline constexpr uint32_t kPreLightCallSite = 0x82B09768u;   // sub_82C20AB8's draw (db: prelight_slots.md)  // WWE '13: k14 82C20B90->82B09768
 inline constexpr uint32_t kStripW = 384, kStripH = 64, kFace = 64, kFaces = 6;
 inline constexpr const char* kLayeredVertex = "yPreLight_base_layered_vertex";        // our vertex program: view v draws tile v onto its face (yPreLight.vert FX_LAYERED)
 inline constexpr const char* kLayeredVertexSwap = "yPreLight_base_layered_swap_vertex";  // the planted twin's program: view v draws tile 5 - v

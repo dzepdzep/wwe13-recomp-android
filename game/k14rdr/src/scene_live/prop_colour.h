@@ -25,8 +25,8 @@
 
 namespace rdr_scene::live::propcolour {
 
-constexpr uint32_t kCallbackEditorProp = 0x8338EC00u;   // sub_8338EC00: the Threads editor's draw callback of the entrance prop (installed by its render node sub_8338ED08, every frame)
-constexpr uint32_t kSkinnedModelVtable = 0x8206AF90u;   // the model class of MakeWeapon's models (= weapons::kSkinnedModelVtable; the unit asserts the two equal)
+constexpr uint32_t kCallbackEditorProp = 0xFFFFFFFFu;   // sub_8338EC00: the Threads editor's draw callback of the entrance prop (installed by its render node sub_8338ED08, every frame)  // WWE '13: never matches (0xFFFFFFFF): k14 8338EC00 not found in WWE '13
+constexpr uint32_t kSkinnedModelVtable = 0x82066958u;   // the model class of MakeWeapon's models (= weapons::kSkinnedModelVtable; the unit asserts the two equal)  // WWE '13: k14 8206AF90->82066958
 constexpr uint32_t kOffSwitch = 604, kOffCallback = 324, kOffCallbackArg = 328;   // model words (as change_colour.h)
 constexpr uint32_t kOffState = 20, kOffMaskLoaded = 100, kOffColours = 128;       // gear object G
 constexpr uint32_t kStateShowing = 2;                                             // [G+20] while the callback is installed (the render node runs in state 2)

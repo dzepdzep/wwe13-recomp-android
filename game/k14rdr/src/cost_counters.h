@@ -32,7 +32,7 @@ namespace wwe2k14::cost {
 enum Cls : uint8_t { kArena, kWrestlers, kRing, kFlash, kCrowd, kOther, kClasses };
 inline constexpr const char* kClsName[kClasses] = {"arena", "wrestlers", "ring", "flash", "crowd", "other"};
 // The flashes' pass site (draw_replace_hook.h, FLASH_OURS.md): the origin pass_site of a flash draw.
-inline constexpr uint32_t kFlashSite = 0x82C139FCu;
+inline constexpr uint32_t kFlashSite = 0x82AFD654u;  // WWE '13: k14 82C139FC->82AFD654
 
 // Replay opcodes listed on their own; anything else is "other".
 inline constexpr int kOps = 8;

@@ -23,7 +23,7 @@ namespace rdr_scene {
 
 // The recorder calls (DrawOrigin::call_site) of the crowd's two per-member loops sub_82518950 / sub_82518EB8: 0x82518D60 (T_Audience_LightMap) and 0x825192D0 (T_Audience) are the draws
 // seen on every capture; 0x82518E68 / 0x825194B4 are the loops' other op-15 calls (never seen drawn [C: five captures], claimed so a map without the first two still joins).
-inline constexpr uint32_t kCropSiteA0 = 0x82518D60u, kCropSiteA1 = 0x82518E68u, kCropSiteB0 = 0x825192D0u, kCropSiteB1 = 0x825194B4u;
+inline constexpr uint32_t kCropSiteA0 = 0x8249EA64u, kCropSiteA1 = 0x8249EB6Cu, kCropSiteB0 = 0x8249EA64u, kCropSiteB1 = 0x8249EB6Cu;  // WWE '13: k14 82518D60->8249EA64 82518E68->8249EB6C 825192D0->8249EA64 825194B4->8249EB6C
 
 // Planted faults (each must fail its exact check): the acceptance's twins.
 struct CropFaults {

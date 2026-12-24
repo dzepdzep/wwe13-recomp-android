@@ -50,7 +50,7 @@ inline constexpr uint32_t kProofK = 32;           // a key takes the full path i
 inline constexpr uint32_t kReleaseFrames = 300;   // a template is kept at least this long after its last use
 inline constexpr uint64_t kBlankHash = 0xB1A4B1A4B1A4B1A4ull;  // what a lite draw's shader hash / offsets hold (fview's emulation, and a reader that did not fill them)
 inline constexpr uint32_t kBlankCount = 0xFFFFFFFEu;  // (fview's emulation only; the live reader leaves a lite draw's offsets, bytes and counts 0 and its layout 0xFFFFFFFF: the binder reads none of them)
-inline constexpr uint32_t kSiteColour = 0x82C0A950u, kSiteMirror = 0x82C0B94Cu;  // the model-part colour sites (draw_replace_hook.h kModelPartColourSite / MirrorSite): the only draws with a key
+inline constexpr uint32_t kSiteColour = 0x82AF45A8u, kSiteMirror = 0x82AF55A4u;  // the model-part colour sites (draw_replace_hook.h kModelPartColourSite / MirrorSite): the only draws with a key  // WWE '13: k14 82C0A950->82AF45A8 82C0B94C->82AF55A4
 
 // ---- hashing ----------------------------------------------------------------------------------------------------------------------
 inline uint64_t Mix(uint64_t h, uint64_t v) {

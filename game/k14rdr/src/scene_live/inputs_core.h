@@ -228,7 +228,7 @@ struct GuestBlock {
 // as scene_freeze.h RunnerEnter: src\task_group_walk.h, one copy). The entrance word is [obj+88] (sub_825BB0E0 0x825BB21C: [this+72], this = obj+16). Row kSlPageClock: dir[0] = t, flags bit 0 = running, bit 1 = entrance word != 0.
 // `cache` = the object found last time (revalidated every latch: [[obj]+4] == sub_825BA448); a miss rescans every kPageClockRescan latches. false = no object (menus, loading): no row.
 // `info` (optional) = what the last rescan saw of the group array: [owner+32], the group count (35 expected), group 11's task count (the census line page_clock [...]).
-inline constexpr uint32_t kTaskOwnerGlobal = 0x00000000u, kPageClockGroup = 11, kPageUpdateFn = 0x825BA448u, kPageEntranceOff = 88, kPageClockOff = 108, kPageRunOff = 112, kPageClockRescan = 8;  // WWE '13: k14:0x83930050 -> 0x00000000 (NOT PORTED: past WWE '13's image (the recompiler's function table); 0 = unreadable until mapped)
+inline constexpr uint32_t kTaskOwnerGlobal = 0x00000000u, kPageClockGroup = 11, kPageUpdateFn = 0xFFFFFFFFu, kPageEntranceOff = 88, kPageClockOff = 108, kPageRunOff = 112, kPageClockRescan = 8;  // WWE '13: k14:0x83930050 -> 0x00000000 (NOT PORTED: past WWE '13's image (the recompiler's function table); 0 = unreadable until mapped)  // WWE '13: never matches (0xFFFFFFFF): k14 825BA448 not found in WWE '13
 inline bool ReadStagePageClock(ReadFn read, uint32_t& cache, uint32_t& misses, rdr_scene::StageLookRow& out, task_walk::GroupInfo* info = nullptr) {
   const auto valid = [&](uint32_t obj) {
     uint32_t vt = 0, fn = 0;

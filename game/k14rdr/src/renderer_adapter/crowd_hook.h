@@ -16,11 +16,11 @@ namespace rdr_adapter {
 
 // The recorder calls (DrawOrigin::call_site) that submit the crowd's draws: the stands members' blocks (sub_82518340 via 0x82518574) and the
 // far flat cards (sub_82512F70 via 0x825130C4). Source: docs\renderer\CROWD_PROMOTION_MAP.md section 1 (scene_crowd.h:5-6, 17-18).
-inline constexpr uint32_t kCrowdBlocksSite = 0x82518574u;
-inline constexpr uint32_t kCrowdCardsSite = 0x825130C4u;
+inline constexpr uint32_t kCrowdBlocksSite = 0x8249E33Cu;  // WWE '13: k14 82518574->8249E33C
+inline constexpr uint32_t kCrowdCardsSite = 0x824992E4u;  // WWE '13: k14 825130C4->824992E4
 // S101 lane 82 (docs/renderer/CROWD_FAMILY_8276ED60.md): the seated floor people, sub_8276EAA0's indexed draw (op 15 at 0x8276ED60): the type's LOD 0 body from the stands' LOD 0
 // vertex buffer, the same program and state as the block draws. Claimed only when the hook's DrawsFloor() is true (its own switch).
-inline constexpr uint32_t kCrowdFloorSite = 0x8276ED60u;
+inline constexpr uint32_t kCrowdFloorSite = 0x826C02D0u;  // WWE '13: k14 8276ED60->826C02D0
 
 // What the dropped draw was: everything the hook needs to draw our members "the way the game would have", by name and register.
 struct CrowdInject {

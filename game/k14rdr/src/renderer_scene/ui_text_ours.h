@@ -109,7 +109,7 @@ class UiTextOurs final : public rdr_adapter::DrawReplaceHook {
   std::string error() const;   // fonts that could not be read (a copy, under the lock: the worker sets it)
 
   // The glyph call sites (names.h / UI_PROMOTION_MAP.md 1.1) the hook claims.
-  static constexpr uint32_t kGlyphSite = 0x82BC3784u, kGlyphSiteM = 0x82BC8BECu;
+  static constexpr uint32_t kGlyphSite = 0xFFFFFFFFu, kGlyphSiteM = 0xFFFFFFFFu;  // WWE '13: k14 82BC3784,82BC8BEC: no twin in WWE '13 (never a site)
 
  private:
   enum class Fate : uint8_t { Ours, Icon, NoRun, Truncated, Count, Font, Geometry, Layout };

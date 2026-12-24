@@ -40,7 +40,7 @@ namespace rdr_adapter::prelight_compute {
 inline std::atomic<bool> g_fview{false};
 inline std::atomic<bool> g_storage_always{false};   // rplay: an --arms run that toggles the switch (arm kind 6): the cubes are made with storage usage whatever the first frame's arm says
 
-inline constexpr uint32_t kPreLightCallSite = 0x82C20B90u;   // sub_82C20AB8's draw (db: prelight_slots.md)
+inline constexpr uint32_t kPreLightCallSite = 0x82B09768u;   // sub_82C20AB8's draw (db: prelight_slots.md)  // WWE '13: k14 82C20B90->82B09768
 inline constexpr uint32_t kStripW = 384, kStripH = 64, kFace = 64, kFaces = 6;
 inline constexpr uint32_t kTagGroups = 8;                    // the per-image tag word: strip bits 0-7, cube bits 8-15 (review F4)
 inline constexpr uint32_t kMaxGroups = 5;                    // rdr::kMaxLightCubes: a frame's dispatch writes at most five cubes; the rest keep the stream's bake

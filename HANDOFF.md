@@ -61,8 +61,19 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
    - NOT ported (set to 0 so reads fail cleanly): weapon_rows kMgr / kHolder / kGmList / kBloodPool, crowd_mgr kRingIndex /
      kSinTable, inputs kTaskOwnerGlobal, crowd_latch kTexMgr / kHandleTable, texture_registry, car_paint; the frame-rate read
      0x8392DC58 dropped (30 used). owner_timing kSceneTimingScaleAddr stays (only read with an off-by-default option).
-   - tools/k14port/audit_unported.py lists what is left: out-of-image constants and in-image ones the maps know as 2K14's (most
-     are the generated origin_table.h / surface_role_table.h function ranges and quads2d_core.h; not ported yet).
+   - Second pass (same day): the rest. audit_unported.py now reports 0. 284 function / call-site constants ported from the maps
+     (origin_table.h, surface_role_table.h, shadows, copy alias, crowd, plane / prelight passes...), each tagged "WWE '13: k14 X->Y".
+     Checked against WWE '13 itself (its decoded image, the title update applied, local only; and the generated code):
+     the particle functions (order + size; the map's "shared" entries were wrong) and their item vtables 0x82054428 / 48 / 08;
+     skin data vtable 0x820681A8 + getter 0x82765078; crowd floor / single vtables 0x8202CD04 / 0x8202CD18; the crowd texture key
+     [0x8347C628] and handle table [0x835B2EF8] (sub_8222BEC8 = k14 sub_82294F20); crowd ring index 0x83477FA4; sine table
+     0x835B5198; screen-test floats by value (120, -120, 80, +-0.9, -1); the floor op-14 / op-15 returns; the billboard-cycle word
+     0x8338AA50 and its rule (WWE '13 treats phase 4 like phase 1). The op-19 site table is rebuilt from WWE '13's 24 callers.
+   - Kept INACTIVE on purpose: 2K14's own 2D / menu drawing (quads2d / ui / movie sites = 0xFFFFFFFF, their twins noted). WWE '13's
+     2D objects are laid out differently (sprite texture handle at +320, 2K14 +400), so the game keeps drawing menus until that
+     layout is ported. WWE '13 has no twin of 2K14's glyph / gradation / gradient-sprite leaves or its attire compositor.
+   - Not found (never match, 0xFFFFFFFF): texture wrapper vtables, the Threads editor callbacks, the walk range table, the CAW
+     portrait untile LR, the page-clock update fn.
 
 ## STATUS AT THE END OF 2026-11-30 (read this first; details in the dated notes further down)
 

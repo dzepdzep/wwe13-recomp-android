@@ -27,7 +27,7 @@
 
 namespace rdr_scene {
 
-inline constexpr uint32_t kFlashPassSite = 0x82C139FCu;   // the flash pass's sub_82BDED40 call [C: PARTICLES map 1.1, census.py FLASH_PASS]
+inline constexpr uint32_t kFlashPassSite = 0x82AFD654u;   // the flash pass's sub_82BDED40 call [C: PARTICLES map 1.1, census.py FLASH_PASS]  // WWE '13: k14 82C139FC->82AFD654
 
 // Planted faults (the acceptance test's twins: each must fail its exact check; PARTICLES map sections 5 / 9).
 struct FlashFaults {

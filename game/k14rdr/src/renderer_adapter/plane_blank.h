@@ -33,9 +33,9 @@
 
 namespace rdr_adapter::plane_blank {
 
-inline constexpr uint32_t kMaskSite = 0x82BF4D38u;       // pass_site of the mask's proxy draws (T_PlaneShadowMap)
-inline constexpr uint32_t kDownCall = 0x828159FCu;       // call_site of the downscale draw (yDownScale)
-inline constexpr uint32_t kBlurCall = 0x827EEC84u;       // call_site of the two blur draws (yBlur plane_x, plane_z)
+inline constexpr uint32_t kMaskSite = 0x82ADE9F8u;       // pass_site of the mask's proxy draws (T_PlaneShadowMap)  // WWE '13: k14 82BF4D38->82ADE9F8
+inline constexpr uint32_t kDownCall = 0x8275AABCu;       // call_site of the downscale draw (yDownScale)  // WWE '13: k14 828159FC->8275AABC
+inline constexpr uint32_t kBlurCall = 0x827357ACu;       // call_site of the two blur draws (yBlur plane_x, plane_z)  // WWE '13: k14 827EEC84->827357AC
 
 // fview's fallback for the switch (the live table is not running there): --skip-blank-plane. The live switch is wwe2k14_rdr_skip_blank_plane (rdr_switches.h, PerFrame).
 inline std::atomic<bool> g_fview{false};
