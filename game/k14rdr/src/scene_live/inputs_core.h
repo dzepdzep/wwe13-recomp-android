@@ -228,7 +228,7 @@ struct GuestBlock {
 // as scene_freeze.h RunnerEnter: src\task_group_walk.h, one copy). The entrance word is [obj+88] (sub_825BB0E0 0x825BB21C: [this+72], this = obj+16). Row kSlPageClock: dir[0] = t, flags bit 0 = running, bit 1 = entrance word != 0.
 // `cache` = the object found last time (revalidated every latch: [[obj]+4] == sub_825BA448); a miss rescans every kPageClockRescan latches. false = no object (menus, loading): no row.
 // `info` (optional) = what the last rescan saw of the group array: [owner+32], the group count (35 expected), group 11's task count (the census line page_clock [...]).
-inline constexpr uint32_t kTaskOwnerGlobal = 0x83930050u, kPageClockGroup = 11, kPageUpdateFn = 0x825BA448u, kPageEntranceOff = 88, kPageClockOff = 108, kPageRunOff = 112, kPageClockRescan = 8;
+inline constexpr uint32_t kTaskOwnerGlobal = 0x00000000u, kPageClockGroup = 11, kPageUpdateFn = 0x825BA448u, kPageEntranceOff = 88, kPageClockOff = 108, kPageRunOff = 112, kPageClockRescan = 8;  // WWE '13: k14:0x83930050 -> 0x00000000 (NOT PORTED: past WWE '13's image (the recompiler's function table); 0 = unreadable until mapped)
 inline bool ReadStagePageClock(ReadFn read, uint32_t& cache, uint32_t& misses, rdr_scene::StageLookRow& out, task_walk::GroupInfo* info = nullptr) {
   const auto valid = [&](uint32_t obj) {
     uint32_t vt = 0, fn = 0;
@@ -286,7 +286,7 @@ inline rdr_scene::PostParamsRow ReadPostSettings(ReadFn read, uint64_t frame) {
   }
   {   // S103 FXH: the game's frame rate [0x8392DC58] (a float, big-endian word -> host bits): the retro film's clock steps by 1 / rate per game frame (sub_82C288B0). 0 = unreadable (the reader uses 30)
     uint32_t bits = 0;
-    if (read && ReadWord(read, 0x8392DC58, bits)) row.fx[kFxRate] = bits;
+    (void)bits;   // WWE '13: 2K14's 0x8392DC58 is not mapped (it lies past WWE '13's image, in the recompiler's function table): not read, the reader uses 30
   }
   return row;
 }
@@ -593,12 +593,12 @@ struct PlaneBadBlock { float v[16]; uint32_t n = 0; };
 // The count follows sub_827E3520's slot loop [C listing 0x827E3550-0x827E358C]: slot i = sub_827D7368(i) = sub_827F4D28(P+144, i) = P+144+56*i+4 = P+148+56*i, P = [0x8376AAF0]; counted when the id word [slot+16]
 // (sub_822FF368) != 51200 (0xC800 = empty) and [slot+8] is 0, 2 or 3 (0x827E3568-0x827E3584). The loop is the branch taken when [G+18576] == 3 and [0x839295C4] == 0 (0x827E3534, 0x827E3548); any other state takes
 // the function's other branches (not read: `loop_path` false) and the count is then UNCONFIRMED.
-inline constexpr uint32_t kPlGlobal = 0x8376AAF4u, kPlPartPtr = 0x8376AAF0u, kPlOffStructA = 18, kPlOffStructB = 19, kPlOffStructC = 24, kPlOffMode = 18576, kPlNetWord = 0x839295C4u;
+inline constexpr uint32_t kPlGlobal = 0x83485764u, kPlPartPtr = 0x83485760u, kPlOffStructA = 18, kPlOffStructB = 19, kPlOffStructC = 24, kPlOffMode = 18576, kPlNetWord = 0x835AE944u;  // WWE '13: k14:0x8376AAF4,0x8376AAF0,0x839295C4 -> 0x83485764,0x83485760,0x835AE944 (rest_map sure; PartPtr is the word before it, NetWord both neighbours agree)
 inline constexpr uint32_t kPlSlotBase = 148, kPlSlotStride = 56, kPlSlots = 6, kPlSlotIdOff = 16, kPlSlotStatusOff = 8, kPlSlotEmptyId = 0xC800u;
 // S103 MBC review 1: count_known = the slot-loop count is the whole answer of sub_827E3520. The loop runs on BOTH branches (the else branch at 0x827E3670); the only addition is the online add-on (sub_82B5AA48() == 1 and [0x83929894] != 0).
 // So: mode 3 -> known when net == 0; any other mode -> known when [0x83929894] == 0. A failed read = unknown. `loop_path` stays the PLF census flag (its text is unchanged).
 struct PlaneStructure { uint32_t a = 0, b = 0, c = 0, participants = 0; bool ok = false, loop_path = true, count_known = false; };
-inline constexpr uint32_t kPlOnlineWord = 0x83929894u;
+inline constexpr uint32_t kPlOnlineWord = 0x835AEA50u;  // WWE '13: k14:0x83929894 -> 0x835AEA50 (rest_map sure)
 inline bool ReadGuestByte(ReadFn read, uint32_t guest, uint32_t& v) {   // the guest is big-endian: byte k of an aligned word is bits 24-8k
   uint32_t w = 0;
   if (!ReadWord(read, guest & ~3u, w)) return false;
@@ -692,7 +692,7 @@ inline bool ReadEntranceSlot(ReadFn read, uint32_t& slot) {
 // game camera in the update, so at the latch it holds the frame's final camera.
 // LAYOUT WRITTEN (Camera in scene_record.h): view and proj are the object's 16 floats in memory order, ROW-MAJOR, ROW-VECTOR convention: clip = [p 1] * view * proj; world -> view is p_view = p * M3 + t with
 // t in view[12..14]; Y-down game space. The stream's constants c56-c59 are this product TRANSPOSED (lane R's rig transposes them). kCamViewIsViewProj stays clear, fov_y_deg is 0 (proj is given).
-inline constexpr uint32_t kCamTable = 0x83929A40;   // pointer of slot 0 (table 0x839299C0 + 128)
+inline constexpr uint32_t kCamTable = 0x835AEBE0;   // pointer of slot 0 (table 0x839299C0 + 128)  // WWE '13: k14:0x83929A40 -> 0x835AEBE0 (WWE '13 sub_82A973F0: [0x835AEBE0 + 4 s]; = the product table + 128 as in 2K14)
 inline constexpr uint32_t kCamView = 240, kCamProj = 176, kCamNear = 500, kCamFar = 504;
 struct CameraInfo {
   uint32_t object = 0;    // the slot-0 camera object (guest address)

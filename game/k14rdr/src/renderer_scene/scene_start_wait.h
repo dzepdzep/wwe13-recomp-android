@@ -39,8 +39,8 @@ inline int g_plant = 0;   // test only: 1 no wait; 2 a build from before the ask
 inline constexpr uint32_t kStoryPartVtable = 0x8200A410u;    // sub_8232D1A0 (read only by plant 7, the refuted rule)
 inline constexpr uint32_t kPartStartedOff = 124u;             // sub_8232E1E8 +10 reads it; sub_8232E728 +74 sets it
 inline constexpr uint32_t kLoadDelayOff = 8u, kLoadStepOff = 12u, kLoadStepFirst = 0u, kLoadStepStart = 3u;   // sub_8273D0C0 +C / +4C; step 0 = +74..+B0, step 3 = +1A4..+294
-inline constexpr uint32_t kSceneWord = 0x836F3940u, kSceneWordEntrances = 4u;            // sub_8273D0C0 +25C
-inline constexpr uint32_t kLoadCard = 0x83924744u;   // the loading-screen requester G (update sub_827E67C0)
+inline constexpr uint32_t kSceneWord = 0x83408E30u, kSceneWordEntrances = 4u;            // sub_8273D0C0 +25C  // WWE '13: k14:0x836F3940 -> 0x83408E30 (rest_map sure)
+inline constexpr uint32_t kLoadCard = 0x835A9FE0u;   // the loading-screen requester G (update sub_827E67C0)  // WWE '13: k14:0x83924744 -> 0x835A9FE0 (rest_map sure)
 inline constexpr uint32_t kCardStateOff = 4u, kCardPendingOff = 8u, kCardScreenOff = 84u;   // G+4 state (1..3 shown / closing), G+8 a posted request (cleared when taken), G+84 the screen
 inline constexpr uint32_t kLoadStepBodies = 2u;   // S110 ENTRBODIES: sub_8273D0C0 step 1 (+B4..+140) hands each slot's character (0x836F38D0 + 4 k) to sub_82512A58; from step 2 their bodies are asked
 

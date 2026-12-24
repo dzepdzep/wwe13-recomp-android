@@ -258,7 +258,7 @@ inline void FillScissor(Quad2D& q, const StateWords* st, const Scissor* sc, Coun
 // recorder sub_82BB3B08, executor sub_82BB43C8 -> sub_82CAC088 -> sub_82CABC68) [C: `q callers 82CABC68` -> 82CABCF8 / 82CAC088 / 82CAC360; callers of those]. All guest pixels. Unknown until a slot-0 target was set (fail closed).
 // The FRAME is the surface that IS the default back buffer: *(engine + 232), engine = the word at kEngineGlobal (0x83929A68: sub_82BB3910 0x82BB3924 lis r31,-31853; lwz r3,-26008(r31)) [C]; any other surface is an offscreen target
 // whatever its size (review F3: a 1280x720 scene-colour target is not the frame).
-inline constexpr uint32_t kEngineGlobal = 0x83929A68u, kEngineDefaultRt = 232;
+inline constexpr uint32_t kEngineGlobal = 0x835AEC08u, kEngineDefaultRt = 232;  // WWE '13: k14:0x83929A68 -> 0x835AEC08 (rest_map sure)
 struct TargetState {
   bool known = false;                 // a slot-0 target with a readable surface was seen
   bool seeded = false;                // PBS: the target came from SeedTargetIfUnseen (a guess from the default back buffer, not a game op): cleared by any real op; rows drawn under it count in tg_frame_seeded

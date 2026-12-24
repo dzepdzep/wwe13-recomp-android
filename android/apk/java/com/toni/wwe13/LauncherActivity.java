@@ -291,6 +291,8 @@ public class LauncherActivity extends Activity {
                     c -> prefs.edit().putBoolean("renderer_2k14", c).apply()));
             settings.addView(text("Draws the game with WWE 2K14 Recomp's renderer (by Jarrod). A few superstars may show without a body; "
                     + "turn it off if one does.", 13, DIM));
+            settings.addView(checkbox("Vintage look on retro arenas (sepia, grain; 2K14 renderer)", prefs.getBoolean("vintage_look", true),
+                    c -> prefs.edit().putBoolean("vintage_look", c).apply()));
         }
         settings.addView(text("The first start prepares the game's graphics shaders (about 25 seconds on a black screen) so "
                 + "menus and matches don't stutter. Later starts reuse them and take about a second.", 13, DIM));
@@ -650,6 +652,7 @@ public class LauncherActivity extends Activity {
             if (res == 4) opts.append("--resolution_scale=2\n");
             if (prefs.getBoolean("stretch", false)) opts.append("--present_letterbox=false\n");
             if (!prefs.getBoolean("depth_of_field", true)) opts.append("--gpu_depth_of_field=false\n");
+            if (Features.K14 && !prefs.getBoolean("vintage_look", true)) opts.append("--wwe2k14_film_grain=false\n");
             write(new File(root, "launch_options.txt"), opts.toString());
 
             StringBuilder env = new StringBuilder();

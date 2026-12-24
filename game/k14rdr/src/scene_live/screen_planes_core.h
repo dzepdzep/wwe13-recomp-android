@@ -40,19 +40,19 @@ using stagefx::ReadFn;
 // RowsHullOk / ReadRows). Null = one `read` a row (the units, and the old path).
 using RowsFn = bool (*)(uint32_t guest, uint32_t pitch, uint32_t rows, uint32_t width, uint8_t* dst);
 
-inline constexpr uint32_t kTitanGlobal = 0x8392477C;   // [C q addr] the titan manager pointer
+inline constexpr uint32_t kTitanGlobal = 0x835AE6F0;   // [C q addr] the titan manager pointer  // WWE '13: k14:0x8392477C -> 0x835AE6F0 (callers load [0x835AE6F0] into r4 before bl sub_8273BDD0)
 inline constexpr uint32_t kTitanController = 16;       // T + 16 [C sub_827F9D88 0x827F9D9C `lwz r4,16(r4)`]
-inline constexpr uint32_t kTitanSlotOfChannel = 32;    // T + 84 ch + 32 [C 0x827F9DBC-0x827F9DC4]
-inline constexpr uint32_t kTitanStride = 84;
+inline constexpr uint32_t kTitanSlotOfChannel = 28;    // T + 84 ch + 32 [C 0x827F9DBC-0x827F9DC4]  // WWE '13: T + 60 ch + 28 (sub_8273BDD0 = k14 sub_827F9D88: mulli 60, lwz r5,28)
+inline constexpr uint32_t kTitanStride = 60;   // WWE '13 (k14: 84): sub_8273BDD0 mulli r11,r5,60
 inline constexpr uint32_t kChannels = 6;               // sub_827F9D88 accepts 0 <= ch < 6 (0x827F9DB0-0x827F9DB8)
-inline constexpr uint32_t kCtrlSlots = 6;              // sub_827E0018 walks 6 slot records (r27 = 6)
-inline constexpr uint32_t kCtrlRecords = 2144, kCtrlStride = 32, kRecState = 4, kRecMovie = 28;   // [C sub_827DFEB8 0x827DFEB8-0x827DFED0, sub_827E0018 0x827E004C]
-inline constexpr uint32_t kMovieDisplaySet = 36;       // movie + 36 [C sub_827E0018 0x827E00AC]
-inline constexpr uint32_t kSetCount = 128, kSetYW = 132, kSetYH = 136, kSetCW = 140, kSetCH = 144, kSetIndex = 148, kSetPlanes = 152, kPlaneStride = 12, kBufferStride = 48;
+inline constexpr uint32_t kCtrlSlots = 5;              // sub_827E0018 walks 6 slot records (r27 = 6)  // WWE '13: 5 (sub_82726370 = k14 sub_827E0018: li r27,5)
+inline constexpr uint32_t kCtrlRecords = 1792, kCtrlStride = 28, kRecState = 4, kRecMovie = 24;  // WWE '13 (k14: 2144 / 32 / 4 / 28): sub_82725DF0 = k14 sub_827DFEB8: ctrl + 28 (slot + 64), state +4 == 1, movie +24;   // [C sub_827DFEB8 0x827DFEB8-0x827DFED0, sub_827E0018 0x827E004C]
+inline constexpr uint32_t kMovieDisplaySet = 36;       // movie + 36 [C sub_827E0018 0x827E00AC]  // WWE '13: the same (sub_82726370 lwz r3,36(movie))
+inline constexpr uint32_t kSetCount = 128, kSetYW = 132, kSetYH = 136, kSetCW = 140, kSetCH = 144, kSetIndex = 148, kSetPlanes = 152, kPlaneStride = 12, kBufferStride = 48;  // WWE '13: NOT checked (the plane flush sub_8274C250 reads the count at +128 and plane pointers at +156 + 48 i, so 152 / 12 / 48 look right)
 inline constexpr uint32_t kMaxDim = 4096;              // the screens' own limit (rf_c.h)
 inline constexpr uint32_t kMaxBuffers = 2;             // a set holds 2 frame buffers: 152 + 2 * 48 = 248 = the set's size (sub_827FBBF0's 248-byte set; review F2)
 inline constexpr uint32_t kMaxPitch = 8192;            // a plane row is at most 8192 bytes (largest movie 1280 wide; refuses a garbled header)
-inline constexpr uint32_t kNonMovieFlag = 60;          // T + 84 slot + 60: non-zero = sub_827F9D88 takes the plane from [T+24]'s vtable +56, not from the movie [C 0x827F9DD0-0x827F9E04]
+inline constexpr uint32_t kNonMovieFlag = 56;  /* WWE '13 (k14: 60): sub_8273BDD0 lwz r9,56(T + 60 slot); the other object is [T+20] there (k14: +24) */          // T + 84 slot + 60: non-zero = sub_827F9D88 takes the plane from [T+24]'s vtable +56, not from the movie [C 0x827F9DD0-0x827F9E04]
 inline constexpr uint32_t kRing = 4;                   // frames kept per set: the record lags the game by a frame or two, so a row's serial is found, not "the newest"
 inline constexpr size_t kMaxSets = 12;                 // display sets kept (review F3)
 // S103 E7: no display-set flush of ANY set for this many guest frames = the game plays no movie (a decoded frame flushes every video frame): see PlaneStore::Idle.

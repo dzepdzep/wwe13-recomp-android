@@ -42,6 +42,28 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
 11. CPU-written vertex buffers (cloth, anything rewritten in place): 2K14's reader re-reads a buffer only when told. Port the vertex /
     index buffer unlock report: `game/k14rdr/src/vb_unlock_report_w13.h`. Without it the Undertaker's cloth coat was invisible.
 
+## NOTES 2026-12-24 (cloud session; branch claude/admiring-hamilton-rq52au; nothing released, nothing tested on a device yet)
+
+1. Xbox 360 creations and saves: the importer is in every build (not only EXTRAS); SAVES has "Import an Xbox 360 save…" (.dat).
+   Empty CAW / arena names crashed the game (header display name ""): the SDK's content_manager.cpp and the launcher core
+   (creations.cpp) now fall back to the file name. Host test: game/launcher2/core/tests/creations_test.cpp TestEmptyDisplayName.
+2. Touch DRAG button (holds LT; issue 17) and a "Depth of field" switch (issue 3): game/src/dof_option.cpp, cvar
+   gpu_depth_of_field (hooks sub_82B073C0; 2K14's renderer reads the same cvar). "Vintage look" switch (K14 builds) passes
+   --wwe2k14_film_grain=false. The dead "wwe13_dof_composite_nop" set in scene_resolution.cpp (no such cvar ever) was removed.
+3. 2K14 addresses still in k14rdr: the port often replaced one address per line. 2K14 data words past 0x836C0000 land in the
+   recompiler's function table in WWE '13 (garbage reads). Fixed, each line tagged "WWE '13: k14:X -> Y (why)":
+   - checked in WWE '13 code: camera product 0x835AEB60 / camera table 0x835AEBE0 / collapse 0x835AEBF0 (sub_82A973C0 / F0 / 74B0);
+     vis words 0x83408E24 / E5C (sub_82508B50); titan 0x835AE6F0, stride 60, slot +28, non-movie +56, controller records
+     1792 + 28 slot (state +4, movie +24), 5 slots (sub_8273BDD0, sub_82725DF0, sub_82726370); the circle ground height rewritten
+     from WWE '13's own sub_82757678 / sub_825088D0 / sub_825239D0 (char +96 / +104, match table stride 36, other gate).
+   - rest_map "sure" words: cam_gate, quads2d, scene_start_wait, crowd_latch_reader, crowd_mgr kMgrGlobal, inputs_core, particle,
+     span_timer, walk_single. 0x8376AAF0 -> 0x83485760 (the word before a sure pair; its offsets are unchecked).
+   - NOT ported (set to 0 so reads fail cleanly): weapon_rows kMgr / kHolder / kGmList / kBloodPool, crowd_mgr kRingIndex /
+     kSinTable, inputs kTaskOwnerGlobal, crowd_latch kTexMgr / kHandleTable, texture_registry, car_paint; the frame-rate read
+     0x8392DC58 dropped (30 used). owner_timing kSceneTimingScaleAddr stays (only read with an off-by-default option).
+   - tools/k14port/audit_unported.py lists what is left: out-of-image constants and in-image ones the maps know as 2K14's (most
+     are the generated origin_table.h / surface_role_table.h function ranges and quads2d_core.h; not ported yet).
+
 ## STATUS AT THE END OF 2026-11-30 (read this first; details in the dated notes further down)
 
 Branch `k14-build` on the owner's PC (`D:\Ports Work\WWE 13\wwe13-recomp-android`), all local commits, NOTHING pushed or released.

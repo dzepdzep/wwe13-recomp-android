@@ -15,8 +15,8 @@
 
 namespace rdr_scene::live::crowd::mgr {
 
-inline constexpr uint32_t kMgrGlobal = 0x836F4DC0u;    // lis -31889 / lwz 19904 (0x82518364 / 0x82518380)
-inline constexpr uint32_t kRingIndex = 0x83762F84u;    // lis -31882 / lwz 12164 (0x82518460): the double buffer index 0 / 1
+inline constexpr uint32_t kMgrGlobal = 0x83409FC0u;    // lis -31889 / lwz 19904 (0x82518364 / 0x82518380)  // WWE '13: k14:0x836F4DC0 -> 0x83409FC0 (rest_map sure; the rest of this file is still 2K14's)
+inline constexpr uint32_t kRingIndex = 0x00000000u;    // lis -31882 / lwz 12164 (0x82518460): the double buffer index 0 / 1  // WWE '13: k14:0x83762F84 -> 0x00000000 (NOT PORTED: past WWE '13's image (the recompiler's function table); 0 = unreadable until mapped)
 inline constexpr uint32_t kTable = 0x835E4CD8u;        // lis -31906 / addi 19672 (0x825183C8 / 0x825183EC)
 inline constexpr uint32_t kRingStride = 0x1E05Cu;      // ori 57436 on 0x10000 (0x825183E4); mullw 0x8251846C
 inline constexpr uint32_t kFlagsOff = 0xF00Cu;         // addis +1 / addi -4084 (0x82518478-0x82518484)
@@ -28,7 +28,7 @@ inline constexpr uint32_t kRecStride = 16u, kTypeStride = 12288u, kFlagTypeStrid
 inline constexpr uint32_t kRequestOff = 252u;          // manager + 252: the classifier's request word (0x825185F4)
 inline constexpr uint32_t kTypes = 20u, kGroups = 3u;
 inline constexpr uint32_t kMaxPerType = 768u;
-inline constexpr uint32_t kSinTable = 0x83930058u;     // lis -31853 / addi 88 (0x82C322A4-0x82C322AC and 0x82C3222C-0x82C32234): 16384 floats, the quarter-wave table both functions index
+inline constexpr uint32_t kSinTable = 0x00000000u;     // lis -31853 / addi 88 (0x82C322A4-0x82C322AC and 0x82C3222C-0x82C32234): 16384 floats, the quarter-wave table both functions index  // WWE '13: k14:0x83930058 -> 0x00000000 (NOT PORTED: past WWE '13's image (the recompiler's function table); 0 = unreadable until mapped)
 inline constexpr uint32_t kSinTableEntries = 16384u;
 
 struct Member {

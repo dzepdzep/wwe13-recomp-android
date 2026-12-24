@@ -199,7 +199,7 @@ inline CachePath PredictPath(Rd rd, uint32_t model, uint32_t r13) {
 //     with no list in the slot and the collapse flag set (sub_82BA7808 = word 0x83929A50 + 4 * slot, map A only) it returns 0 with local untouched = drawn fresh -> Fresh1.
 //   * path 2 (Fresh2, never skipped): [[model+896] + slot*4] != 0: local = 1 and the body hands local to sub_82BFBE30 as r5 (0x82C020A0 / 0x82BF9A88 / 0x82BF4D2C) -> NOT skipped.
 //   * path 3 / 4: handle [model + (flags ? hi : lo)], flags = [[model+900] + slot*4]; map 860 / 856, plane 868 / 864, rim 876 / 872; [handle] == 0: the game begins its cache (Record3), else it replays it (Cached4).
-inline constexpr uint32_t kCasterCollapseTable = 0x83929A50;   // = scene_live\caster_core.h kCollapseTable (the hook header static_asserts the two equal)
+inline constexpr uint32_t kCasterCollapseTable = 0x835AEBF0;   // = scene_live\caster_core.h kCollapseTable (the hook header static_asserts the two equal)  // WWE '13: k14:0x83929A50 -> 0x835AEBF0
 template <class Rd>
 inline CachePath PredictPathCaster(Rd rd, uint32_t pass, uint32_t model, uint32_t r13) {
   const uint32_t bit = pass == 1 ? 2u : pass == 2 ? 4u : pass == 3 ? 8u : 0u;

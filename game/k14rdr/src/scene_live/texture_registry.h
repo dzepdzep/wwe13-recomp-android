@@ -15,7 +15,7 @@ inline int g_tex_plant = 0;
 
 namespace rdr_scene::live::particles {
 
-inline constexpr uint32_t kTextureHandleGlobal = 0x8392DD9Cu;
+inline constexpr uint32_t kTextureHandleGlobal = 0x00000000u;  // WWE '13: k14:0x8392DD9C -> 0x00000000 (NOT PORTED: past WWE '13's image (the recompiler's function table); 0 = unreadable until mapped)
 inline constexpr uint32_t kWrapperVtableA = 0x8206ADB8u, kWrapperVtableB = 0x82210B40u;
 inline constexpr uint32_t kWrapperKind = 52, kWrapperTexture = 80, kHeaderFetch = 28;
 

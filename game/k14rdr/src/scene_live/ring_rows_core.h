@@ -32,7 +32,7 @@ namespace rdr_scene::live::ringrows {
 
 inline constexpr bool kRingSkipBuilt = false;          // lane 194: no skipping is built (SKIP_GAME_WORK_MAP.md 16.7); the record is observed only
 inline constexpr uint32_t kTableGlobal = 0x83409EF4;   // G = the word here; the ring's model pointers are at G + offset (ring.md Part A section 1)  // k14:0x836F4C74
-inline constexpr uint32_t kNodeCountFn = 0x82BD3AB8;   // vtable slot 2 of the skinned model: the node count
+inline constexpr uint32_t kNodeCountFn = 0x82ABB658;   // vtable slot 2 of the skinned model: the node count  // WWE '13: k14:0x82BD3AB8 -> 0x82ABB658 (addr_map exact)
 inline constexpr uint32_t kModelAlphaOffset = 252;     // [model+252] = the f1 the vtable slot 13 passes to sub_82C04DF0 (0x82C13D80: `sub_82C04DF0(this, 0, [this+200], [this+252])`) [C listing, L as MdlAlpha]
 inline constexpr uint32_t kPaletteOffset = 200;        // [model+200] = the model's own palette (r5 of its own submit)
 inline constexpr uint32_t kFirstRowReg = 76, kLastRowReg = 138;   // VS c76..c138: bone 0's world rows, then 20 bone slots of 3 rows

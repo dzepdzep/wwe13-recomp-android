@@ -49,7 +49,7 @@ inline constexpr uint32_t kPhysSlice = 1u << 20;     // the shared physical read
 //   +48  the category loop runs (sub_822A3738 returns at once when 0, +0x18); +41 its category, 255 = stopped (+0x24). The loop's end (0x822A3978 / 0x822A397C) writes +48 = 0, +41 = 255 after
 //        +156 >= 28 (the copy from the save, sub_822A3A70) or +41 == 28 (the live paint sub_822A5380, every encode finished: its state 3 waits for the async job, [mgr+144] == 0).
 //   +76  the editor's one-shot edit repaint (sub_822A5E08; 8 = idle; started only by sub_822A3DA0(mgr, k, 1) +0x8C): not the load, reported only (an edit's repaint arrives through the flush).
-inline constexpr uint32_t kPaintMgrGlobal = 0x836F2C04u, kMgrSubCat = 40, kMgrLoop = 48, kMgrLoad = 72, kMgrEdit = 76, kMgrCopied = 156;
+inline constexpr uint32_t kPaintMgrGlobal = 0x00000000u, kMgrSubCat = 40, kMgrLoop = 48, kMgrLoad = 72, kMgrEdit = 76, kMgrCopied = 156;  // WWE '13: k14:0x836F2C04 -> 0x00000000 (NOT PORTED: past WWE '13's image (the recompiler's function table); 0 = unreadable until mapped)
 
 struct GameState {
   uint32_t mgr = 0, load = 0, loop = 0, edit = 0, category = 0, copied = 0;   // [0x836F2C04]; +72; +48; +76; +41 byte; +156 byte

@@ -125,11 +125,8 @@ void InitializeSceneResolutionOption() {
   REXLOG_INFO("[wwe13-internal-res] {}{}", choice.name,
               choice.enabled ? " (WWE13_INTERNAL_RES override enabled)" : "");
   const bool is_1080p = choice.width == 1920 && choice.height == 1080;
-  const bool disable_dof_composite = choice.enabled && is_1080p;
-  const bool dof_cvar_configured = rex::cvar::SetFlagByName(
-      "wwe13_dof_composite_nop", disable_dof_composite ? "true" : "false");
-  REXLOG_INFO("[wwe13-dof] composite_nop={} for {} cvar_set={}",
-              disable_dof_composite, choice.name, dof_cvar_configured);
+  // (Removed: a "wwe13_dof_composite_nop" cvar was set here for 1080p, but no such cvar ever existed in this port, so it
+  // did nothing. Depth of field is now the launcher's switch, cvar gpu_depth_of_field (src/dof_option.cpp).)
   const bool remap_enabled =
       choice.enabled && (choice.index == 0 || choice.index == 3 || is_1080p);
   if (remap_enabled) {

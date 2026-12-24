@@ -18,7 +18,7 @@
 
 namespace wwe2k14::spans {
 
-inline constexpr uint32_t kListGlobal = 0x8392D9B8u;
+inline constexpr uint32_t kListGlobal = 0x835B2B68u;  // WWE '13: k14:0x8392D9B8 -> 0x835B2B68 (rest_map sure)
 inline constexpr uint32_t kThreadWord = 1048, kThreadIndex = 32, kGDescriptors = 104, kGIndices = 156;
 inline constexpr uint32_t kDescriptorStride = 68;  // [C] mulli r9,r7,68 in sub_82BB1CF8 (the plant `descriptor_stride_64` reads 64)
 inline constexpr int kTags = 128;

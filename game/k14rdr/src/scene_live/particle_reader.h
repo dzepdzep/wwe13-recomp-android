@@ -50,7 +50,7 @@ inline constexpr float kZOffsetPerInt = 0.001f;              // [C: 0x82A0D380 /
 // The handle tables (sub_82756710 for the +156 handle, sub_82756780 for +148): a global holds a manager; entries are 8 bytes {id, pointer} from [mgr+8] to [mgr+16];
 // the handle's low 16 bits index them and the full id must match. [C: the listings; the log's ids 0x000F0007 / 0x0059002C fit]. The game's draw refreshes the cache words
 // (+152 / +160) itself; under OURS the draw does not run, so the reader does the lookup (never trusts the cache).
-inline constexpr uint32_t kHandleTableGlobal156 = 0x83929A98u, kHandleTableGlobal148 = 0x8392E994u;
+inline constexpr uint32_t kHandleTableGlobal156 = 0x835AEC40u, kHandleTableGlobal148 = 0x835AEC2Cu;  // WWE '13: k14:0x83929A98,0x8392E994 -> 0x835AEC40,0x835AEC2C (rest_map sure)
 
 // What the item's blend code (*(*(item+48)) + 196, passed to sub_82BB7630 only for 0 / 1 / 2) means is NOT confirmed: the two blends seen on the stream are alpha (menu smoke,
 // 117,967 draws: src alpha / one minus src alpha) and additive (Bryan's entrance pyro, 3,108 draws: src alpha / one), but no run pairs an item's code with a draw. Until one does,

@@ -35,7 +35,7 @@
 namespace rdr_scene {
 
 inline constexpr uint32_t kSlotVisSlots = 399;   // slots 0..398 (the stage's record array)
-inline constexpr uint32_t kVisPhaseWord = 0x83408E30, kVisLookByteWord = 0x83408F0C, kVisWord3934 = 0x836F3934, kVisWord394C = 0x83408E3C, kVisWord3970 = 0x836F3970;  // k14:0x836F3940,0x836F3A34,0x836F394C
+inline constexpr uint32_t kVisPhaseWord = 0x83408E30, kVisLookByteWord = 0x83408F0C, kVisWord3934 = 0x83408E24, kVisWord394C = 0x83408E3C, kVisWord3970 = 0x83408E5C;  // k14:0x836F3940,0x836F3A34,0x836F394C  // WWE '13: k14:0x836F3934,0x836F3970 -> 0x83408E24,0x83408E5C (WWE '13 sub_82508B50 reads E24 / E30 / E3C / E5C / F0C = 2K14's 3934 / 3940 / 394C / 3970 / 3A34)
 inline constexpr uint32_t kVisGlobalBlock = 0x83485764;                                         // sub_827D7578 returns it; sub_822BC3C0 reads byte +0 and word +64  // k14:0x8376AAF4
 inline constexpr uint32_t kVisArenaTablePtrWord = 0x83408144, kVisArenaTableCountWord = 0x83408148;   // sub_822C3440: 108-byte records, byte +4 = the key  // k14:0x836F2C34,0x836F2C38
 inline constexpr uint32_t kStageOff23112 = 23112, kStageOff22116 = 22116, kStageOff22120 = 22120, kStageOff22124 = 22124, kStageOffArenaId = 1216;

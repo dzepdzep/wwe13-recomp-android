@@ -26,8 +26,8 @@ inline int g_scene_fact_plant = 0;   // test only (tools\renderer\host_core_unit
 #define SCENE_FACT_PLANT(n) false
 #endif
 
-inline constexpr uint32_t kLoadedStage = 0x83763544u, kStageShownOff = 1176u;   // S, [S + 1176]
-inline constexpr uint32_t kCharTable = 0x836F38D0u, kCharSlotsN = 9u;          // the 9 character words (lightlatch::kCharSlotTable)
+inline constexpr uint32_t kLoadedStage = 0x83478404u, kStageShownOff = 1176u;   // S, [S + 1176]  // WWE '13: k14:0x83763544 -> 0x83478404 (rest_map sure)
+inline constexpr uint32_t kCharTable = 0x83408DC0u, kCharSlotsN = 9u;          // the 9 character words (lightlatch::kCharSlotTable)  // WWE '13: k14:0x836F38D0 -> 0x83408DC0 (rest_map sure)
 inline constexpr uint32_t kCharNodeOn = 1208u, kCharGateA = 224u, kCharGateB = 232u;
 
 // The writer's bits for one latch.

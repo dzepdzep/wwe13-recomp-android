@@ -161,13 +161,20 @@ inline bool ReadCirclePoints(ReadFn read, std::vector<CirclePoints>& out, Circle
 //   * y = sub_82812600(char), the ground height: GroundHeight below.
 // No hook is needed: every input is a field of the module / circle object / character, read lock-free while the barrier clients are parked (the latch precondition).
 inline constexpr uint32_t kShadowModulePtr = 0x835AA4C8, kModCircle = 22692, kModZ = 264, kModW = 268, kModViewProj = 2240, kCircleX = 16;  // k14:0x83924748
-// Static data the ground-height code reads, at the addresses the code computes (lis rX,hi ; lfs / lwz lo(rX): e.g. 0x82190000 - 18228 = 0x8218B8CC). The VALUES stay in the game's memory: they are read at the latch.
-inline constexpr uint32_t kGhZero = 0x8218B8CC, kGhOne = 0x8218B8C0, kGhRingHalf = 0x82018CA8;   // sub_82812600: f31 = 0.0, |x| and |z| < f13 selects the in-ring value; sub_82612700's (1 - t) constant  // k14:0x8201CAE0
-inline constexpr uint32_t kGhRingFlag = 0x8347C6F0, kGhRingTable = 0x83622470;                   // sub_826088A8: f1 = float at table + (flag == 0 ? 4 : 0)  // k14:0x83767CF0
-inline constexpr uint32_t kGhGateObj = 0x83478404, kGhGateOff = 23156;                           // sub_824E6FC8: [0x83763544] ? [[0x83763544] + 23156] : 1  // k14:0x83763544
-inline constexpr uint32_t kGhModeObj = 0x83485764, kGhModeOff = 64;                              // sub_827D7578 returns 0x8376AAF4; the mode id is [that + 64]  // k14:0x8376AAF4
-inline constexpr uint32_t kGhTabPtr = 0x83408144, kGhTabCount = 0x83408148, kGhTabStride = 108, kGhTabIdOff = 4, kGhTabClassOff = 31;   // sub_822C3440: 108-byte entries, byte +4 = id, byte +31 = the class sub_822C3838 returns  // k14:0x836F2C34,0x836F2C38
-inline constexpr uint32_t kGhC0 = 0x82009648, kGhC1 = 0x8200964C, kGhC2 = 0x82002D5C, kGhC3 = 0x82020D04, kGhC4 = 0x82020D00, kGhC5 = 0x820190D0, kGhC6 = 0x82020060;   // sub_82612700's constants  // k14:0x8201D560,0x82012D90,0x82004F58,0x8201CF0C,0x8201CD60
+// Static data the ground-height code reads, at the addresses the code computes (lis rX,hi ; lfs / lwz lo(rX)). The VALUES stay in the game's memory: they are read at the latch.
+// WWE '13 (2026-12-24): rewritten from WWE '13's own listings; its ground height differs from 2K14's (k14 sub_82812600 / sub_82612700 / sub_822C3838):
+//   sub_82757678(char) = the ground height: x = [char+96], z = [char+104] (k14: +160 / +168); |x|, |z| < [0x82018CA8] -> sub_82564520 = the ring table [0x833CB2A8 + (flag == 0 ? 4 : 0)],
+//     flag = [0x8347C6F0]; otherwise sub_825088D0() == 0 -> 0, else sub_825239D0(x, z).
+//   sub_825088D0() = sub_8228A970([0x83485764 + 64]) = the class byte (+31) of the match-type table entry of the mode (sub_8228A4D0: [0x83408144], count [0x83408148], 36-byte entries
+//     (k14: 108), byte +4 = id; modes 200..249 look up 200 (sub_82268490)); no entry = 0. (2K14 gated on [[0x83763544] + 23156] and took other constants for class 2: WWE '13 has neither.)
+//   sub_825239D0(x, z): gate == 0 -> 0; z >= C0 -> C2; z <= C1 -> 0; |x| > C6 and mode != 15 -> 0; else (one - (z - C0) * K) * C2 (fnmsubs; K = [0x82009650]).
+inline constexpr uint32_t kGhCharX = 96, kGhCharZ = 104;                                         // k14: 160 / 168
+inline constexpr uint32_t kGhZero = 0x820F8FB0, kGhOne = 0x8215EDD4, kGhRingHalf = 0x82018CA8;   // k14:0x8218B8CC,0x8218B8C0,0x8201CAE0
+inline constexpr uint32_t kGhRingFlag = 0x8347C6F0, kGhRingTable = 0x833CB2A8;                   // sub_82564520  // k14:0x83767CF0,0x83622470
+inline constexpr uint32_t kGhModeObj = 0x83485764, kGhModeOff = 64;                              // sub_8271F3B8 returns 0x83485764; the mode id is [that + 64]  // k14:0x8376AAF4
+inline constexpr uint32_t kGhTabPtr = 0x83408144, kGhTabCount = 0x83408148, kGhTabStride = 36, kGhTabIdOff = 4, kGhTabClassOff = 31;   // sub_8228A4D0 / sub_8228A970  // k14:0x836F2C34,0x836F2C38 (stride 108)
+inline constexpr uint32_t kGhC0 = 0x82009648, kGhC1 = 0x8200964C, kGhK = 0x82009650, kGhC2 = 0x82002D5C, kGhC6 = 0x82018F38;   // sub_825239D0's constants
+inline constexpr uint32_t kGhModeNoSideCut = 15;                                                 // sub_825239D0: cmpwi r11,15
 
 inline bool ReadFloat(ReadFn read, uint32_t a, float& f) {
   uint32_t w = 0;
@@ -175,7 +182,7 @@ inline bool ReadFloat(ReadFn read, uint32_t a, float& f) {
   std::memcpy(&f, &w, 4);
   return std::isfinite(f);
 }
-// sub_822C3838(mode): the class byte of the match-type table's entry for `mode` (ids 200..249 count as 200: sub_822A7240 = sub_822AA2F8); 0 when there is no entry. false = unreadable.
+// sub_8228A970(mode): the class byte of the match-type table's entry for `mode` (ids 200..249 count as 200); 0 when there is no entry. false = unreadable.
 inline bool MatchClass(ReadFn read, uint32_t mode, uint32_t& cls) {
   cls = 0;
   const uint32_t id = (mode >= 200 && mode <= 249) ? 200u : mode;
@@ -194,49 +201,43 @@ inline bool MatchClass(ReadFn read, uint32_t mode, uint32_t& cls) {
   }
   return true;
 }
-// sub_82612700 (x, z): the ramp / floor height outside the ring square.
+// sub_825088D0(): the ground-height gate (the mode's class byte). false = unreadable.
+inline bool GroundGate(ReadFn read, uint32_t& gate, uint32_t* mode_out = nullptr) {
+  uint32_t mode = 0;
+  if (!ReadWord(read, kGhModeObj + kGhModeOff, mode) || !MatchClass(read, mode, gate)) return false;
+  if (mode_out) *mode_out = mode;
+  return true;
+}
+// sub_825239D0 (x, z): the ramp / floor height outside the ring square.
 inline bool RampHeight(ReadFn read, float x, float z, float& out) {
-  float zero = 0, one = 0;
+  float zero = 0, one = 0, c0 = 0, c1 = 0, c2 = 0, k = 0, c6 = 0;
   if (!ReadFloat(read, kGhZero, zero) || !ReadFloat(read, kGhOne, one)) return false;
-  uint32_t gate = 1, hold = 0, mode = 0, cls = 0;
-  if (!ReadWord(read, kGhGateObj, hold)) return false;
-  if (hold && !ReadWord(read, hold + kGhGateOff, gate)) return false;
-  if (gate == 0) return out = zero, true;   // 0x82612720: sub_824E6FC8() == 0 -> 0
-  if (!ReadWord(read, kGhModeObj + kGhModeOff, mode) || !MatchClass(read, mode, cls)) return false;
-  float f31, f30, f29, c6;
-  if (cls == 2) {
-    if (!ReadFloat(read, kGhC3, f31) || !ReadFloat(read, kGhC4, f30) || !ReadFloat(read, kGhC5, f29)) return false;
-  } else {
-    if (!ReadFloat(read, kGhC0, f31) || !ReadFloat(read, kGhC1, f30) || !ReadFloat(read, kGhC2, f29)) return false;
-  }
-  if (!(z < f31)) return out = f29, true;    // 0x8261276C: z >= f31 -> f29
-  if (!(z > f30)) return out = zero, true;   // 0x8261277C: z <= f30 -> 0
+  uint32_t gate = 0, mode = 0;
+  if (!GroundGate(read, gate, &mode)) return false;
+  if (gate == 0) return out = zero, true;
+  if (!ReadFloat(read, kGhC0, c0) || !ReadFloat(read, kGhC1, c1) || !ReadFloat(read, kGhC2, c2)) return false;
+  if (!(z < c0)) return out = c2, true;      // z >= C0 -> C2
+  if (!(z > c1)) return out = zero, true;    // z <= C1 -> 0
   if (!ReadFloat(read, kGhC6, c6)) return false;
   const float ax = x < zero ? -x : x;
-  bool interp = !(ax > c6);                  // 0x826127A8 ble -> the ramp formula
-  if (!interp) {
-    uint32_t m2 = 0;
-    if (!ReadWord(read, kGhModeObj + kGhModeOff, m2)) return false;
-    interp = (m2 == 54 || m2 == 55 || m2 == 15 || m2 == 56);   // 0x826127B8-0x826127D4
-  }
-  if (!interp) return out = zero, true;      // 0x826127D8
-  out = (one - (z - f31) / (f30 - f31)) * f29;   // 0x826127E0-0x826127F8
+  if (ax > c6 && mode != kGhModeNoSideCut) return out = zero, true;
+  if (!ReadFloat(read, kGhK, k)) return false;
+  out = (one - (z - c0) * k) * c2;
   return std::isfinite(out);
 }
-// sub_82812600(char): the ground height the circle blob sits on.
+// sub_82757678(char): the ground height the circle blob sits on.
 inline bool GroundHeight(ReadFn read, uint32_t ch, float& out) {
   float x = 0, z = 0, zero = 0, half = 0;
-  if (!ReadFloat(read, ch + 160, x) || !ReadFloat(read, ch + 168, z) || !ReadFloat(read, kGhZero, zero) || !ReadFloat(read, kGhRingHalf, half)) return false;
+  if (!ReadFloat(read, ch + kGhCharX, x) || !ReadFloat(read, ch + kGhCharZ, z) || !ReadFloat(read, kGhZero, zero) || !ReadFloat(read, kGhRingHalf, half)) return false;
   const float ax = x < zero ? -x : x, az = z >= zero ? z : -z;
-  if (ax < half && az < half) {   // 0x82812654-0x82812660: inside the ring square -> sub_826088A8
+  if (ax < half && az < half) {   // inside the ring square -> sub_82564520
     uint32_t flag = 0;
     if (!ReadWord(read, kGhRingFlag, flag)) return false;
     return ReadFloat(read, kGhRingTable + (flag == 0 ? 4u : 0u), out);
   }
-  uint32_t hold = 0, gate = 1;
-  if (!ReadWord(read, kGhGateObj, hold)) return false;
-  if (hold && !ReadWord(read, hold + kGhGateOff, gate)) return false;
-  if (gate == 0) return out = zero, true;   // 0x82812684: f1 = f31
+  uint32_t gate = 0;
+  if (!GroundGate(read, gate)) return false;
+  if (gate == 0) return out = zero, true;
   return RampHeight(read, x, z, out);
 }
 

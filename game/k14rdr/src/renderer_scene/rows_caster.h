@@ -49,7 +49,7 @@ static_assert(sizeof(CasterCall) == 64, "CasterCall is a flat POD table");
 // sub_82BE6350 (0x82BEEF74) pack c56-59 from sub_82BA7718 = the 4x4 product at 0x839299C0 + 64 * slot (the thread slot's CURRENT camera, which is the MAIN camera during the rim pass), transposed; c162 =
 // (float [G+300], float [G+304], 0, 0) with G = word 0x8392DDA4 (twin 0x82BD8B14-0x82BD8B88); the map-A collapse row is (0, 0, 0, t) with t = row 3 of the pose matrix [[model+192] + 64 * [model+408]] (0x82C03D94-0x82C03DDC).
 inline constexpr uint32_t kCasterExtraLayout = 1;
-inline constexpr uint32_t kCameraProductBase = 0x839299C0;   // sub_82BA7718: the product of slot s is the 64 bytes at kCameraProductBase + 64 * s [C listing 0x82BA7718-0x82BA7744]
+inline constexpr uint32_t kCameraProductBase = 0x835AEB60;   // sub_82BA7718: the product of slot s is the 64 bytes at kCameraProductBase + 64 * s [C listing 0x82BA7718-0x82BA7744]  // WWE '13: k14:0x839299C0 -> 0x835AEB60 (WWE '13 sub_82A973C0 = k14 sub_82BA7718: 0x835AEB60 + 64 s)
 enum CasterExtraFlags : uint32_t {
   kCxProduct = 1,    // product[] was read (the current camera's 4x4 at the entry)
   kCxDepth = 2,      // depth[] was read (G + 300, G + 304)

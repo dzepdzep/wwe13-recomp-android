@@ -11,8 +11,8 @@
 namespace wwe2k14::slotkey {
 
 constexpr uint32_t kSlotTable = 0x83408DC0;   // 9 character pointers  // k14:0x836F38D0
-constexpr uint32_t kMatchCtx = 0x83924734;    // the match request context word (descriptors at +864, 80 bytes each)
-constexpr uint32_t kRowsRoot = 0x8376AAF0;    // participant rows: +148 + 56 x row, key at +16
+constexpr uint32_t kMatchCtx = 0x835A9FD0;    // the match request context word (descriptors at +864, 80 bytes each)  // WWE '13: k14:0x83924734 -> 0x835A9FD0 (the word before 0x83924738 -> 0x835A9FD4 and 0x83924744 -> 0x835A9FE0 (sure); the +864 / 80 record layout is unchecked)
+constexpr uint32_t kRowsRoot = 0x83485760;    // participant rows: +148 + 56 x row, key at +16  // WWE '13: k14:0x8376AAF0 -> 0x83485760 (the word before 0x8376AAF4 -> 0x83485764 (sure); census only)
 constexpr uint32_t kRemapTable = 0x835AA4DC;  // the slot remap word table (non-empty = table index != slot; the desc rule does not use it)  // k14:0x8392475C
 
 // Is the slot remap active? The game's own test: [[0x8392475C] + 0] != 0 (sub_8251DEA0 0x8251DF64, sub_8251E928 0x8251EA90).

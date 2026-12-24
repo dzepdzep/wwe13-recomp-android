@@ -35,7 +35,7 @@
 namespace rdr_scene::live::casters {
 
 inline constexpr bool kCasterSkipBuilt = false;          // lane 202: no skipping is built (SKIP_GAME_WORK_MAP.md 17.7); the record is observed only
-inline constexpr uint32_t kCollapseTable = 0x83929A50;   // sub_82BA7808: the collapse flag of slot s is the word at kCollapseTable + 4 * s [C listing 0x82BA7808-0x82BA7834]
+inline constexpr uint32_t kCollapseTable = 0x835AEBF0;   // sub_82BA7808: the collapse flag of slot s is the word at kCollapseTable + 4 * s [C listing 0x82BA7808-0x82BA7834]  // WWE '13: k14:0x83929A50 -> 0x835AEBF0 (WWE '13 sub_82A974B0, the twin of k14 sub_82BA7808, reads [0x835AEBF0 + 4 s])
 inline constexpr uint32_t kPlaneNodeWindow = 96;   // lane 226 (E5): palette nodes a plane entry copies from [model+200] (= kCasterMaxNodes)
 inline constexpr uint32_t kPaletteOffset = 200;          // [model+200] = the model's own palette (r5 == 0 means this)
 inline constexpr uint32_t kMapAOffset = 408;             // [model+408], [+412], [+416]: the map-A collapse inputs [C listing 0x82C03CE8-0x82C03DA8]

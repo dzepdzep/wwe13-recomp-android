@@ -18,7 +18,7 @@
 
 namespace rdr_scene::weapons {
 
-inline constexpr uint32_t kMgrGlobal = 0x837635B4;   // [C] PW_adversary.md 1
+inline constexpr uint32_t kMgrGlobal = 0x00000000;   // [C] PW_adversary.md 1  // WWE '13: k14:0x837635B4 -> 0x00000000 (NOT PORTED: past WWE '13's image (the recompiler's function table); 0 = unreadable until mapped)
 inline constexpr uint32_t kOffSlotCount = 580;       // [C]
 inline constexpr uint32_t kOffSlotId = 388;          // + 4i [C]
 inline constexpr uint32_t kOffSlotMain = 848;        // + 4i [C]
@@ -80,7 +80,7 @@ inline constexpr uint32_t kStageLrNone = 0, kStageLrCage = 1, kStageLrCell = 2, 
 inline constexpr uint32_t kLrCage36 = 0x8263F4A8;                                   // [C] sub_826F9C40's slot-32 tail: the cage category-36 node (the palette on the stack is 2 rows)  // k14:0x826F9F08
 inline constexpr uint32_t kLrCell1 = 0x825C12E0, kLrCell2 = 0x825C15B0, kLrCell3 = 0x825C18CC;   // [C] sub_82660628's slot-32 submits (HIAC: +B60 / +E34 / +1148)  // k14:0x8266118C,0x82661460,0x82661774
 inline constexpr uint32_t kStageCagePaletteRows = 2;                                // [C] sub_826F9C40: the loop `r31 < 128` builds exactly 2 x 64 bytes
-inline constexpr uint32_t kHolderGlobal = 0x837631C4, kHolderOffModel = 76, kHolderOffCount = 164, kHolderOffLoaded = 172, kHolderOffType = 176, kHolderMaxKeys = 18;   // [C] CAGE.md section 1 + Adversary 1
+inline constexpr uint32_t kHolderGlobal = 0x00000000, kHolderOffModel = 76, kHolderOffCount = 164, kHolderOffLoaded = 172, kHolderOffType = 176, kHolderMaxKeys = 18;   // [C] CAGE.md section 1 + Adversary 1  // WWE '13: k14:0x837631C4 -> 0x00000000 (NOT PORTED: past WWE '13's image (the recompiler's function table); 0 = unreadable until mapped)
 // Review fix 10: a stage row's `id` (and a stage section-59 row's) is kStageIdBase + PACH, never the bare PACH 0..7: an older reader that does not know bit 13 / kSlotFlagStage would take the id for an m2.pac weapon id (0..7 are real weapons) and
 // draw a weapon at the cage's poses; 0x10000 + PACH is no m2 id, so it loads nothing. (The record version stays: the row layout is unchanged.)
 inline constexpr int32_t kStageIdBase = 0x10000;
@@ -88,7 +88,7 @@ inline constexpr int32_t StageId(int32_t pach) { return kStageIdBase + pach; }
 inline constexpr int32_t StagePachOfId(int32_t id) { return id - kStageIdBase; }   // negative / >= 16 = not a stage id
 // Review fix 3: the guest caller of an OWN submit (the lr of the hook on sub_82C13C88 = who called the slot-13 dispatcher): 1 = the cage's category-26 node (sub_826FA0B8 .. before sub_826FA7C8 [L: the function range; the exact call site is
 // not read]), 3 = any other caller (the CWeapon pieces' sub_825DFA78, the chamber, the Inferno: a third family / a double draw shows as an own-other count next to an own-cage one), 0 = the caller was not captured.
-inline constexpr uint32_t kOwnCageNodeLo = 0x826FA0B8, kOwnCageNodeHi = 0x8263F658;  // k14:0x826FA7C8
+inline constexpr uint32_t kOwnCageNodeLo = 0x8263F658, kOwnCageNodeHi = 0x8263F658;  // k14:0x826FA7C8  // WWE '13: k14:0x826FA0B8 -> 0x8263F658 (addr_map_v4: 2K14-only cage node, WWE '13 has none: an empty range)
 inline constexpr uint32_t OwnCallerClass(uint32_t caller) { return caller == 0 ? kStageLrNone : (caller >= kOwnCageNodeLo && caller < kOwnCageNodeHi) ? kStageLrCage : kStageLrOther; }
 inline constexpr bool IsStageCall(uint32_t slot_flags) { return (slot_flags & kCallStageStruct) != 0; }
 inline constexpr bool IsStageOwn(uint32_t slot_flags) { return (slot_flags & kCallStageOwn) != 0; }
@@ -169,9 +169,9 @@ inline int32_t BloodIdOf(float colour) {
 inline constexpr int32_t kWeaponIdBelt = 14, kBeltIdBase = 0x300000, kBeltIdSpan = 0x10000;
 inline constexpr int32_t BeltId(uint32_t sub) { return kBeltIdBase + int32_t(sub & 0xFFFFu); }
 inline constexpr int32_t BeltSubOfId(int32_t id) { return id >= kBeltIdBase && id < kBeltIdBase + kBeltIdSpan ? id - kBeltIdBase : -1; }
-inline constexpr uint32_t kTitleMgrGlobal = 0x83408290, kTitleMgrOffKey = 189208, kSettingsGlobal = 0x8376AAF0, kSettingsOffTitleObj = 72428, kTitleObjOffKey = 8;   // [C] COV10 B2 (asm 0x82590094..0x825900D8)  // k14:0x836F2D88
-inline constexpr uint32_t kGmListGlobal = 0x8376A9A0, kGmCtlCount = 12, kGmTableOff = 2120, kGmTableLen = 512, kGmObjOffModel = 48, kGmObjOffKey = 44;   // [C] GMS.md (A) Draw / Lists
-inline constexpr uint32_t kBloodHolderGlobal = 0x83482A90, kBloodPoolGlobal = 0x837689D4, kBloodHolderOffModel = 8, kBloodRecOff = 2448, kBloodRecStride = 48, kBloodRecCount = 30;   // [C] GMS.md (B) Pool / Set-up  // k14:0x83767DE4
+inline constexpr uint32_t kTitleMgrGlobal = 0x83408290, kTitleMgrOffKey = 189208, kSettingsGlobal = 0x83485760, kSettingsOffTitleObj = 72428, kTitleObjOffKey = 8;   // [C] COV10 B2 (asm 0x82590094..0x825900D8)  // k14:0x836F2D88  // WWE '13: k14:0x8376AAF0 -> 0x83485760 (the word before 0x8376AAF4 -> 0x83485764 (sure); offsets unchecked)
+inline constexpr uint32_t kGmListGlobal = 0x00000000, kGmCtlCount = 12, kGmTableOff = 2120, kGmTableLen = 512, kGmObjOffModel = 48, kGmObjOffKey = 44;   // [C] GMS.md (A) Draw / Lists  // WWE '13: k14:0x8376A9A0 -> 0x00000000 (NOT PORTED: past WWE '13's image (the recompiler's function table); 0 = unreadable until mapped)
+inline constexpr uint32_t kBloodHolderGlobal = 0x83482A90, kBloodPoolGlobal = 0x00000000, kBloodHolderOffModel = 8, kBloodRecOff = 2448, kBloodRecStride = 48, kBloodRecCount = 30;   // [C] GMS.md (B) Pool / Set-up  // k14:0x83767DE4  // WWE '13: k14:0x837689D4 -> 0x00000000 (NOT PORTED: past WWE '13's image (the recompiler's function table); 0 = unreadable until mapped)
 inline constexpr uint32_t kBloodRecOffAlpha = 20, kBloodRecOffColour = 24, kBloodRecOffTex = 32;
 // (review fix 1: above the key range 1000..1755 / 0x6DB: 0x400 collided with keys >= 1024)
 inline constexpr uint32_t kWantGm = 0x10000, kWantBlood = 0x20000;   // the drawer's (arena, key | kWantGm) / (arena, texture | kWantBlood) asked-for pairs (gm / blood models are asked for at their first draw)

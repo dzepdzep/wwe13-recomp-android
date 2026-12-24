@@ -11,7 +11,7 @@
 namespace wwe2k14::walk1 {
 
 inline constexpr uint32_t kRangeTable = 0x83625190u;    // the match's range table (WALKRACE W3 / W4); passed by sub_827B2068 +80 and by sub_827B2050's tail call (0x827B2060), both on G
-inline constexpr uint32_t kManagerWord = 0x8392D9B8u;   // [kManagerWord] = G, the draw manager whose +140 holds the table and +136 the live one (WALKRACE W3)
+inline constexpr uint32_t kManagerWord = 0x835B2B68u;   // [kManagerWord] = G, the draw manager whose +140 holds the table and +136 the live one (WALKRACE W3)  // WWE '13: k14:0x8392D9B8 -> 0x835B2B68 (rest_map sure)
 
 inline std::atomic<bool> g_on{false};   // wwe2k14_rdr_walk_single (stored once at start by start_settings.cpp; the stream-free build only)
 

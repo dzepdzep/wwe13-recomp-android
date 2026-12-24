@@ -52,7 +52,7 @@ inline constexpr uint32_t kPaletteBasePtr = 608, kPaletteStride = 1408, kWriteRi
 inline constexpr uint32_t kCardSkipMask = 0xA0000000u;   // 0x82513010 / 0x82513014: bit 0 and bit 2 of the flag word (PowerPC numbering)
 inline constexpr uint32_t kCardGateOff = 0x1E00Cu;       // [entry + 0x1E00C + 4 i] != 0: the card loop runs for type i (0x82518778-98)
 inline constexpr uint32_t kFloorVtable = 0x8202B8C8u, kFloorSingleVtable = 0x8202B8DCu, kNodeObjects = 32, kNodeObjectCount = 52, kNodeLodWord = 560, kFloorGroupsPerLod = 20;
-inline constexpr uint32_t kPhaseWord = 0x836F3940u, kF31Zero = 0x8218B8CCu, kF31Phase4 = 0x82192140u, kManagerFloorFlagMode = 248;
+inline constexpr uint32_t kPhaseWord = 0x83408E30u, kF31Zero = 0x8218B8CCu, kF31Phase4 = 0x82192140u, kManagerFloorFlagMode = 248;  // WWE '13: k14:0x836F3940 -> 0x83408E30 (rest_map sure; the rdata floats on this line are NOT ported)
 inline constexpr uint32_t kNodeGateOff = 556, kMgrDrawGateOff = 560, kPassGateOff0 = 476, kPassGateOff1 = 480, kPassGateOff2 = 484;
 
 // The reader's decline codes = Contributor::LatchStats::declined indices (0 = read).
@@ -229,7 +229,7 @@ inline constexpr uint32_t kEntityField1184 = 1184, kEntityWord832 = 832, kEntity
 //   eye = the 16 bytes at 0x8206F2D0 unless [0x83929A68] != 0; then the scene camera's eye from the composer's copy [[0x836F3AA8] + 1488] (-(t . R) of the view, as ReadSceneCamera). The game reads +592 of the camera
 //   object sub_82BA7748 returns for the draw thread; that this equals the composer's eye is [L] (slot 0 of 0x83929A40 is the HUD camera at the latch: inputs_core.h, run 7259 [C]).
 inline constexpr uint32_t kSignMeshCountPtr = 0x19710u, kSignMeshVertPtr = 0x1970Cu, kSignRingBase = 26049u, kHandRecStride = 28, kHandCountPtr = 0x198E0u, kHandVertPtr = 0x198DCu, kHandResBase = 26165u, kHandKeyBase = 26277u;
-inline constexpr uint32_t kTexMgrGlobal = 0x83767C5Cu, kHandleTableGlobal = 0x8392DD9Cu, kPropF31Addr = 0x8201C26Cu, kPropEyeDefault = 0x8206F2D0u, kSceneCamMgr = 0x836F3AA8u, kSceneCamView = 1488, kCamEnableWord = 0x83929A68u;
+inline constexpr uint32_t kTexMgrGlobal = 0x00000000u, kHandleTableGlobal = 0x00000000u, kPropF31Addr = 0x8201C26Cu, kPropEyeDefault = 0x8206F2D0u, kSceneCamMgr = 0x83408F80u, kSceneCamView = 1488, kCamEnableWord = 0x835AEC08u;  // WWE '13: k14:0x836F3AA8,0x83929A68 -> 0x83408F80,0x835AEC08 (rest_map sure); kTexMgrGlobal k14:0x83767C5C and kHandleTableGlobal k14:0x8392DD9C NOT PORTED (past WWE '13's image: 0 = unreadable until mapped); the rdata constants on this line are 2K14's (NOT PORTED)
 template <class M>
 inline uint32_t U8(const M& mem, uint32_t a WWE_FEED_LOC_PARAM) {
   return (mem.u32(a & ~3u WWE_FEED_LOC_ARG) >> ((3u - (a & 3u)) * 8u)) & 0xFFu;
@@ -433,7 +433,7 @@ inline bool PropEntityOk(const M& mem, uint32_t E) {   // [E + 4 (206 + ([E+832]
 //          -1 -> skip (0x8250B3AC). So a counted type has 1 <= h <= 19: mesh 40999 + h (41000-41018, all present [C]), picture 42000 + h - 1 (all present [C]).
 //   Then type b (= the count so far) gets it; the count is stored at [M + 0x198D0] (0x8250B4F4). The [C] presence of every 41000-41018 in all 48 sets stands in for sub_82C351E8 / sub_82C354D8 [L: the
 //   loader's object chain sub_82C354D8 != 0 is not replicated; the count compare against [M + 0x198D0] catches any type it dropped].
-inline constexpr uint32_t kHandSlotsGlobal = 0x836F2D88u, kHandDataGlobal = 0x836F2D98u, kHandTypeCountOff = 0x198D0u, kHandKeyMeshBase = 40999u, kHandKeyPictureBase = 42000u;
+inline constexpr uint32_t kHandSlotsGlobal = 0x83408290u, kHandDataGlobal = 0x83408294u, kHandTypeCountOff = 0x198D0u, kHandKeyMeshBase = 40999u, kHandKeyPictureBase = 42000u;  // WWE '13: k14:0x836F2D88,0x836F2D98 -> 0x83408290,0x83408294 (rest_map sure)
 inline constexpr uint32_t kHandSlots = 6, kHandSlotRecStride = 3580, kHandSlotIdOff = 780, kHandSlotAttireOff = 724 + 16, kHandDataStride = 3376, kHandDataHalfBase = 98, kHandMaxH = 19;
 // sub_82506E30 (79 instructions, listed): r10 = attire digit + 1; returns -1 / 0 / 1 (the index into the per-wrestler halfword table).
 inline int32_t HandAttireIdx(int32_t id, int32_t ten) {
@@ -792,7 +792,7 @@ inline bool ReadSingleSkin(const M& mem, uint32_t x, SingleObs& s) {
 //   Pj = the 4x4 at C + 176; f30 = Pj[0][0] K, f29 = Pj[1][1] K (0x8276E354-0x8276E360, K = f4); Pc = V x Pj with V = C + 240 (sub_822505B8, as the floor's); v = (f1, f2, f3, one) x Pc (sub_82C32A88);
 //   hidden when w < near (blt 0x8276E3AC); inv = one / w; px = out0 inv, r = inv f30, py = out1 inv, ry = inv f29; hidden when r + px < lo, px - r > one, py - ry < lo (blt / bgt: a NaN is not taken, so it passes each); DRAWN unless ry + py > one: `ble` at 0x8276E404 is "branch if not greater" (bf gt), TAKEN on an unordered compare, so a NaN anywhere DRAWS (S103 C1 review fix 1).
 // Constants (image words [C]): K = 120.0 (0x8201BDD8: the floor's K), the y offset -120.0 (0x8201BDDC), one = 1.0 (0x8218B8C0, also the `hi` bound: f31 reloaded at 0x8276E390), near = 0.0 (0x8218B8CC), lo = -1.0 (0x82004734).
-inline constexpr uint32_t kSingleCamGate = 0x83929A68u, kSingleScreenK = 0x8201BDD8u, kSingleScreenYOff = 0x8201BDDCu, kSingleScreenOne = 0x8218B8C0u, kSingleScreenNear = 0x8218B8CCu, kSingleScreenLo = 0x82004734u;
+inline constexpr uint32_t kSingleCamGate = 0x835AEC08u, kSingleScreenK = 0x8201BDD8u, kSingleScreenYOff = 0x8201BDDCu, kSingleScreenOne = 0x8218B8C0u, kSingleScreenNear = 0x8218B8CCu, kSingleScreenLo = 0x82004734u;  // WWE '13: k14:0x83929A68 -> 0x835AEC08 (rest_map sure; the rdata floats on this line are NOT ported)
 // S105 A2 (ultrawide / tall screens): our two ports of the game's 16:9 screen tests (the floor seats' sub_8250E7E0 and the singles' sub_8276E2C0) read the game's own 16:9 projection; on a wider / taller
 // frame the seats and sign holders past the 16:9 box would pop at the sides. Columns 0 / 1 of the copied projection are scaled by 1 / k and 1 / t, as the S101 floor hook does (crowd_wide_core.h ApplyFloor),
 // BEFORE the radius scales (m00 K, m11 K) are taken and before the view multiply. Set once at start (start_settings.cpp) from the crowd switch's Scale; 1.0f = the game's test (default, 16:9, `off`).
@@ -978,7 +978,7 @@ inline void ReadSingles(const M& mem, uint32_t node, uint32_t manager, LatchSnap
 // camera block C = [[0x83929A68] + 256] (0: the function returns, nothing is hidden); Pj = the 4x4 at C + 176, V = C + 240; Pc = V x Pj (sub_822505B8: r3 = r4 x r3, row vector); f29 = Pj[0][0] * K and
 // f28 = Pj[1][1] * K with K = 120.0 (read BEFORE the multiply, 0x8250E858-64); per seat: v = (x, y - K, z, 1.0) x Pc (sub_82C32A88, out[j] = sum_i v[i] Pc[i][j]); hidden when w < 80.0 (0x8250E918);
 // then inv = 1 / w, px = out0 inv, py = out1 inv, rr = [[e+152]+20] * inv; hidden when px + rr f29 < lo, px - rr f29 > hi, py - rr f28 < lo or py + rr f28 > hi (lo -0.9, hi 0.9: 0x8201BFB8 / 0x8201BF00).
-inline constexpr uint32_t kCamTable = 0x83929A68u, kScreenK = 0x8201BDD8u, kScreenNear = 0x82003F6Cu, kScreenOne = 0x8218B8C0u, kScreenLo = 0x8201BFB8u, kScreenHi = 0x8201BF00u;
+inline constexpr uint32_t kCamTable = 0x835AEC08u, kScreenK = 0x8201BDD8u, kScreenNear = 0x82003F6Cu, kScreenOne = 0x8218B8C0u, kScreenLo = 0x8201BFB8u, kScreenHi = 0x8201BF00u;  // WWE '13: k14:0x83929A68 -> 0x835AEC08 (rest_map sure; the rdata floats on this line are NOT ported)
 struct ScreenTest {
   bool on = false;
   float pc[4][4] = {}, k = 0.f, near_w = 0.f, one = 1.f, lo = 0.f, hi = 0.f, f29 = 0.f, f28 = 0.f;

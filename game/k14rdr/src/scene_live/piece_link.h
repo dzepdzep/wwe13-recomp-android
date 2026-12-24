@@ -138,7 +138,7 @@ inline PieceWhy UpgradeNotDeferred(ReadFn read, uint32_t inst, uint32_t owner_sk
 inline constexpr uint32_t kModelVtable = 0x82066958, kModelCountFlag = 296, kModelCount = 300;  // k14:0x8206AF90
 // S105 CAWP: the game's own count rule, sub_82BD3AB8 (listing 0x82BD3AB8): [m+296] != 0 -> [m+300]; else D = [m+220]: 0 -> -1 (unknown here), else D's vtable slot 2. The only slot-2 target seen is sub_82C27620 ([[D+12]+24],
 // 0 when [D+12] is 0); any other target is not followed (0, fail closed). A model is recognised by its OWN vtable slot 2 == sub_82BD3AB8 (the dispatch the game makes), not by one vtable address.
-inline constexpr uint32_t kCountGetter = 0x82BD3AB8, kDelegateOff = 220, kDataCountGetter = 0x82B10488;  // k14:0x82C27620
+inline constexpr uint32_t kCountGetter = 0x82ABB658, kDelegateOff = 220, kDataCountGetter = 0x82B10488;  // k14:0x82C27620  // WWE '13: k14:0x82BD3AB8 -> 0x82ABB658 (addr_map exact)
 inline std::atomic<uint64_t> g_delegate_unreadable{0};   // S108 GAVF: the delegate reads of GameNodeCountW ([m+220], [d]) that failed
 template <class ReadWordFn>
 inline uint32_t GameNodeCountW(ReadWordFn rw, uint32_t model) {
