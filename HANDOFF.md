@@ -46,9 +46,13 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
 - test5 on the Flip 2: Backstage Brawl + matches after it no longer crash (both renderers); multi-wrestler shadows option works
   (6-man: 58-60 fps with the 2K14 renderer, 30-34 without). Heap 11 free KB: 5847 at boot, 3126-3255 after a Backstage Brawl,
   then 2962, 2864, 2864: something stays. "heap 11 holders" lists (heap_diag.cpp, at each relayout) name it.
-- 30-man Rumble hung loading: random entrant 196's model /EMD/00019600 is not in the files; the loader (sub_82B1F160) queues a
-  0-byte read that never ends. test6 (NOT device-tested yet): another model stands in (sub_82B398A0, "[wwe13-file]" in the
-  log) and other 0-byte reads get 2 KB of zeros. Open: why 196 is offered at all (mod / DLC gone? the save?).
+- test6 on the Flip 2: 30-man Rumble (hung loading in test5) runs, 2 x 5 min, 58-60 fps. A random entrant's model file was
+  missing (/EMD/00019600 = the 2K14 mod's King Kong Bundy); the loader (sub_82B1F160) queued a 0-byte read that never ends.
+  Another model stands in now (sub_82B398A0, "[wwe13-file]" in the log).
+- Why such entrants exist: the test APKs were public builds (no EXTRAS = no mods), the save still lists the mod's wrestlers.
+  AJ Lee's bald model in Create-a-Moveset is the same (mod wrestler 298). Test the owner's modded setup with EXTRAS=1 builds.
+- What stays in heap 11 is Havok's memory pool (sub_82EDCBB0 / sub_82EDB4D0): +2.6 MB after a Backstage Brawl, then +292 and
+  +98 KB. It keeps its high-water mark; not treated as a leak. If it ever fills up, Heap11Fallback takes over.
 - Heap 11: our GrowHeaps took 3 MB of the game's 8 MB (for heap 43). Backstage Brawl and the next match filled the 5 MB left;
   Havok's file loader (sub_83094140) wrote through null. Heap 11 is whole again (heap 54 gives the 3 MB) and Heap11Fallback
   (heap_diag.cpp) takes a block from heap 54 when heap 11 is full ("heap 11 full" in the log). Whether something also leaks in
