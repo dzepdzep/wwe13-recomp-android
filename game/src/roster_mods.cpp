@@ -243,6 +243,31 @@ void EnsureProfile(uint8_t* base, const NewRecord& r) {
                 PPC_LOAD_U16(dst + 0x246), PPC_LOAD_U16(dst + 0x248));
 }
 
+// Profile byte 0x260: 0 a man, 1 a woman (script function GetSex, sub_826D3228; sub_829F6068). The 2K14 importer starts
+// every new wrestler as a copy of Del Rio, so AJ Lee, Aksana and Miss Elizabeth were men to the game (a bald man in
+// Create-a-Moveset, Flip 2, 2026-12-25). roster.txt has no field for it: the women 2K14 can bring are known by name.
+void EnsureSex(uint8_t* base, const NewRecord& r) {
+  static const char* const kWomen[] = {"AJ LEE", "AKSANA", "ALICIA FOX", "CAMERON", "KAITLYN", "LAYLA", "LITA",
+                                       "MISS ELIZABETH", "NAOMI", "NATALYA", "STEPHANIE MCMAHON", "SUMMER RAE",
+                                       "TAMINA", "TAMINA SNUKA", "TRISH STRATUS", "VICKIE GUERRERO"};
+  std::string name = r.name;
+  for (char& ch : name) if (ch >= 'a' && ch <= 'z') ch = char(ch - 32);
+  if (std::none_of(std::begin(kWomen), std::end(kWomen), [&](const char* w) { return name == w; })) return;
+  const uint32_t dst = ProfileAddr(base, r.id), src = ProfileAddr(base, r.from);
+  if (!dst || !src || PPC_LOAD_U8(src + 0x260) != 0 || PPC_LOAD_U8(dst + 0x260) != 0) return;
+  if (PPC_LOAD_U16(dst + 0x240) == 0 && PPC_LOAD_U16(dst + 0x244) == 0) return;  // (profile not filled yet)
+  // (only when the byte is what it should be: 0 or 1 in every original superstar's profile, some of them 1)
+  int women = 0;
+  for (uint32_t id = 100; id < 500; ++id) {
+    const uint8_t v = PPC_LOAD_U8(ProfileAddr(base, id) + 0x260);
+    if (v > 1) return;
+    women += v;
+  }
+  if (women < 3) return;
+  PPC_STORE_U8(dst + 0x260, 1);
+  REXLOG_INFO("[wwe13-roster] profile {} ({}): a woman ({} others in the game)", r.id, r.name, women);
+}
+
 // Runtime record = the chEtc DAT record without its 4-byte header (u16 fields big-endian): 0x34 id, 0x36 full name
 // (68), 0x7a full name (92), 0xd6 short name (38), 0xfc type, 0xfe-0x105 DSBD ids, 0x106 id, 0x10a grid sort key,
 // 0x10c id.
@@ -268,7 +293,7 @@ void EnsureRecords(uint8_t* base) {
   for (const NewRecord& r : g_new_records) {
     const uint32_t dst = RecordAddr(base, r.id), src = RecordAddr(base, r.from);
     if (!dst || !src) continue;
-    if (PPC_LOAD_U8(src + 0x36) != 0) EnsureProfile(base, r);
+    if (PPC_LOAD_U8(src + 0x36) != 0) EnsureProfile(base, r), EnsureSex(base, r);
     if (PPC_LOAD_U16(dst + 0x34) == r.id && PPC_LOAD_U8(dst + 0x36) != 0) {  // (already there)
       // A record a save made with an older mod build: a byte roster.txt sets (attributes, brand at 0x1c-0x1f) that
       // still equals the copied wrestler's value gets the mod's value (all ported stars showed Del Rio's SmackDown).

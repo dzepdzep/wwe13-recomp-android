@@ -51,6 +51,12 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   Another model stands in now (sub_82B398A0, "[wwe13-file]" in the log).
 - Why such entrants exist: the test APKs were public builds (no EXTRAS = no mods), the save still lists the mod's wrestlers.
   AJ Lee's bald model in Create-a-Moveset is the same (mod wrestler 298). Test the owner's modded setup with EXTRAS=1 builds.
+- test7 (EXTRAS=1 build, mods on): mod wrestlers right in matches, no missing models. One of two Rumbles crashed (read of guest
+  0x00000AE8 in sub_826D3228 = script function GetSex; the slot was empty). script_empty_slot.cpp gives 160 script functions the
+  game's own "nobody there" answer ("[wwe13-script]" in the log). Not tied to mods. NOT device-tested yet.
+- Mod Divas were men to the game (profile byte 0x260 copied from Del Rio): roster_mods.cpp EnsureSex sets it for the 2K14
+  women by name. Whether this fixes AJ Lee's bald model in Create-a-Moveset is NOT confirmed yet. The missing-model reason noted
+  above was wrong for her: it also happens with the mod loaded and no file missing.
 - What stays in heap 11 is Havok's memory pool (sub_82EDCBB0 / sub_82EDB4D0): +2.6 MB after a Backstage Brawl, then +292 and
   +98 KB. It keeps its high-water mark; not treated as a leak. If it ever fills up, Heap11Fallback takes over.
 - Heap 11: our GrowHeaps took 3 MB of the game's 8 MB (for heap 43). Backstage Brawl and the next match filled the 5 MB left;

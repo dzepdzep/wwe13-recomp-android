@@ -91,6 +91,7 @@ set(WWE13_SOURCES
   src/kickout.cpp
   src/dof_option.cpp
   src/ring_shadows.cpp
+  src/script_empty_slot.cpp
   src/d3d_layer_glue.cpp
   src/tiling_hooks.cpp
   src/perf_hint.cpp)
