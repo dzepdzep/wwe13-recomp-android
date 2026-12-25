@@ -343,7 +343,7 @@ bool g_watch_done = false;
 void RecordBlock(uint8_t* base, uint32_t got, uint32_t units, uint32_t lr, uint32_t sp) {
   if (got < 16) return;
   const uint8_t heap = PPC_LOAD_U32(got - 4) & 0xff;
-  if (heap != 43 && heap != 54 && heap != 12) return;
+  if (heap != 43 && heap != 54 && heap != 12 && heap != 11) return;
   Took t{units, {lr, 0, 0, 0}};
   for (int k = 1; k < 4 && sp; ++k) {
     sp = PPC_LOAD_U32(sp);
@@ -609,7 +609,7 @@ uint32_t wwe13_heap_start(uint8_t* base, uint32_t heap) {
 extern "C" PPC_FUNC(__imp__sub_82B17218);
 extern "C" PPC_FUNC(sub_82B17218) {
   if (ctx.r3.u32 >= 16 && ((PPC_LOAD_U32(ctx.r3.u32 - 4) & 0xff) == 43 || (PPC_LOAD_U32(ctx.r3.u32 - 4) & 0xff) == 54 ||
-                            (PPC_LOAD_U32(ctx.r3.u32 - 4) & 0xff) == 12)) {
+                            (PPC_LOAD_U32(ctx.r3.u32 - 4) & 0xff) == 12 || (PPC_LOAD_U32(ctx.r3.u32 - 4) & 0xff) == 11)) {
     std::lock_guard<std::mutex> lk(g_took_mu);
     g_took.erase(ctx.r3.u32);
   }
@@ -1025,12 +1025,13 @@ extern "C" PPC_FUNC(sub_82B16C98) {
 
 // sub_82B1EEC8(size, heap): the pac loader's buffer for a file it reads whole (2 KB-rounded). In Create-an-Entrance
 // a read asked for 0 bytes; the pac cache (sub_82B3CBA0) then retried "allocate 0 bytes" forever and the game hung
-// on the loading screen. A 0-byte read gets one 2 KB sector. WWE13_ZERO_READ_FIX=0: off.
+// on the loading screen. The 30-man Royal Rumble hung the same way on a random entrant whose model file is not there
+// (/EMD/00019600, Flip 2, 2026-12-25; that case is caught earlier, sub_82B398A0 below). A 0-byte read gets one 2 KB
+// sector of zeros. WWE13_ZERO_READ_FIX=0: off (only logged).
 extern "C" PPC_FUNC(__imp__sub_82B1EEC8);
 extern "C" PPC_FUNC(sub_82B1EEC8) {
-  // (diagnostic, off by default: the 0-byte read came from a save holding creations made with the mod's superstars
-  // while the mod was off - with a fresh save the editor loads. Logging only unless WWE13_ZERO_READ_FIX=1.)
-  static const bool on = [] { const char* e = std::getenv("WWE13_ZERO_READ_FIX"); return e && *e == '1'; }();
+  static const bool on = [] { const char* e = std::getenv("WWE13_ZERO_READ_FIX"); return !e || *e != '0'; }();
+  const bool empty = ctx.r3.u32 == 0;
   if (ctx.r3.u32 == 0) {
     static int logged = 0;
     if (logged++ < 20) {
@@ -1058,6 +1059,91 @@ extern "C" PPC_FUNC(sub_82B1EEC8) {
     if (on) ctx.r3.u64 = 2048;
   }
   __imp__sub_82B1EEC8(ctx, base);
+  if (empty && on && ctx.r3.u32)
+    for (uint32_t k = 0; k < 2048; k += 4) PPC_STORE_U32(ctx.r3.u32 + k, 0);
+}
+
+// sub_82B398A0(directory, path, out): looks a file up in the pac directory; 0 and an all-zero record when it is not
+// there. The loader (sub_82B1F160, lr 0x82B1F190) does not test the answer: it queues a 0-byte read, which never ends.
+// A superstar's model is /EMD/<number, 6 digits><attire * 10 + variant, 2 digits>; when the loader asks for one that is
+// not there (a superstar of a mod or DLC pack that is gone), it gets the same superstar's other attires, else the
+// nearest superstar that has this file. The "is it there" checks (other callers) still get the true answer.
+// WWE13_MODEL_STANDIN=0: off.
+extern "C" PPC_FUNC(__imp__sub_82B398A0);
+extern "C" PPC_FUNC(sub_82B398A0) {
+  const PPCContext in = ctx;
+  __imp__sub_82B398A0(ctx, base);
+  if (ctx.r3.u32 != 0 || uint32_t(in.lr) != 0x82B1F190u) return;
+  static const bool on = [] { const char* e = std::getenv("WWE13_MODEL_STANDIN"); return !e || *e != '0'; }();
+  char path[17] = {};
+  for (uint32_t k = 0; k < 16; ++k) if (!(path[k] = char(PPC_LOAD_U8(in.r4.u32 + k)))) break;
+  if (std::strncmp(path, "/EMD/", 5) != 0) {
+    static std::atomic<int> logged{0};
+    if (logged++ < 40) REXLOG_WARN("[wwe13-file] {} is not in the game's files", path);
+    return;
+  }
+  uint32_t code = 0;
+  for (int k = 5; k < 13; ++k) {
+    if (path[k] < '0' || path[k] > '9') return;
+    code = code * 10 + uint32_t(path[k] - '0');
+  }
+  if (!on || path[13]) return;
+  const uint32_t number = code / 100, variant = code % 100;
+  const auto try_file = [&](uint32_t n, uint32_t v) {
+    PPCContext c = in;
+    c.r1.u64 = in.r1.u32 - 160;  // (a frame of our own: the path at +112)
+    const uint32_t at = c.r1.u32 + 112;
+    PPC_STORE_U32(c.r1.u32, in.r1.u32);
+    const std::string p = fmt::format("/EMD/{:06}{:02}", n, v);
+    for (uint32_t k = 0; k <= p.size(); ++k) PPC_STORE_U8(at + k, uint8_t(p.c_str()[k]));
+    c.r4.u64 = at;
+    __imp__sub_82B398A0(c, base);
+    if (!c.r3.u32) return false;
+    static std::atomic<int> logged{0};
+    if (logged++ < 40) REXLOG_WARN("[wwe13-file] model {} is not in the game's files: {} stands in", path, p);
+    ctx.r3.u64 = c.r3.u64;
+    return true;
+  };
+  for (uint32_t v = 0; v < 100; v += 10)  // (the attires' tens, same variant)
+    if (v + variant % 10 != variant && try_file(number, v + variant % 10)) return;
+  if (number >= 100 && number < 500)
+    for (uint32_t d = 1; d < 400; ++d) {
+      if (number >= 100 + d && (try_file(number - d, variant) || try_file(number - d, variant % 10))) return;
+      if (number + d < 500 && (try_file(number + d, variant) || try_file(number + d, variant % 10))) return;
+    }
+  REXLOG_ERROR("[wwe13-file] model {} is not in the game's files and nothing can stand in", path);
+}
+
+// Who holds heap 11, by calling chain, most bytes first (it had 2.6 MB less free after a Backstage Brawl and did not get
+// it back; Flip 2, 2026-12-25). Two of these lists, a match apart, name what stays.
+void LogHeap11Holders(uint8_t* base) {
+  const uint32_t t = PPC_LOAD_U32(kHeapTable);
+  const uint32_t s = t ? PPC_LOAD_U32(t + 11 * 36) : 0, e = t ? PPC_LOAD_U32(t + 11 * 36 + 4) : 0;
+  std::map<std::string, std::pair<uint32_t, uint64_t>> by;  // chain -> blocks, bytes
+  uint64_t total = 0;
+  {
+    std::lock_guard<std::mutex> lk(g_took_mu);
+    // (the block chain itself: [0] low 28 bits = next block's index, [8] = 0 for a block in use)
+    const uint32_t units = s && e > s ? (e - s) >> 4 : 0;
+    for (uint32_t idx = 1, steps = 0; idx < units && steps < units; ++steps) {
+      const uint32_t b = s + idx * 16, next = PPC_LOAD_U32(b) & 0x0FFFFFFF;
+      if (next <= idx || next > units) break;
+      if (PPC_LOAD_U32(b + 8) == 0) {
+        auto it = g_took.lower_bound(b + 16);
+        std::string who = "(no record)";
+        if (it != g_took.end() && it->first < s + next * 16)
+          who = fmt::format("{:08X} < {:08X} < {:08X} < {:08X}", it->second.lr[0], it->second.lr[1], it->second.lr[2], it->second.lr[3]);
+        auto& r = by[who];
+        ++r.first, r.second += (next - idx) * 16ull, total += (next - idx) * 16ull;
+      }
+      idx = next;
+    }
+  }
+  std::vector<std::pair<std::string, std::pair<uint32_t, uint64_t>>> v(by.begin(), by.end());
+  std::sort(v.begin(), v.end(), [](auto& x, auto& y) { return x.second.second > y.second.second; });
+  REXLOG_INFO("[wwe13-heap] heap 11 holders: {} KB in use", total >> 10);
+  for (size_t i = 0; i < v.size() && i < 12; ++i)
+    REXLOG_INFO("[wwe13-heap]   heap 11: {} KB in {} blocks by {}", v[i].second.second >> 10, v[i].second.first, v[i].first);
 }
 
 // sub_82B17988(first heap, layout, layouts, ...): lays heaps out again for a mode (a match lays heaps 28-43 out from
@@ -1094,4 +1180,5 @@ extern "C" PPC_FUNC(sub_82B17988) {
   }
   __imp__sub_82B17988(ctx, base);
   LogHeaps(base, "after relayout");
+  LogHeap11Holders(base);
 }

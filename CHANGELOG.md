@@ -10,6 +10,8 @@ launcher's UPDATES page or install the new APK over the old one; your game files
   are shown under their file name.
 - **Crash fix:** Backstage Brawl, and the match after it, could crash: one of the game's memory areas had been made too
   small. It has its full size again, and spare memory is used if it still fills up.
+- **Freeze fix:** the 30-man Royal Rumble could stay on the loading screen forever when a random entrant's model file was
+  missing. Another model stands in for it now.
 - **GRAPHICS → Crowd:** full, three quarters, half or a quarter of the crowd.
 - **GRAPHICS → Ring shadows with 3 or more wrestlers** (off by default): the original game draws wrestler shadows on the
   ring only with two wrestlers; this adds them for 3 to 6.

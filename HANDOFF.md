@@ -42,7 +42,13 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
 11. CPU-written vertex buffers (cloth, anything rewritten in place): 2K14's reader re-reads a buffer only when told. Port the vertex /
     index buffer unlock report: `game/k14rdr/src/vb_unlock_report_w13.h`. Without it the Undertaker's cloth coat was invisible.
 
-## NOTES 2026-12-25 (Flip 2 test of the crowd build; fixes built, NOT device-tested yet)
+## NOTES 2026-12-25 (Flip 2 tests of the crowd build)
+- test5 on the Flip 2: Backstage Brawl + matches after it no longer crash (both renderers); multi-wrestler shadows option works
+  (6-man: 58-60 fps with the 2K14 renderer, 30-34 without). Heap 11 free KB: 5847 at boot, 3126-3255 after a Backstage Brawl,
+  then 2962, 2864, 2864: something stays. "heap 11 holders" lists (heap_diag.cpp, at each relayout) name it.
+- 30-man Rumble hung loading: random entrant 196's model /EMD/00019600 is not in the files; the loader (sub_82B1F160) queues a
+  0-byte read that never ends. test6 (NOT device-tested yet): another model stands in (sub_82B398A0, "[wwe13-file]" in the
+  log) and other 0-byte reads get 2 KB of zeros. Open: why 196 is offered at all (mod / DLC gone? the save?).
 - Heap 11: our GrowHeaps took 3 MB of the game's 8 MB (for heap 43). Backstage Brawl and the next match filled the 5 MB left;
   Havok's file loader (sub_83094140) wrote through null. Heap 11 is whole again (heap 54 gives the 3 MB) and Heap11Fallback
   (heap_diag.cpp) takes a block from heap 54 when heap 11 is full ("heap 11 full" in the log). Whether something also leaks in
