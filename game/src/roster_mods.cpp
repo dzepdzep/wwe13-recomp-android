@@ -243,10 +243,12 @@ void EnsureProfile(uint8_t* base, const NewRecord& r) {
                 PPC_LOAD_U16(dst + 0x246), PPC_LOAD_U16(dst + 0x248));
 }
 
-// Profile byte 0x260: 0 a man, 1 a woman (script function GetSex, sub_826D3228; sub_829F6068). The 2K14 importer starts
+// Profile byte 0x264: 0 a man, 1 a woman (script function GetSex, sub_826D3228; sub_829F6068: byte 608 of the game's
+// pointer, which sub_82721588 sets 4 bytes into the profile). The 2K14 importer starts
 // every new wrestler as a copy of Del Rio, so AJ Lee, Aksana and Miss Elizabeth were men to the game (a bald man in
 // Create-a-Moveset, Flip 2, 2026-12-25). roster.txt has no field for it: the women 2K14 can bring are known by name.
 void EnsureSex(uint8_t* base, const NewRecord& r) {
+  constexpr uint32_t kSex = 0x264;
   static const char* const kWomen[] = {"AJ LEE", "AKSANA", "ALICIA FOX", "CAMERON", "KAITLYN", "LAYLA", "LITA",
                                        "MISS ELIZABETH", "NAOMI", "NATALYA", "STEPHANIE MCMAHON", "SUMMER RAE",
                                        "TAMINA", "TAMINA SNUKA", "TRISH STRATUS", "VICKIE GUERRERO"};
@@ -254,17 +256,22 @@ void EnsureSex(uint8_t* base, const NewRecord& r) {
   for (char& ch : name) if (ch >= 'a' && ch <= 'z') ch = char(ch - 32);
   if (std::none_of(std::begin(kWomen), std::end(kWomen), [&](const char* w) { return name == w; })) return;
   const uint32_t dst = ProfileAddr(base, r.id), src = ProfileAddr(base, r.from);
-  if (!dst || !src || PPC_LOAD_U8(src + 0x260) != 0 || PPC_LOAD_U8(dst + 0x260) != 0) return;
+  if (!dst || !src || PPC_LOAD_U8(src + kSex) != 0 || PPC_LOAD_U8(dst + kSex) != 0) return;
   if (PPC_LOAD_U16(dst + 0x240) == 0 && PPC_LOAD_U16(dst + 0x244) == 0) return;  // (profile not filled yet)
   // (only when the byte is what it should be: 0 or 1 in every original superstar's profile, some of them 1)
   int women = 0;
   for (uint32_t id = 100; id < 500; ++id) {
-    const uint8_t v = PPC_LOAD_U8(ProfileAddr(base, id) + 0x260);
-    if (v > 1) return;
+    const uint8_t v = PPC_LOAD_U8(ProfileAddr(base, id) + kSex);
+    if (v > 1) women = -1000;
     women += v;
   }
-  if (women < 3) return;
-  PPC_STORE_U8(dst + 0x260, 1);
+  if (women < 3) {
+    static bool said = false;
+    if (!said) REXLOG_WARN("[wwe13-roster] profile byte 0x{:x} is not a sex ({}): left alone", kSex, women);
+    said = true;
+    return;
+  }
+  PPC_STORE_U8(dst + kSex, 1);
   REXLOG_INFO("[wwe13-roster] profile {} ({}): a woman ({} others in the game)", r.id, r.name, women);
 }
 

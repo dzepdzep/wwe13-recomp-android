@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdint>
+#include <chrono>
 #include <cstdlib>
 #include <string>
 #include <fmt/format.h>
@@ -139,6 +140,37 @@ namespace {
 void Failed(PPCContext& ctx, uint8_t* base, uint32_t bytes, uint64_t lr, const char* fn) {
   static uint32_t seen[64] = {};  // (each failing size once: the game retries the motion loads)
   static int nseen = 0;
+  {  // A size that keeps failing (a Rumble's next entrant never came, 2026-12-25): logged again after 10 s, 20 s, ...
+    struct Stuck { uint32_t bytes, lr, n; std::chrono::steady_clock::time_point first, last, said; };
+    static std::mutex mu;
+    static std::vector<Stuck> all;
+    const auto now = std::chrono::steady_clock::now();
+    bool say = false;
+    double secs = 0;
+    uint32_t n = 0;
+    {
+      std::lock_guard<std::mutex> lk(mu);
+      std::erase_if(all, [&](const Stuck& k) { return now - k.last > std::chrono::seconds(3); });
+      auto it = std::find_if(all.begin(), all.end(), [&](const Stuck& k) { return k.bytes == bytes && k.lr == uint32_t(lr); });
+      if (it == all.end()) {
+        all.push_back({bytes, uint32_t(lr), 1, now, now, now});
+      } else {
+        it->last = now, ++it->n;
+        if (now - it->said >= std::chrono::seconds(10)) {
+          it->said = now, say = true, n = it->n;
+          secs = std::chrono::duration<double>(now - it->first).count();
+        }
+      }
+    }
+    static std::atomic<int> logged{0};
+    if (say && logged++ < 60) {
+      PPCContext c = ctx;
+      __imp__sub_82B16960(c, base);
+      REXLOG_WARN("[wwe13-stuck] {} bytes keep failing in heap {} (caller 0x{:08X}): {} times in {:.0f} s", bytes, c.r3.u32,
+                  uint32_t(lr), n, secs);
+      LogHeaps(base, "while a load is stuck");
+    }
+  }
   for (int i = 0; i < nseen; ++i) {
     if (seen[i] == bytes) return;
   }

@@ -54,9 +54,13 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
 - test7 (EXTRAS=1 build, mods on): mod wrestlers right in matches, no missing models. One of two Rumbles crashed (read of guest
   0x00000AE8 in sub_826D3228 = script function GetSex; the slot was empty). script_empty_slot.cpp gives 160 script functions the
   game's own "nobody there" answer ("[wwe13-script]" in the log). Not tied to mods. NOT device-tested yet.
-- Mod Divas were men to the game (profile byte 0x260 copied from Del Rio): roster_mods.cpp EnsureSex sets it for the 2K14
-  women by name. Whether this fixes AJ Lee's bald model in Create-a-Moveset is NOT confirmed yet. The missing-model reason noted
+- Mod Divas were men to the game (profile byte 0x264 copied from Del Rio; test8 looked at 0x260 and did
+  nothing): roster_mods.cpp EnsureSex sets it for the 2K14 women by name. Create-a-Moveset picks its mannequin by sex (Eve: female). Whether this fixes AJ Lee's bald model in Create-a-Moveset is NOT confirmed yet. The missing-model reason noted
   above was wrong for her: it also happens with the mod loaded and no file missing.
+- test8, both mods on: a 30-man Rumble stood still with one wrestler in the ring for 8 min, no next entrant (OPEN; no
+  "[wwe13-script]" lines, so not the new script hooks answering). heap_diag.cpp now logs "[wwe13-stuck]" for a load that keeps failing.
+  Owner: with mods on the moves look weird or stand still. Not seen with Austin vs The Rock in 4 mod setups; mod wrestlers' own
+  moves not checked yet (OPEN).
 - What stays in heap 11 is Havok's memory pool (sub_82EDCBB0 / sub_82EDB4D0): +2.6 MB after a Backstage Brawl, then +292 and
   +98 KB. It keeps its high-water mark; not treated as a leak. If it ever fills up, Heap11Fallback takes over.
 - Heap 11: our GrowHeaps took 3 MB of the game's 8 MB (for heap 43). Backstage Brawl and the next match filled the 5 MB left;
