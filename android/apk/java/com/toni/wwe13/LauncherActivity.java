@@ -58,6 +58,7 @@ public class LauncherActivity extends Activity {
     private static final int REQ_SYNC_OPEN = 7;
 
     private static final String[] RES_LABELS = {"480p (fastest)", "576p", "720p (original)", "1080p", "1440p (sharpest)"};
+    private static final String[] CROWD_LABELS = {"Full", "Three quarters", "Half (faster)", "Quarter (fastest)"};
     private static final String[] FPS_LABELS = {"60 FPS, entrances at 30 (like the original)", "60 FPS everywhere (recommended)", "Lock matches to 30 FPS (cooler, longer battery)"};
     private static final String BUNDLED_DRIVER = "Turnip_T30";
     private static final int REQ_DRIVER = 8;
@@ -280,6 +281,8 @@ public class LauncherActivity extends Activity {
                 c -> prefs.edit().putBoolean("aa_faster", c).apply()));
         settings.addView(checkbox("Depth of field (background blur; off = a sharper picture)", prefs.getBoolean("depth_of_field", true),
                 c -> prefs.edit().putBoolean("depth_of_field", c).apply()));
+        settings.addView(spinnerRow("Crowd", CROWD_LABELS, prefs.getInt("crowd_density", 0),
+                i -> prefs.edit().putInt("crowd_density", i).apply()));
         settings.addView(checkbox("Stretch the picture to fill the screen", prefs.getBoolean("stretch", false),
                 c -> prefs.edit().putBoolean("stretch", c).apply()));
         settings.addView(checkbox("Show an FPS counter in the game", prefs.getBoolean("show_fps", false),
@@ -652,6 +655,8 @@ public class LauncherActivity extends Activity {
             if (res == 4) opts.append("--resolution_scale=2\n");
             if (prefs.getBoolean("stretch", false)) opts.append("--present_letterbox=false\n");
             if (!prefs.getBoolean("depth_of_field", true)) opts.append("--gpu_depth_of_field=false\n");
+            int crowd = Math.max(0, Math.min(3, prefs.getInt("crowd_density", 0)));
+            if (crowd > 0) opts.append("--gpu_crowd_density=").append(new int[] {100, 75, 50, 25}[crowd]).append('\n');
             if (Features.K14 && !prefs.getBoolean("vintage_look", true)) opts.append("--wwe2k14_film_grain=false\n");
             write(new File(root, "launch_options.txt"), opts.toString());
 

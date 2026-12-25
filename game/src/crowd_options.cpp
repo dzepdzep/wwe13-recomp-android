@@ -16,6 +16,11 @@
 // as instances of that draw (gpu_scene_crowd_batch): one host draw per group instead of one per member, and the game's
 // display list is shorter. The SDK stands down on its own when a list is replayed twice (scene_crowd_blocked).
 // Off with the 2K14 renderer (owner mode): see CrowdBatch below.
+//
+// Crowd density (--gpu_crowd_density 100 / 75 / 50 / 25; launcher GRAPHICS -> "Crowd"; GitHub issue 18): inside the block
+// draw and the card loop, some members are left out: their world matrix (c76-c78) and their op-15 draw are not recorded.
+// Which ones is fixed by the member's place in its mesh group (the k-th member of a group, the same every frame), so the
+// stands do not flicker; the first member of each group is always kept. Both renderers draw what the game recorded.
 
 #include <cstdlib>
 #include <cstring>
@@ -23,6 +28,9 @@
 #include <vector>
 
 #include <rex/cvar.h>
+
+REXCVAR_DEFINE_INT32(gpu_crowd_density, 100, "WWE13",
+                     "Percent of the stands crowd drawn: 100 (all), 75, 50 or 25. Fewer people = less GPU and CPU work");
 #include <rex/logging.h>
 #include <rex/ppc/context.h>
 #include "rex_compat.h"
@@ -79,11 +87,41 @@ struct CrowdRecord {
   }
 };
 thread_local CrowdRecord t_crowd;
+
+// Density: which members of a mesh group are dropped (k = the member's index in its group, 0 = the group's first).
+uint32_t CrowdDensity() {
+  static const uint32_t d = [] {
+    int32_t v = REXCVAR_GET(gpu_crowd_density);
+    v = v >= 100 ? 100 : v >= 75 ? 75 : v >= 50 ? 50 : 25;
+    if (v != 100) REXLOG_INFO("[wwe13-crowd] density {}%", v);
+    return uint32_t(v);
+  }();
+  return d;
+}
+bool DropMember(uint32_t k) {
+  switch (CrowdDensity()) {
+    case 75: return k % 4 == 3;
+    case 50: return k % 2 == 1;
+    case 25: return k % 4 != 0;
+    default: return false;
+  }
+}
+struct CrowdThin {
+  uint32_t depth = 0;      // inside the block draw / card loop
+  uint32_t member = 0;     // index of the next member in the current mesh group
+  bool drop_draw = false;  // the member whose matrix was just dropped: its draw goes too
+};
+thread_local CrowdThin t_thin;
+struct ThinScope {
+  ThinScope() { ++t_thin.depth; t_thin.member = 0; t_thin.drop_draw = false; }
+  ~ThinScope() { --t_thin.depth; t_thin.drop_draw = false; }
+};
 }  // namespace
 
 extern "C" PPC_FUNC(__imp__sub_8249E108);
 extern "C" PPC_FUNC(sub_8249E108) {
   if (CrowdHidden()) return;
+  ThinScope thin;
   static bool said = false;
   if (!said) {
     said = true;
@@ -105,12 +143,19 @@ extern "C" PPC_FUNC(sub_8249E108) {
 extern "C" PPC_FUNC(__imp__sub_82AA0998);
 extern "C" PPC_FUNC(sub_82AA0998) {
   if (t_crowd.in_block) t_crowd.Flush();
+  t_thin.member = 0;
   __imp__sub_82AA0998(ctx, base);
 }
 
 // Record "set VS float constants" (r4 first register, r5 data, r6 count of vec4s).
 extern "C" PPC_FUNC(__imp__sub_82AA2240);
 extern "C" PPC_FUNC(sub_82AA2240) {
+  if (t_thin.depth && ctx.r4.u32 == 76 && ctx.r6.u32 == 3 && CrowdDensity() != 100) {
+    if (DropMember(t_thin.member++)) {
+      t_thin.drop_draw = true;
+      return;
+    }
+  }
   if (t_crowd.in_block && ctx.r4.u32 == 76 && ctx.r6.u32 == 3) {
     uint32_t m[12];
     for (uint32_t i = 0; i < 12; ++i) m[i] = PPC_LOAD_U32(ctx.r5.u32 + 4 * i);
@@ -135,6 +180,10 @@ void wwe13_origin_tag_close(uint8_t* base, uint64_t token);
 // Record a draw: a collected member's draw is not recorded.
 extern "C" PPC_FUNC(__imp__sub_82AA0B28);
 extern "C" PPC_FUNC(sub_82AA0B28) {
+  if (t_thin.depth && t_thin.drop_draw) {
+    t_thin.drop_draw = false;
+    return;
+  }
   if (t_crowd.in_block && t_crowd.skip_draw) {
     t_crowd.skip_draw = false;
     return;
@@ -151,6 +200,7 @@ extern "C" PPC_FUNC(sub_82AA0B28) {
 extern "C" PPC_FUNC(__imp__sub_82499190);
 extern "C" PPC_FUNC(sub_82499190) {
   if (CrowdHidden()) return;
+  ThinScope thin;
   if (CrowdBatch() && !wwe13_crowd_blocked() && !t_crowd.in_block) {  // the card loop: the same per-member pattern
     t_crowd.in_block = true;
     t_crowd.have_first = false;
