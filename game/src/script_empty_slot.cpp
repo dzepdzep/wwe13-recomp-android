@@ -7,8 +7,12 @@
 // the pointer on to code that tests it, or where that is not clear, are not in the list.
 // WWE13_SCRIPT_SLOT_CHECK=0: off.
 #include <atomic>
+#include <bit>
+#include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <string>
 
 #include <rex/logging.h>
 #include <rex/ppc/context.h>
@@ -23,9 +27,49 @@ extern "C" PPC_FUNC(sub_82B2EFB0);  // lua_pushnumber
 namespace {
 enum Answer { kNone, kBool, kInt, kNum, kPos };  // (results: none, false, 0, 0.0, three 0.0)
 
+// Who is in the match and what they do, every 10 s (mods on, or WWE13_SLOT_LOG=1), read on the thread the scripts run
+// on: a 30-man Rumble stood still after a mod wrestler was loaded (2026-12-25), and moves were reported to freeze.
+// Fields as the script functions read them: act number and variant (+28 ->), frame (+224) of length (+40), position
+// (+96), place (+160), out (+501), target (+2400, its slot at +1156), profile (+2792).
+void LogSlots(uint8_t* base) {
+  static const bool on = [] {
+    const char* e = std::getenv("WWE13_SLOT_LOG");
+    if (e && *e) return *e != '0';
+    const char* m = std::getenv("REX_MOD_OVERLAYS");
+    return m && *m;
+  }();
+  if (!on) return;
+  static std::atomic<int64_t> next{0};
+  const int64_t now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+  int64_t due = next.load();
+  if (now < due || !next.compare_exchange_strong(due, now + 10)) return;
+  static int lines = 0;
+  if (lines++ >= 720) return;  // (two hours)
+  struct Was { uint32_t who, act; float x, z; int64_t since; };
+  static Was was[9] = {};
+  std::string s;
+  for (uint32_t i = 0; i < 9; ++i) {
+    const uint32_t w = PPC_LOAD_U32(0x83408DC0u + i * 4);
+    if (!w) { was[i].who = 0; continue; }
+    const auto num = [&](uint32_t off) { return std::bit_cast<float>(uint32_t(PPC_LOAD_U32(w + off))); };
+    const uint32_t a = PPC_LOAD_U32(w + 28), profile = PPC_LOAD_U32(w + 2792), target = PPC_LOAD_U32(w + 2400);
+    const uint32_t act = a ? PPC_LOAD_U32(a) : 0;
+    const uint32_t first = 0x83518034u;  // (sub_82721588: superstar n's profile, 1176 bytes each)
+    const int id = profile >= first && profile < first + 500 * 1176 ? int((profile - first) / 1176) : -1;
+    const float x = num(96), z = num(104);
+    Was& p = was[i];
+    if (p.who != w || p.act != act || std::fabs(p.x - x) > 1.0f || std::fabs(p.z - z) > 1.0f) p = {w, act, x, z, now};
+    s += fmt::format(" | {}: superstar {} act {}/{} frame {:.0f}/{} at {:.0f},{:.0f},{:.0f} place {}{} target {} still {} s", i, id,
+                     act >> 16, act & 0xFFFF, num(224), PPC_LOAD_U32(w + 40), x, num(100), z, PPC_LOAD_U8(w + 160),
+                     PPC_LOAD_U8(w + 501) ? " OUT" : "", target ? int(PPC_LOAD_U32(target + 1156)) : -1, now - p.since);
+  }
+  if (!s.empty()) REXLOG_INFO("[wwe13-slots]{}", s);
+}
+
 // true: the slot is empty and the script has its answer
 bool AnswerEmptySlot(PPCContext& ctx, uint8_t* base, uint32_t argument, Answer answer, uint32_t fn, const char* name) {
   static const bool on = [] { const char* e = std::getenv("WWE13_SCRIPT_SLOT_CHECK"); return !e || *e != '0'; }();
+  LogSlots(base);
   if (!on) return false;
   const uint32_t lua = ctx.r3.u32;
   PPCContext c = ctx;

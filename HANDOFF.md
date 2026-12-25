@@ -58,7 +58,8 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   nothing): roster_mods.cpp EnsureSex sets it for the 2K14 women by name. Create-a-Moveset picks its mannequin by sex (Eve: female). Whether this fixes AJ Lee's bald model in Create-a-Moveset is NOT confirmed yet. The missing-model reason noted
   above was wrong for her: it also happens with the mod loaded and no file missing.
 - test8, both mods on: a 30-man Rumble stood still with one wrestler in the ring for 8 min, no next entrant (OPEN; no
-  "[wwe13-script]" lines, so not the new script hooks answering). heap_diag.cpp now logs "[wwe13-stuck]" for a load that keeps failing.
+  "[wwe13-script]" lines, so not the new script hooks answering). It stopped after superstar 130 (Ric Flair Retro, 2K14 mod) was
+  loaded without errors. "[wwe13-slots]" (every 10 s with mods on) now logs each wrestler's act, frame, place and target. heap_diag.cpp now logs "[wwe13-stuck]" for a load that keeps failing.
   Owner: with mods on the moves look weird or stand still. Not seen with Austin vs The Rock in 4 mod setups; mod wrestlers' own
   moves not checked yet (OPEN).
 - What stays in heap 11 is Havok's memory pool (sub_82EDCBB0 / sub_82EDB4D0): +2.6 MB after a Backstage Brawl, then +292 and
