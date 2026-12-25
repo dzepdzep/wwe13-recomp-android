@@ -54,9 +54,14 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
 - test7 (EXTRAS=1 build, mods on): mod wrestlers right in matches, no missing models. One of two Rumbles crashed (read of guest
   0x00000AE8 in sub_826D3228 = script function GetSex; the slot was empty). script_empty_slot.cpp gives 160 script functions the
   game's own "nobody there" answer ("[wwe13-script]" in the log). Not tied to mods. NOT device-tested yet.
-- Mod Divas were men to the game (profile byte 0x264 copied from Del Rio; test8 looked at 0x260 and did
-  nothing): roster_mods.cpp EnsureSex sets it for the 2K14 women by name. Create-a-Moveset picks its mannequin by sex (Eve: female). Whether this fixes AJ Lee's bald model in Create-a-Moveset is NOT confirmed yet. The missing-model reason noted
-  above was wrong for her: it also happens with the mod loaded and no file missing.
+- Mod Divas are men to the game: record byte 0xfc (copied from Del Rio). test8 / test9 looked at profile bytes 0x260 / 0x264 and did
+  nothing: sub_825BE210 builds an object from the record (+36, +356) and the profile (+676), and GetSex reads the object's 608.
+  roster_mods.cpp EnsureSex now sets 0xfc, 0xfd (build) and the moves left from Del Rio from a stock Diva, by name. NOT tested yet.
+- test10: Flair as entrant 3 and random Rumbles do not hang. Owner: Jeff Hardy and Layla get stuck in a match (slot 0 act 20152 frame
+  45/30, slot 1 act 20050 frame 26/2). Maybe Layla loading as a man; NOT proven. Mods off: two referees wrestled a Rumble = our stand-ins
+  for missing mod wrestlers (nearest id); now the nearest playable superstar of the same sex. After the title screen no mods page and
+  padlocks: the select grid was probably outside the searched range (wide search added; NOT tested). Ported stars have no
+  commentary names: no recorded lines, not fixable that way.
 - test8, both mods on: a 30-man Rumble stood still with one wrestler in the ring for 8 min, no next entrant (OPEN; no
   "[wwe13-script]" lines, so not the new script hooks answering). It stopped after superstar 130 (Ric Flair Retro, 2K14 mod) was
   loaded without errors. "[wwe13-slots]" (every 10 s with mods on) now logs each wrestler's act, frame, place and target. heap_diag.cpp now logs "[wwe13-stuck]" for a load that keeps failing.

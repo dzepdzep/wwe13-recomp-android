@@ -83,7 +83,7 @@ void ParseRecordLine(const std::string& line) {
       const unsigned long off = std::strtoul(p, &e, 16);
       if (!e || *e != ':') break;
       const unsigned long v = std::strtoul(e + 1, &e, 16);
-      if (off < 0x34 || (off >= 0x10e && off < 320)) r.record.emplace_back(uint16_t(off), uint8_t(v));  // (not names/ids)
+      if (off < 0x34 || off == 0xfc || off == 0xfd || (off >= 0x10e && off < 320)) r.record.emplace_back(uint16_t(off), uint8_t(v));  // (not names/ids)
       p = e;
       while (*p == ',' || *p == ' ') ++p;
       if (*p == '\r' || *p == '\n') break;
@@ -243,36 +243,50 @@ void EnsureProfile(uint8_t* base, const NewRecord& r) {
                 PPC_LOAD_U16(dst + 0x246), PPC_LOAD_U16(dst + 0x248));
 }
 
-// Profile byte 0x264: 0 a man, 1 a woman (script function GetSex, sub_826D3228; sub_829F6068: byte 608 of the game's
-// pointer, which sub_82721588 sets 4 bytes into the profile). The 2K14 importer starts
-// every new wrestler as a copy of Del Rio, so AJ Lee, Aksana and Miss Elizabeth were men to the game (a bald man in
-// Create-a-Moveset, Flip 2, 2026-12-25). roster.txt has no field for it: the women 2K14 can bring are known by name.
+// Record byte 0xfc: 0 a man, 1 a woman. (sub_825BE210 copies a wrestler's record to +36 and +356 of an object and the
+// profile to +676; the script function GetSex, sub_829F6068 and 40 others read its byte 608 = record 0xfc.) 0xfd: the
+// build (0-5, sub_826229C0 picks the stance's acts 20050-20052 / 20150-20152 by it). The 2K14 importer starts every new
+// wrestler as a copy of Del Rio, so AJ Lee, Aksana or Layla were men to the game: a bald man in Create-a-Moveset, men's
+// motions in a match, matches against men allowed. roster.txt files made so far do not say it: the women 2K14 can bring
+// are known by name. They get both bytes from one of the game's own Divas, and her moves where the importer left Del Rio's.
 void EnsureSex(uint8_t* base, const NewRecord& r) {
-  constexpr uint32_t kSex = 0x264;
+  constexpr uint32_t kSex = 0xfc, kBuild = 0xfd;
   static const char* const kWomen[] = {"AJ LEE", "AKSANA", "ALICIA FOX", "CAMERON", "KAITLYN", "LAYLA", "LITA",
                                        "MISS ELIZABETH", "NAOMI", "NATALYA", "STEPHANIE MCMAHON", "SUMMER RAE",
                                        "TAMINA", "TAMINA SNUKA", "TRISH STRATUS", "VICKIE GUERRERO"};
+  const uint32_t dst = RecordAddr(base, r.id), src = RecordAddr(base, r.from);
+  if (!dst || !src || PPC_LOAD_U8(dst + kSex) != 0 || PPC_LOAD_U8(src + kSex) != 0) return;
   std::string name = r.name;
   for (char& ch : name) if (ch >= 'a' && ch <= 'z') ch = char(ch - 32);
+  while (!name.empty() && name.back() == ' ') name.pop_back();
   if (std::none_of(std::begin(kWomen), std::end(kWomen), [&](const char* w) { return name == w; })) return;
-  const uint32_t dst = ProfileAddr(base, r.id), src = ProfileAddr(base, r.from);
-  if (!dst || !src || PPC_LOAD_U8(src + kSex) != 0 || PPC_LOAD_U8(dst + kSex) != 0) return;
-  if (PPC_LOAD_U16(dst + 0x240) == 0 && PPC_LOAD_U16(dst + 0x244) == 0) return;  // (profile not filled yet)
-  // (only when the byte is what it should be: 0 or 1 in every original superstar's profile, some of them 1)
-  int women = 0;
+  // one of the game's own Divas (and a check that the byte is what it should be: 0 or 1 for everyone)
+  uint32_t diva = 0, women = 0, men = 0, other = 0;
   for (uint32_t id = 100; id < 500; ++id) {
-    const uint8_t v = PPC_LOAD_U8(ProfileAddr(base, id) + kSex);
-    if (v > 1) women = -1000;
-    women += v;
+    const uint32_t rec = RecordAddr(base, id);
+    if (!rec || PPC_LOAD_U16(rec + 0x34) != id || PPC_LOAD_U8(rec + 0x36) == 0) continue;
+    if (std::any_of(g_new_records.begin(), g_new_records.end(), [&](const NewRecord& n) { return n.id == id; })) continue;
+    const uint8_t v = PPC_LOAD_U8(rec + kSex);
+    v == 0 ? ++men : v == 1 ? ++women : ++other;
+    if (v == 1 && !diva) diva = id;
   }
-  if (women < 3) {
-    static bool said = false;
-    if (!said) REXLOG_WARN("[wwe13-roster] profile byte 0x{:x} is not a sex ({}): left alone", kSex, women);
-    said = true;
-    return;
+  static uint32_t said = 0xFFFFFFFF;
+  if (const uint32_t now = women * 1000000 + men * 1000 + other; said != now) {
+    said = now;
+    REXLOG_INFO("[wwe13-roster] record byte 0xfc: {} men, {} women, {} other; Diva to copy: {}", men, women, other, diva);
   }
+  if (women < 3 || men < 20 || other > 8) return;
   PPC_STORE_U8(dst + kSex, 1);
-  REXLOG_INFO("[wwe13-roster] profile {} ({}): a woman ({} others in the game)", r.id, r.name, women);
+  PPC_STORE_U8(dst + kBuild, PPC_LOAD_U8(RecordAddr(base, diva) + kBuild));
+  int moves = 0;
+  const uint32_t p = ProfileAddr(base, r.id), man = ProfileAddr(base, r.from), woman = ProfileAddr(base, diva);
+  if (p && man && woman)
+    for (uint32_t off = 0; off < 0x240; off += 2) {
+      if (std::any_of(r.profile.begin(), r.profile.end(), [&](const auto& f) { return f.first == off; })) continue;
+      const uint16_t cur = PPC_LOAD_U16(p + off), hers = PPC_LOAD_U16(woman + off);
+      if (cur == PPC_LOAD_U16(man + off) && cur != hers) PPC_STORE_U16(p + off, hers), ++moves;
+    }
+  REXLOG_INFO("[wwe13-roster] {} ({}): a woman; {} profile fields from Diva {} instead of {}", r.id, r.name, moves, diva, r.from);
 }
 
 // Runtime record = the chEtc DAT record without its 4-byte header (u16 fields big-endian): 0x34 id, 0x36 full name
@@ -300,8 +314,9 @@ void EnsureRecords(uint8_t* base) {
   for (const NewRecord& r : g_new_records) {
     const uint32_t dst = RecordAddr(base, r.id), src = RecordAddr(base, r.from);
     if (!dst || !src) continue;
-    if (PPC_LOAD_U8(src + 0x36) != 0) EnsureProfile(base, r), EnsureSex(base, r);
+    if (PPC_LOAD_U8(src + 0x36) != 0) EnsureProfile(base, r);
     if (PPC_LOAD_U16(dst + 0x34) == r.id && PPC_LOAD_U8(dst + 0x36) != 0) {  // (already there)
+      EnsureSex(base, r);
       // A record a save made with an older mod build: a byte roster.txt sets (attributes, brand at 0x1c-0x1f) that
       // still equals the copied wrestler's value gets the mod's value (all ported stars showed Del Rio's SmackDown).
       // (checked on every call: the save is read after the first fill and brings its own copy of the record)
@@ -339,6 +354,7 @@ void EnsureRecords(uint8_t* base) {
     if (r.dsbd)
       for (uint32_t k = 0; k < 4; ++k) PPC_STORE_U16(dst + 0xfe + k * 2, uint16_t(r.dsbd + k));
     for (const auto& [off, v] : r.record) PPC_STORE_U8(dst + off, v);
+    EnsureSex(base, r);
     ++filled;
     static int logged = 0;
     if (logged++ < 8) REXLOG_INFO("[wwe13-roster] record {} filled from {} ({})", r.id, r.from, r.name);
@@ -677,7 +693,20 @@ void PadFilter(uint32_t player, uint16_t* buttons) {
 }
 }  // namespace
 
+// heap_diag.cpp (a stand-in for a missing model): is this one of the superstars the game lets you pick, and a man (0),
+// a woman (1) or unknown (-1)?
+bool wwe13_superstar_playable(uint8_t* base, uint32_t id) {
+  for (int i = 0; i < kRosterSlots; ++i)
+    if (PPC_LOAD_U16(kRosterTable + i * 2) == id) return true;
+  return false;
+}
+int wwe13_superstar_sex(uint8_t* base, uint32_t id) {
+  const uint32_t rec = id < 500 ? RecordAddr(base, id) : 0;
+  return rec && PPC_LOAD_U8(rec + 0x36) != 0 ? PPC_LOAD_U8(rec + 0xfc) : -1;
+}
+
 uint32_t wwe13_heap_start(uint8_t* base, uint32_t heap);  // heap_diag.cpp
+uint32_t wwe13_heap_end(uint8_t* base, uint32_t heap);
 void wwe13_unlock_select_build(bool begin);                // unlock_all.cpp
 
 // The game's frames (flips) so far (the FPS counter used it until 2026-11-29; it now counts shown frames).
@@ -723,6 +752,24 @@ void wwe13_roster_frame(uint8_t* base) {
       // game's own heap sizes; heap_diag.cpp's bigger heaps 0 and 12 move it down)
       const uint32_t h54 = wwe13_heap_start(base, 54);
       const uint32_t lo = h54 ? h54 + 0x35BA00 : 0xA4900000, hi = h54 ? h54 + 0x4DBA00 : 0xA4A80000;
+      // After a return to the title screen the grid was not found there any more (no mods page, padlocks; Flip 2,
+      // 2026-12-25). While no grid is seen, the rest of heap 54 is searched too, 64 KB at a time.
+      if (h54 && g_frame_no.load() - g_select_seen_frame.load() > 60) {
+        static uint32_t at = 0;
+        const uint32_t end = wwe13_heap_end(base, 54);
+        for (int n = 0; n < 16; ++n) {  // (all of it in about 4 s)
+          if (at < h54 || at + 0x10000 + 0x800 > end) at = h54;
+          if (at + 0x10000 + 0x800 > end) break;
+          const uint32_t row = FindRow(base, at, at + 0x10000);
+          at += 0x10000;
+          if (!row || (row >= lo && row < hi)) continue;
+          static int logged = 0;
+          if (logged++ < 10) REXLOG_INFO("[wwe13-roster] select grid found at {:08x}, outside the usual range", row);
+          last_row = row;
+          PatchGridRows(base, row);
+          break;
+        }
+      }
       uint32_t from = lo;
       for (int n = 0; n < 8; ++n) {
         const uint32_t row = FindRow(base, from, hi);

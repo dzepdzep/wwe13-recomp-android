@@ -626,6 +626,11 @@ extern "C" PPC_FUNC(sub_821FA640) {
   __imp__sub_821FA640(ctx, base);
 }
 
+uint32_t wwe13_heap_end(uint8_t* base, uint32_t heap) {
+  const uint32_t t = PPC_LOAD_U32(kHeapTable);
+  if (!t || heap >= PPC_LOAD_U32(kHeapCount)) return 0;
+  return PPC_LOAD_U32(t + heap * 36 + 4);
+}
 // Start of one of the game's heaps (0 before they are made).
 uint32_t wwe13_heap_start(uint8_t* base, uint32_t heap) {
   const uint32_t t = PPC_LOAD_U32(kHeapTable);
@@ -1101,6 +1106,8 @@ extern "C" PPC_FUNC(sub_82B1EEC8) {
 // not there (a superstar of a mod or DLC pack that is gone), it gets the same superstar's other attires, else the
 // nearest superstar that has this file. The "is it there" checks (other callers) still get the true answer.
 // WWE13_MODEL_STANDIN=0: off.
+bool wwe13_superstar_playable(uint8_t* base, uint32_t id);  // roster_mods.cpp
+int wwe13_superstar_sex(uint8_t* base, uint32_t id);
 extern "C" PPC_FUNC(__imp__sub_82B398A0);
 extern "C" PPC_FUNC(sub_82B398A0) {
   const PPCContext in = ctx;
@@ -1138,11 +1145,18 @@ extern "C" PPC_FUNC(sub_82B398A0) {
   };
   for (uint32_t v = 0; v < 100; v += 10)  // (the attires' tens, same variant)
     if (v + variant % 10 != variant && try_file(number, v + variant % 10)) return;
-  if (number >= 100 && number < 500)
-    for (uint32_t d = 1; d < 400; ++d) {
-      if (number >= 100 + d && (try_file(number - d, variant) || try_file(number - d, variant % 10))) return;
-      if (number + d < 500 && (try_file(number + d, variant) || try_file(number + d, variant % 10))) return;
-    }
+  // (only superstars the game lets you pick: the nearest number was a referee, two of them wrestled a Rumble; first of
+  // the same sex)
+  if (number >= 100 && number < 500) {
+    const int sex = wwe13_superstar_sex(base, number);
+    for (int pass = 0; pass < 2; ++pass)
+      for (uint32_t d = 1; d < 400; ++d)
+        for (const uint32_t n : {number - d, number + d}) {
+          if (n < 100 || n >= 500 || !wwe13_superstar_playable(base, n)) continue;
+          if (pass == 0 && wwe13_superstar_sex(base, n) != sex) continue;
+          if (try_file(n, variant) || try_file(n, variant % 10)) return;
+        }
+  }
   REXLOG_ERROR("[wwe13-file] model {} is not in the game's files and nothing can stand in", path);
 }
 
