@@ -281,6 +281,8 @@ public class LauncherActivity extends Activity {
                 c -> prefs.edit().putBoolean("aa_faster", c).apply()));
         settings.addView(checkbox("Depth of field (background blur; off = a sharper picture)", prefs.getBoolean("depth_of_field", true),
                 c -> prefs.edit().putBoolean("depth_of_field", c).apply()));
+        settings.addView(checkbox("Ring shadows with 3 or more wrestlers (the original game has none)", prefs.getBoolean("multi_shadows", false),
+                c -> prefs.edit().putBoolean("multi_shadows", c).apply()));
         settings.addView(spinnerRow("Crowd", CROWD_LABELS, prefs.getInt("crowd_density", 0),
                 i -> prefs.edit().putInt("crowd_density", i).apply()));
         settings.addView(checkbox("Stretch the picture to fill the screen", prefs.getBoolean("stretch", false),
@@ -655,6 +657,7 @@ public class LauncherActivity extends Activity {
             if (res == 4) opts.append("--resolution_scale=2\n");
             if (prefs.getBoolean("stretch", false)) opts.append("--present_letterbox=false\n");
             if (!prefs.getBoolean("depth_of_field", true)) opts.append("--gpu_depth_of_field=false\n");
+            if (prefs.getBoolean("multi_shadows", false)) opts.append("--gpu_multi_shadows=true\n");
             int crowd = Math.max(0, Math.min(3, prefs.getInt("crowd_density", 0)));
             if (crowd > 0) opts.append("--gpu_crowd_density=").append(new int[] {100, 75, 50, 25}[crowd]).append('\n');
             if (Features.K14 && !prefs.getBoolean("vintage_look", true)) opts.append("--wwe2k14_film_grain=false\n");

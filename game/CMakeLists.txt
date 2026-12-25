@@ -90,6 +90,7 @@ set(WWE13_SOURCES
   src/ps_prompts.cpp
   src/kickout.cpp
   src/dof_option.cpp
+  src/ring_shadows.cpp
   src/d3d_layer_glue.cpp
   src/tiling_hooks.cpp
   src/perf_hint.cpp)

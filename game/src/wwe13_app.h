@@ -40,7 +40,6 @@ void InstallK14OverlayPaint(std::function<void(std::function<void()>)> post, rex
 namespace rex::ui { class ImGuiDialog; class ImGuiDrawer; }
 namespace wwe13 {
 rex::ui::ImGuiDialog* CreateModsHint(rex::ui::ImGuiDrawer* drawer);
-void InitializeEdramTilesForSceneResolution();
 void ApplyNativeRendererSettings();
 void StartFrameStats();
 }
@@ -72,7 +71,6 @@ class Wwe13App : public rex::ReXApp {
     }
 #endif
     wwe13::InitializeSceneResolutionOption();
-    wwe13::InitializeEdramTilesForSceneResolution();
     wwe13::InitializeSceneAaOption();
     wwe13::SeedShaderCache(user_data_root_);
     const char* env = std::getenv("WWE13_DEPTH_F24_CONVERT");

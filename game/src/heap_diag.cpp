@@ -80,12 +80,15 @@ bool PadFits(uint8_t* base, uint32_t heap, uint32_t bytes, uint32_t pad) {
 // make the groups bigger than its 11 MB: loads failed and were retried (stalls in entrances). Heaps 34-39 (1.2 MB each)
 // are per-superstar; the ported moves overfilled one after the entrances (crash). They get more from the last heap (the
 // region left after the table, 10.9 MB, unused in a match) (heap 4 is left alone: the attires built at match load use 2 MB blocks of it and the Move-Set editor an 8 MB one; menus take at
-// most 2 MB of it at a time). Heap 43 gets 7 MB (3 MB from heap 11, about 2.5 MB used in menus and matches, heap 20 being full in Attitude Era; 4 MB from heap 54, at least 16 MB free in every mode tested; the region after it is only 401 KB, so the sizes must add up): a Royal Rumble entrant needs a 4.6 MB block there, and Create-a-Moveset
+// most 2 MB of it at a time). Heap 43 gets 7 MB from heap 54 (24.2 MB in the game's table; whenever the game lays its heaps
+// out again it gets all that is left, 21 MB or more; the region after it is only 401 KB, so the sizes must add up): a Royal Rumble entrant needs a 4.6 MB block there, and Create-a-Moveset
 // > Special Moves loads five motion sets there and the mod's are up to 11% bigger. WWE13_HEAP_GROW="<heap>:<KB>[,...]" (KB may be negative) overrides; "" = none.
+// Heap 11 keeps the game's 8 MB. Until v1.0.8 heap 43 took 3 MB of it: Backstage Brawl (and a match after it) filled the
+// 5 MB left and the Havok file loader (sub_83094140) wrote through the empty pointer (Flip 2, 2026-12-25).
 namespace {
 void GrowHeaps(uint8_t* base, uint32_t table) {
   const char* env = std::getenv("WWE13_HEAP_GROW");
-  std::string spec = env ? env : "12:7424,34:512,35:512,36:512,37:512,38:512,39:512,43:7168,11:-3072,54:-4096";
+  std::string spec = env ? env : "12:7424,34:512,35:512,36:512,37:512,38:512,39:512,43:7168,54:-7168";
   size_t p = 0;
   while (p < spec.size()) {
     size_t q = spec.find(',', p);
@@ -212,6 +215,43 @@ bool CheckHeap(uint8_t* base, uint32_t heap, uint32_t caller);
 void RecordBlock(uint8_t* base, uint32_t got, uint32_t units, uint32_t lr, uint32_t sp);
 extern "C" PPC_FUNC(__imp__sub_82B17018);
 extern "C" PPC_FUNC(sub_82B173A0);
+extern "C" PPC_FUNC(sub_82B17970);
+namespace {
+// Heap 11 full: the block is taken from heap 54 instead of handing the game a null pointer it writes through (blocks
+// carry their heap number, so the free finds the right one). `in` = the registers of the failed call, `fn` = the
+// original allocator. Not from inside the aligned allocator sub_82B18630: it splits the block with the current
+// heap's base (sub_82B16F28), so there the whole call is repeated instead. WWE13_HEAP11_FALLBACK=0: off.
+uint32_t Heap11Fallback(const PPCContext& in, uint8_t* base, uint32_t bytes, void (*fn)(PPCContext&, uint8_t*)) {
+  static const bool on = [] { const char* e = std::getenv("WWE13_HEAP11_FALLBACK"); return !e || *e != '0'; }();
+  if (!on || !bytes) return 0;
+  PPCContext h = in;
+  __imp__sub_82B16960(h, base);  // (the current heap)
+  if (h.r3.u32 != 11 || LargestFree(base, 54) < uint64_t(bytes) + (1u << 20)) return 0;
+  const auto set_heap = [&](uint32_t heap) {
+    PPCContext c = in;
+    c.r3.u64 = heap;
+    sub_82B173A0(c, base);
+  };
+  set_heap(54);
+  PPCContext c = in;
+  fn(c, base);
+  uint32_t got = c.r3.u32;
+  const uint32_t t = PPC_LOAD_U32(kHeapTable);
+  const uint32_t s = PPC_LOAD_U32(t + 54 * 36), e = PPC_LOAD_U32(t + 54 * 36 + 4);
+  if (got && (got < s || uint64_t(got) + bytes > e)) {  // (heap 54's last free block can reach past its end)
+    PPCContext f = in;
+    f.r3.u64 = got;
+    f.r4.u64 = 1;
+    sub_82B17970(f, base);
+    got = 0;
+  }
+  set_heap(11);
+  static std::atomic<int> logged{0};
+  if (logged++ < 40)
+    REXLOG_WARN("[wwe13-heap] heap 11 full: {} bytes from heap 54 -> {:08X} (caller 0x{:08X})", bytes, got, uint32_t(in.lr));
+  return got;
+}
+}  // namespace
 extern "C" PPC_FUNC(sub_82B17018) {
   {  // the motion buffer's other allocation path (0x82379494, size in bytes): padded like the one in sub_82B184C0
     bool pad = [] { const char* e = std::getenv("WWE13_MOTION_BUFFER_PAD"); return !e || *e != '0'; }() && ModsLoaded();
@@ -284,9 +324,13 @@ extern "C" PPC_FUNC(sub_82B17018) {
     }
   }
   const uint32_t sp0 = ctx.r1.u32;
+  const PPCContext in11 = ctx;
   __imp__sub_82B17018(ctx, base);
   if (ctx.r3.u32) RecordBlock(base, ctx.r3.u32, (bytes + 15) / 16, uint32_t(lr), sp0);
-  if (bytes && ctx.r3.u32 == 0) Failed(ctx, base, bytes, lr, "alloc");
+  if (bytes && ctx.r3.u32 == 0) {
+    Failed(ctx, base, bytes, lr, "alloc");
+    ctx.r3.u64 = Heap11Fallback(in11, base, bytes, __imp__sub_82B17018);
+  }
 }
 
 extern "C" PPC_FUNC(__imp__sub_82B184C0);
@@ -439,6 +483,7 @@ extern "C" PPC_FUNC(sub_82B184C0) {
     }
   }
   const uint32_t sp184 = ctx.r1.u32;
+  const PPCContext in11 = ctx;
   __imp__sub_82B184C0(ctx, base);
   if (watch && ctx.r3.u32) RecordBlock(base, ctx.r3.u32, units, uint32_t(lr), sp184);
   if (watch && ctx.r3.u32 && !g_watch_done) {
@@ -455,6 +500,7 @@ extern "C" PPC_FUNC(sub_82B184C0) {
   }
   if (units && ctx.r3.u32 == 0) {
     Failed(ctx, base, units * 16, lr, "alloc16");
+    if (uint32_t(lr) != 0x82B1869Cu) ctx.r3.u64 = Heap11Fallback(in11, base, units * 16, __imp__sub_82B184C0);
   } else if (units >= (1u << 16)) {  // 1 MB or more: which big blocks a match takes
     const uint32_t got = ctx.r3.u32;
     PPCContext saved = ctx;
@@ -516,6 +562,7 @@ extern "C" PPC_FUNC(sub_82B18630) {
       }
     }
   }
+  if (a && ctx.r3.u32 == 0) ctx.r3.u64 = Heap11Fallback(in, base, ((a + 15) & ~15u) + ((b + 15) & ~15u), __imp__sub_82B18630);
   if (a + b >= (1u << 20)) {
     REXLOG_INFO("[wwe13-heap] big block {} KB -> 0x{:08X} for 0x{:08X}", (a + b) >> 10, ctx.r3.u32, uint32_t(lr));
   }

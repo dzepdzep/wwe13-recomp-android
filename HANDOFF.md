@@ -42,6 +42,16 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
 11. CPU-written vertex buffers (cloth, anything rewritten in place): 2K14's reader re-reads a buffer only when told. Port the vertex /
     index buffer unlock report: `game/k14rdr/src/vb_unlock_report_w13.h`. Without it the Undertaker's cloth coat was invisible.
 
+## NOTES 2026-12-25 (Flip 2 test of the crowd build; fixes built, NOT device-tested yet)
+- Heap 11: our GrowHeaps took 3 MB of the game's 8 MB (for heap 43). Backstage Brawl and the next match filled the 5 MB left;
+  Havok's file loader (sub_83094140) wrote through null. Heap 11 is whole again (heap 54 gives the 3 MB) and Heap11Fallback
+  (heap_diag.cpp) takes a block from heap 54 when heap 11 is full ("heap 11 full" in the log). Whether something also leaks in
+  heap 11 is open: compare its free KB in the "after relayout" lists from match to match. ("failed in heap" lines are
+  logged once per size and session, so their count always grows.)
+- Ring mat shadows with 3+ wrestlers: left out by the game itself (sub_8273E320: < 3 wrestlers). Option gpu_multi_shadows
+  (ring_shadows.cpp, off by default), log "[wwe13-shadows]".
+- edram_tiles never existed as a setting: the 1080p code that set it is removed (the error line was harmless).
+
 ## NOTES 2026-12-24 (cloud session; branch claude/admiring-hamilton-rq52au; nothing released, nothing tested on a device yet)
 
 1. Xbox 360 creations and saves: the importer is in every build (not only EXTRAS); SAVES has "Import an Xbox 360 save…" (.dat).

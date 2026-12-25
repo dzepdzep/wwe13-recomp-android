@@ -161,23 +161,6 @@ bool GetCustomSceneSize(uint32_t* width, uint32_t* height) {
   return size.first != 0;
 }
 
-void InitializeEdramTilesForSceneResolution() {
-  uint32_t width = 0;
-  uint32_t height = 0;
-  const bool custom_size = GetCustomSceneSize(&width, &height);
-  if (custom_size && width == 1920 && height == 1080) {
-    if (rex::cvar::SetFlagByName("edram_tiles", "4096")) {
-      REXLOG_INFO("[wwe13-edram] selected 4096 tiles for opt-in 1920x1080 scene");
-    } else {
-      REXLOG_ERROR("[wwe13-edram] failed to select edram_tiles=4096 for 1920x1080 scene");
-    }
-  }
-  const std::string scene = custom_size ? std::to_string(width) + "x" + std::to_string(height)
-                                        : "game default";
-  REXLOG_INFO("[wwe13-edram] startup edram_tiles={} scene={}",
-              rex::cvar::GetFlagByName("edram_tiles"), scene);
-}
-
 }  // namespace wwe13
 
 extern "C" PPC_FUNC(__imp__sub_82A97348);

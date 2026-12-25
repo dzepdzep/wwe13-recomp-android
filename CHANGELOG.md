@@ -8,6 +8,11 @@ launcher's UPDATES page or install the new APK over the old one; your game files
   Xbox 360 save (SAVES → "Import an Xbox 360 save…") in every build. The launcher asks before it replaces anything.
 - **Crash fix:** creations with an empty name (common in packs copied off an Xbox 360) no longer crash the game; they
   are shown under their file name.
+- **Crash fix:** Backstage Brawl, and the match after it, could crash: one of the game's memory areas had been made too
+  small. It has its full size again, and spare memory is used if it still fills up.
+- **GRAPHICS → Crowd:** full, three quarters, half or a quarter of the crowd.
+- **GRAPHICS → Ring shadows with 3 or more wrestlers** (off by default): the original game draws wrestler shadows on the
+  ring only with two wrestlers; this adds them for 3 to 6.
 - **DRAG touch button:** holds LT while your finger is on it, to grab and drag opponents (RUN stays a tap on / off).
 - **GRAPHICS → Depth of field:** turn the background blur off for a sharper picture.
 - **GRAPHICS → Vintage look:** turn the sepia / film grain on the retro arenas off (2K14 renderer).
