@@ -24,6 +24,10 @@ What changed in each release: [CHANGELOG.md](CHANGELOG.md).
   dark band behind the items (it was see-through with this renderer). v1.0.7.2 fixes the lower resolutions with this
   renderer: at 480p the picture fills the screen (it was a 4:3 box with black bars), and at 480p, 576p and 1080p the
   pause menu and match HUD are the right size (they were drawn at the wrong size from the top-left corner).
+- **Xbox 360 creations and saves** (v1.0.8): import CAWs, arenas and other creations, or your whole Xbox 360 save
+  (SAVES → Import an Xbox 360 save…). Creations with an empty name no longer crash the game.
+- **GRAPHICS switches** (v1.0.8): Depth of field (off = no background blur, a sharper picture) and Vintage look (off =
+  the retro arenas without sepia / film grain; 2K14 renderer).
 - **CPU kick-outs** (launcher, GAME page): Normal / Fewer / Much fewer after big moves and finishers. Only the CPU's
   kick-outs from your pins change; difficulty, reversals and your own kick-outs stay the same.
 - **Attitude Era fix:** retro Shawn Michaels (and other wrestlers whose attires the game builds while loading) no

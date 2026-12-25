@@ -3,6 +3,17 @@
 Every release of WWE '13 Recomp for Android. The APKs are on the [Releases](../../releases) page. To update, use the
 launcher's UPDATES page or install the new APK over the old one; your game files and saves stay.
 
+## v1.0.8 (2026-12-25)
+- **Xbox 360 creations and saves:** import your CAWs, arenas and other creations (.cas / .car / .enc / .pt) and a full
+  Xbox 360 save (SAVES → "Import an Xbox 360 save…") in every build. The launcher asks before it replaces anything.
+- **Crash fix:** creations with an empty name (common in packs copied off an Xbox 360) no longer crash the game; they
+  are shown under their file name.
+- **DRAG touch button:** holds LT while your finger is on it, to grab and drag opponents (RUN stays a tap on / off).
+- **GRAPHICS → Depth of field:** turn the background blur off for a sharper picture.
+- **GRAPHICS → Vintage look:** turn the sepia / film grain on the retro arenas off (2K14 renderer).
+- **2K14 renderer:** many internal addresses still pointed at WWE 2K14's code instead of WWE '13's; they are fixed,
+  so more of the renderer's own crowd, particle, shadow and arena-screen handling now applies to WWE '13.
+
 ## v1.0.7.2 (2026-12-03)
 Fixes for the lower resolutions with the 2K14 renderer.
 - **480p:** the picture fills the screen again (it was a 4:3 box with black bars on both sides).
