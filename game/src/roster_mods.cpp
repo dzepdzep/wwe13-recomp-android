@@ -13,6 +13,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <map>
+#include <mutex>
 #include <string>
 #include <vector>
 #include <thread>
@@ -630,31 +632,41 @@ bool GridRow1(uint8_t* base, uint32_t row1) {
   return first == 0xFFFFFFFF && PPC_LOAD_U32(row1 + 21 * 4) == 323;
 }
 
+void PatchRows(uint8_t* base, uint32_t row1, uint32_t row2);
+// (rows found by the search: 54 in front of each is the heap it was allocated from, row 2 right after row 1)
 void PatchGridRows(uint8_t* base, uint32_t row1) {
-  if (g_new_records.empty() || PPC_LOAD_U32(row1 - 4) != 54) return;
-  if (!GridRow1(base, row1)) return;
+  if (PPC_LOAD_U32(row1 - 4) != 54) return;
   const uint32_t row2 = row1 + (22 + 6) * 4;
   if (PPC_LOAD_U32(row2 - 4) != 54) return;
+  PatchRows(base, row1, row2);
+}
+
+void PatchRows(uint8_t* base, uint32_t row1, uint32_t row2) {
+  if (g_new_records.empty() || !GridRow1(base, row1)) return;
+  static std::mutex lock;  // (the frame hook and the game's UI thread)
+  std::lock_guard<std::mutex> hold(lock);
   g_select_seen_frame.store(g_frame_no.load());
   const int page = g_page.load();
-  // (the game's own rows are kept the first time they are seen: page 0 puts them back after a switch in place)
-  static std::vector<uint32_t> stock;
-  static uint32_t stock_row = 0;
-  if (page <= 0 && stock_row != row1) {
-    bool mods = false;
-    for (int k = 0; k < 21 && !mods; ++k)
-      for (const auto& r : g_new_records) mods |= PPC_LOAD_U32(row1 + k * 4) == r.id;
-    if (!mods) {
-      stock.assign(kPageCells, 0xFFFFFFFF);
-      for (int k = 0; k < 21; ++k) stock[k] = PPC_LOAD_U32(row1 + k * 4);
-      for (int k = 0; k < 22; ++k) stock[21 + k] = PPC_LOAD_U32(row2 + k * 4);
-      stock_row = row1;
-    }
+  // (the game's own rows are kept while they hold no mod superstar: page 0 puts them back after a switch in place)
+  static std::map<uint32_t, std::vector<uint32_t>> stocks;  // (row 1's address -> its ids)
+  bool mods = false;
+  for (int k = 0; k < kPageCells && !mods; ++k) {
+    const uint32_t id = PPC_LOAD_U32(k < 21 ? row1 + k * 4 : row2 + (k - 21) * 4);
+    for (const auto& r : g_new_records) mods |= id == r.id;
   }
-  if (page <= 0 && (stock.empty() || stock_row != row1)) return;  // (the game's own grid)
+  if (!mods) {
+    if (stocks.size() > 64) stocks.clear();
+    auto& own = stocks[row1];
+    own.assign(kPageCells, 0xFFFFFFFF);
+    for (int k = 0; k < 21; ++k) own[k] = PPC_LOAD_U32(row1 + k * 4);
+    for (int k = 0; k < 22; ++k) own[21 + k] = PPC_LOAD_U32(row2 + k * 4);
+    if (page <= 0) return;  // (the game's own grid)
+  }
+  const auto stock = stocks.find(row1);
+  if (page <= 0 && stock == stocks.end()) return;
   std::vector<uint32_t> want(kPageCells, 0xFFFFFFFF);
   if (page <= 0) {
-    want = stock;
+    want = stock->second;
   } else {
     const size_t start = size_t(page - 1) * kPageCells;
     const size_t n = start < g_new_records.size() ? std::min<size_t>(kPageCells, g_new_records.size() - start) : 0;
@@ -920,7 +932,13 @@ extern "C" PPC_FUNC(sub_82773FD8) {
   if (Trace()) RowWatch(base, "sub_82773FD8", before);
 }
 ROW_WATCHED(sub_82777400)
-ROW_WATCHED(sub_82776610)
+static void PatchScreenRows(uint8_t* base, uint32_t screen);
+// Makes the grid's cells from the rows (r3 = the grid, +16 = its screen; returns at once when they are made).
+extern "C" PPC_FUNC(__imp__sub_82776610);
+extern "C" PPC_FUNC(sub_82776610) {
+  if (const uint32_t screen = PPC_LOAD_U32(ctx.r3.u32 + 16)) PatchScreenRows(base, screen);
+  __imp__sub_82776610(ctx, base);
+}
 ROW_WATCHED(sub_8276F188)
 ROW_WATCHED(sub_8276E5A8)
 ROW_WATCHED(sub_82835FD8)
@@ -957,9 +975,30 @@ bool wwe13_roster_hint(int* page, int* pages) {
 // and cursors stay.
 extern "C" PPC_FUNC(__imp__sub_82776610);
 void wwe13_announce_load(PPCContext& ctx, uint8_t* base);  // announcer_names.cpp
+
+// The rows a select screen's cells are really made from: its grid table (screen + 56772; +76 = 2 once loaded, +88 = which of
+// its two grids, 12 bytes each from +48: columns, rows, pointers to the rows). After a return to the title screen the search
+// no longer found them (another heap, or not next to each other: the page did not change; Flip 2, 2026-12-26).
+static void PatchScreenRows(uint8_t* base, uint32_t screen) {
+  if (!screen || g_new_records.empty()) return;
+  const uint32_t table = PPC_LOAD_U32(screen + 56772);
+  if (!table || PPC_LOAD_U32(table + 76) != 2 || PPC_LOAD_U32(table + 88) > 1) return;
+  const uint32_t grid = table + 48 + PPC_LOAD_U32(table + 88) * 12;
+  const uint32_t rows = PPC_LOAD_U32(grid + 8);
+  if (!rows || PPC_LOAD_U32(grid + 4) < 2 || PPC_LOAD_U32(grid) < 22) return;
+  const uint32_t row1 = PPC_LOAD_U32(rows), row2 = PPC_LOAD_U32(rows + 4);
+  static uint32_t logged = 0;
+  if (row1 != logged) {
+    logged = row1;
+    REXLOG_INFO("[wwe13-roster] select screen {:08x}: rows at {:08x} and {:08x} (heap {}, first {})", screen, row1, row2,
+                row1 ? PPC_LOAD_U32(row1 - 4) : 0, row1 ? PPC_LOAD_U32(row1) : 0);
+  }
+  if (row1 && row2) PatchRows(base, row1, row2);
+}
 void wwe13_select_refresh(PPCContext& ctx, uint8_t* base, const char* from) {
   if (!g_new_records.empty() && g_select_screen.load() && ctx.r3.u32 == g_select_screen.load()) wwe13_announce_load(ctx, base);
   const uint32_t screen = g_select_screen.load();
+  if (screen && ctx.r3.u32 == screen && !g_refresh_pending.load()) PatchScreenRows(base, screen);  // (also: "the grid is up")
   if (!screen || ctx.r3.u32 != screen || !g_refresh_pending.exchange(false)) return;
   const uint32_t grid = PPC_LOAD_U32(screen + 56776);
   REXLOG_INFO("[wwe13-roster] page {}: rebuilding the select grid in place from {} (screen {:08x}, grid {:08x})",
@@ -967,7 +1006,8 @@ void wwe13_select_refresh(PPCContext& ctx, uint8_t* base, const char* from) {
   g_hot_frames.store(120);
   PPCContext saved = ctx;
   sub_82773FD8(ctx, base);
-  if (const uint32_t lists = g_last_lists.load()) PatchGridRows(base, lists + 0x162F4);  // (the rows of the new page)
+  PatchScreenRows(base, screen);  // (the rows of the new page)
+  if (const uint32_t lists = g_last_lists.load()) PatchGridRows(base, lists + 0x162F4);
   {
     const uint32_t h54 = wwe13_heap_start(base, 54);
     uint32_t lo = h54 ? h54 + 0x35BA00 : 0xA4900000;

@@ -66,7 +66,16 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   superstars, matched to the roster.txt name. test12 was silent because it read the created-CHAMPIONSHIP names (announcer data +156).
   The real lists are in /ENEX/LSD (object sub_8283A5A0, 19 lists of 6-byte entries at +124, counts at +200): list 18 = ring announcer
   parts (the key is the place in the list), list 5 = commentators' names (id for them = 1000 + the entry's number, sub_829D3900 /
-  sub_829D39F0). Loaded once on the character select screen. Log: "[wwe13-announce]". Built as test13, NOT tested on a device yet.
+  sub_829D39F0). Loaded once on the character select screen. Log: "[wwe13-announce]".
+- test14 (laptop, Flip 2, 2026-12-26): the labels came back empty and the code asked again (and logged) on every call: 17,556 log lines,
+  matches at 11-21 FPS. OUR BUG. Texts come in sets per game mode, /SDB/<set><language> (sub_8235AF30, "%s%02d%02d", language =
+  *(*(0x835C5D7C))), a PACH of up to 14 banks (u32 marker, u32 count, count * {offset, length, id}, little-endian); the labels' set is not
+  loaded on the select screen or in a match. test15 reads the sets itself, once, until the labels are found, and never asks again.
+  Entrances were 58-62 FPS, music switch lines ok, save unchanged, women fixed, no crash.
+- Mods page not changing after a return to the title (test14): the grid rows are now taken from the select screen itself (table at screen
+  + 56772: +76 = 2 loaded, +88 which grid, 12 bytes each from +48 {columns, rows, row pointers}) and patched right before the cells are
+  made (sub_82776610). The "54" the search looks for is only the heap the rows were allocated from. In test15, NOT tested on a device yet.
+- Two Laylas in the Divas list are the game's own (80) and the 2K14 mod's (228); not a bug.
 - test12 feedback (owner, Flip 2): moves look and connect much better (converted moves swapped). Open: frame drops in entrances, odd
   artifacts (no picture yet), entrance music very quiet (everyone's, see next point), the "mash A" prompt still shows the Xbox A:
   its texture is not in ps_prompts_small_data.h; dump with WWE13_DDS_DUMP=<dir> + WWE13_DDS_DUMP_MAX=256, then make_ps_prompts_small.py.

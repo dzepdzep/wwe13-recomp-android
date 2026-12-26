@@ -5,6 +5,8 @@
 // /ENEX/LSD, which only the creation menus load: 19 lists of 6-byte entries (u16 number, u16 label text, u16), list 18 the
 // ring announcer's (the entry's place in the list is what the superstar's record holds and what the announcer data knows),
 // list 5 the commentators' (the entry's number). It is loaded here once on the character select screen, copied and freed.
+// The label texts are not loaded there or in a match either (texts come in sets per game mode, /SDB/<set><language>, a PACH of
+// up to 14 banks): the set that has them is read the same way, with the same loader object.
 //
 // Ring announcer: sub_829C3680 (a created wrestler enters) and sub_829C3AE0 (he won) put the parts into the announcement;
 // sub_829C35D0 / sub_829C3AA8 do the same for a game superstar and only store his id. A mod wrestler without a line of his
@@ -15,6 +17,11 @@
 // The announcement (r3): +24 state (5 empty, 0 / 1 / 2 one to three wrestlers, 3 / 4 with a winner), +28 the winner's kind
 // (1 game superstar, 2 created), +56 / +60 / +64 "created" per wrestler, and a 32-byte block each at 1568 / 1600 / 1632 and
 // 1664 (winner): +4 hometown, +8 count, +12 the four name keys.
+#include <atomic>
+#include <algorithm>
+#include <cstdio>
+#include <cstring>
+#include <iterator>
 #include <cstdint>
 #include <cstdlib>
 #include <map>
@@ -28,6 +35,14 @@
 
 extern "C" PPC_FUNC(sub_829C81A0);  // (announcer data, id, table) -> sound or 0; table 0: whole superstar lines, 1: name parts
 extern "C" PPC_FUNC(sub_821F0000);  // new(size)
+extern "C" PPC_FUNC(sub_82B1DFB8);  // PACH reader: (reader, data, size, 0)
+extern "C" PPC_FUNC(sub_82B1DFF8);  // (reader, index) -> the part's id
+extern "C" PPC_FUNC(sub_82B1E228);  // (reader, index) -> its unpacked size
+extern "C" PPC_FUNC(sub_82B1E5B0);  // (reader, index, name) -> its bytes, unpacked, in a new block
+extern "C" PPC_FUNC(sub_82B17970);  // delete(block, 0)
+extern "C" PPC_FUNC(sub_82B166B0);  // -> the heap for loaded files
+extern "C" PPC_FUNC(sub_82B16960);  // -> the current heap
+extern "C" PPC_FUNC(sub_82B173A0);  // sets the current heap
 extern "C" PPC_FUNC(sub_8283A5A0);  // the lists' object: (memory, path, heap) starts loading
 bool wwe13_mod_superstar_name(uint32_t id, std::string* full, std::string* short_name);  // roster_mods.cpp
 
@@ -53,43 +68,80 @@ uint32_t AnnouncerData(uint8_t* base) {  // (sub_829BACE8, +36, sub_829CA760)
   return b ? PPC_LOAD_U32(b + 16) : 0;
 }
 
-std::string LabelText(PPCContext& ctx, uint8_t* base, uint32_t id) {
-  const uint32_t mgr = PPC_LOAD_U32(0x83408F28u);
-  if (!mgr) return {};
-  PPCContext c = ctx;
-  c.r3.u64 = mgr;
-  c.r4.u64 = id;
-  const uint32_t fn = PPC_LOAD_U32(PPC_LOAD_U32(mgr) + 20);
-  {
-    PPCContext& ctx = c;  // (the macro's name for it)
-    REX_CALL_INDIRECT_FUNC(fn);
-  }
-  std::string s;
-  if (const uint32_t p = c.r3.u32)
-    for (uint32_t i = 0; i < 80; ++i) {
-      const char ch = char(PPC_LOAD_U8(p + i));
-      if (!ch) break;
-      s += ch;
-    }
-  return s;
-}
-
 struct Entry { uint16_t number, label; };
 std::mutex g_lock;
 std::vector<Entry> g_lists[2];  // (0: the ring announcer's, 1: the commentators')
 std::map<std::string, uint32_t> g_names[2];
 
-// label -> number, made once the lists are there (the texts are always loaded)
-bool HaveNames(PPCContext& ctx, uint8_t* base) {
-  if (!g_names[0].empty()) return true;
-  if (g_lists[0].empty()) return false;
+std::map<uint32_t, std::string> g_texts;  // (label -> text, only while the names are made)
+std::atomic<uint32_t> g_text_object{0};   // (the loader object that reads a text set)
+
+// A text bank: u32 marker, u32 count, count * (u32 offset, u32 length, u32 id), little-endian; offsets from the bank's start.
+void ReadBank(const uint8_t* d, uint32_t size, std::map<uint32_t, std::string>& out) {
+  const auto u32 = [&](uint32_t at) {
+    return uint32_t(d[at]) | uint32_t(d[at + 1]) << 8 | uint32_t(d[at + 2]) << 16 | uint32_t(d[at + 3]) << 24;
+  };
+  if (size < 8) return;
+  const uint32_t count = u32(4);
+  if (count > (size - 8) / 12) return;
+  for (uint32_t i = 0; i < count; ++i) {
+    const uint32_t off = u32(8 + i * 12), id = u32(8 + i * 12 + 8);
+    std::string text;
+    for (uint32_t k = off; k < size && d[k] && text.size() < 80; ++k) text += char(d[k]);
+    if (!text.empty()) out.emplace(id, text);
+  }
+}
+
+// A text set was read (the loader's thread): its texts are copied.
+void ReadTexts(PPCContext& ctx, uint8_t* base, uint32_t data, uint32_t size) {
+  if (size < 8 || std::memcmp(base + data, "PACH", 4) != 0) return;
+  PPCContext c = ctx;
+  c.r1.u64 = (c.r1.u32 - 512) & ~15u;
+  const uint32_t reader = c.r1.u32 + 256;
+  const auto call = [&](PPCFunc* fn, uint32_t a, uint32_t b, uint32_t d = 0, uint32_t e = 0) {
+    PPCContext k = c;
+    k.r3.u64 = a, k.r4.u64 = b, k.r5.u64 = d, k.r6.u64 = e;
+    fn(k, base);
+    return k.r3.u32;
+  };
+  const uint32_t heap = call(sub_82B16960, 0, 0);
+  call(sub_82B173A0, call(sub_82B166B0, 0, 0), 0);
+  call(sub_82B1DFB8, reader, data, size, 0);
+  const uint8_t* h = base + data + 4;
+  const uint32_t parts = std::min<uint32_t>(uint32_t(h[0]) | uint32_t(h[1]) << 8 | uint32_t(h[2]) << 16 | uint32_t(h[3]) << 24, 32);
+  std::map<uint32_t, std::map<uint32_t, std::string>> banks;
+  for (uint32_t i = 0; i < parts; ++i) {
+    const uint32_t id = call(sub_82B1DFF8, reader, i), bytes = call(sub_82B1E228, reader, i);
+    const uint32_t block = bytes ? call(sub_82B1E5B0, reader, i, 0x820023B4u) : 0;
+    if (!block) continue;
+    ReadBank(base + block, bytes, banks[id]);
+    call(sub_82B17970, block, 0);
+  }
+  call(sub_82B173A0, heap, 0);
+  std::lock_guard<std::mutex> hold(g_lock);
+  // (the game looks a text up in banks 3 to 13, then in bank 0)
+  for (auto& [id, texts] : banks)
+    if (id >= 3) g_texts.insert(texts.begin(), texts.end());
+  if (banks.count(0)) g_texts.insert(banks[0].begin(), banks[0].end());
+}
+
+// How many of the ring announcer's labels have a text by now (g_lock held).
+size_t LabelsKnown() {
+  size_t n = 0;
+  for (const Entry& e : g_lists[0]) n += g_texts.count(e.label);
+  return n;
+}
+
+// label -> number (g_lock held)
+void MakeNames() {
   for (int l = 0; l < 2; ++l) {
     std::string line;
     for (size_t i = 0; i < g_lists[l].size(); ++i) {
-      const std::string text = LabelText(ctx, base, g_lists[l][i].label), plain = Plain(text);
+      const auto it = g_texts.find(g_lists[l][i].label);
+      const std::string plain = it == g_texts.end() ? std::string() : Plain(it->second);
       if (plain.empty()) continue;
       g_names[l].emplace(plain, l == 0 ? uint32_t(i) : g_lists[l][i].number);
-      line += (line.empty() ? "" : ", ") + text;
+      line += (line.empty() ? "" : ", ") + it->second;
       if (line.size() > 900) {
         REXLOG_INFO("[wwe13-announce] {}: {}", l ? "commentators" : "ring announcer", line);
         line.clear();
@@ -99,7 +151,7 @@ bool HaveNames(PPCContext& ctx, uint8_t* base) {
     REXLOG_INFO("[wwe13-announce] {} names for the {} ({} entries)", g_names[l].size(),
                 l ? "commentators" : "ring announcer", g_lists[l].size());
   }
-  return !g_names[0].empty();
+  g_texts.clear();
 }
 
 // The name as at most four recorded parts, longest first; empty if a word has none.
@@ -137,7 +189,7 @@ std::vector<uint32_t> NameKeys(PPCContext& ctx, uint8_t* base, uint32_t id) {
   std::lock_guard<std::mutex> hold(g_lock);
   static std::map<uint32_t, std::vector<uint32_t>> known;
   if (const auto it = known.find(id); it != known.end()) return it->second;
-  if (!data || !HaveNames(ctx, base)) {
+  if (!data || g_names[0].empty()) {
     static int said = 0;
     if (said++ < 5) REXLOG_INFO("[wwe13-announce] {} ({}): the names are not loaded (announcer data {:08x})", id, full, data);
     return {};
@@ -163,13 +215,13 @@ std::vector<uint32_t> NameKeys(PPCContext& ctx, uint8_t* base, uint32_t id) {
 }
 
 // The commentators' name for a mod wrestler: the whole name, else the last word, else the short name; -1: none.
-int CommentaryKey(PPCContext& ctx, uint8_t* base, uint32_t id) {
+int CommentaryKey(uint32_t id) {
   std::string full, brief;
   if (!On() || !wwe13_mod_superstar_name(id, &full, &brief)) return -1;
   std::lock_guard<std::mutex> hold(g_lock);
   static std::map<uint32_t, int> known;
   if (const auto it = known.find(id); it != known.end()) return it->second;
-  if (!HaveNames(ctx, base)) return -1;
+  if (g_names[1].empty()) return -1;
   int key = -1;
   const size_t space = full.find_last_of(' ');
   for (const std::string& n : {full, space == std::string::npos ? full : full.substr(space + 1), brief}) {
@@ -180,10 +232,10 @@ int CommentaryKey(PPCContext& ctx, uint8_t* base, uint32_t id) {
   return known[id] = key;
 }
 
-void CommentaryId(PPCContext& ctx, uint8_t* base, uint32_t wrestler) {
+void CommentaryId(PPCContext& ctx, uint32_t wrestler) {
   const uint32_t id = ctx.r3.u32;  // (the superstar's own id came back: the commentators know no such name)
   if (id < 100 || id >= 500 || !wrestler) return;
-  if (const int key = CommentaryKey(ctx, base, id); key >= 0) ctx.r3.u64 = uint64_t(1000 + key);
+  if (const int key = CommentaryKey(id); key >= 0) ctx.r3.u64 = uint64_t(1000 + key);
 }
 
 void PutNames(uint8_t* base, uint32_t block, const std::vector<uint32_t>& keys) {
@@ -197,6 +249,11 @@ void PutNames(uint8_t* base, uint32_t block, const std::vector<uint32_t>& keys) 
 extern "C" PPC_FUNC(__imp__sub_8283A910);
 extern "C" PPC_FUNC(sub_8283A910) {
   const uint32_t o = ctx.r3.u32;
+  if (o && o == g_text_object.load()) {  // (r4, r5: the file's bytes)
+    ReadTexts(ctx, base, ctx.r4.u32, ctx.r5.u32);
+    ctx.r3.u64 = 0;
+    return;
+  }
   __imp__sub_8283A910(ctx, base);
   if (!On()) return;
   std::lock_guard<std::mutex> hold(g_lock);
@@ -208,15 +265,26 @@ extern "C" PPC_FUNC(sub_8283A910) {
   }
 }
 
-// Every update of the character select screen (roster_mods.cpp, mods on; the game's UI thread).
+// Every update of the character select screen (roster_mods.cpp, mods on; the game's UI thread): the lists, then the text sets
+// until one has the labels. Each file is asked for once.
 void wwe13_announce_load(PPCContext& ctx, uint8_t* base) {
+  // (the game's text sets: 5 is the creation menus', the others in case it is not there)
+  static const uint8_t kSets[] = {5, 7, 4, 9, 12, 11, 13, 0, 3, 6, 2};
   static uint32_t object = 0;
-  static int tries = 0, waited = 0, loaded = 0;
-  if (!On()) return;
+  static int waited = 0, loaded = 0;
+  static size_t step = 0;  // (0: the lists, n: text set n - 1)
+  static bool done = false;
+  if (done || !On()) return;
   if (object) {
-    if (PPC_LOAD_U32(object + 16) == 0 && ++waited < 1800) return;  // (+16: loaded)
-    if (PPC_LOAD_U32(object + 16) != 0) {
-      if (++loaded < 30) return;  // (the loader still makes one call on the object after setting +16)
+    if (PPC_LOAD_U32(object + 16) == 0) {  // (+16: loaded)
+      if (++waited < 1800) return;
+      REXLOG_INFO("[wwe13-announce] file {} did not load; names stay off", step);
+      done = true;  // (the object may still be in use: left alone)
+      return;
+    }
+    if (++loaded < 30) return;  // (the loader still makes one call on the object after setting +16)
+    g_text_object.store(0);
+    {
       PPCContext c = ctx;
       c.r3.u64 = object, c.r4.u64 = 1;
       const uint32_t fn = PPC_LOAD_U32(PPC_LOAD_U32(object));
@@ -225,21 +293,41 @@ void wwe13_announce_load(PPCContext& ctx, uint8_t* base) {
     }
     object = 0;
     std::lock_guard<std::mutex> hold(g_lock);
-    REXLOG_INFO("[wwe13-announce] name lists read: {} and {} entries", g_lists[0].size(), g_lists[1].size());
+    if (step == 0) {
+      REXLOG_INFO("[wwe13-announce] name lists read: {} and {} entries", g_lists[0].size(), g_lists[1].size());
+    } else {
+      const size_t known = LabelsKnown();
+      REXLOG_INFO("[wwe13-announce] text set {}: {} texts so far, {} of {} labels", kSets[step - 1], g_texts.size(), known,
+                  g_lists[0].size());
+      if (known * 2 >= g_lists[0].size()) MakeNames(), done = true;
+    }
+    ++step;
+    if (step > std::size(kSets) && !done) MakeNames(), done = true;  // (with what there is)
+    if (g_lists[0].empty()) done = true;
     return;
   }
-  {
+  if (step == 0) {
     std::lock_guard<std::mutex> hold(g_lock);
-    if (!g_lists[0].empty() || tries >= 2) return;
+    if (!g_lists[0].empty()) step = 1;  // (a creation menu loaded them already)
   }
-  ++tries, waited = loaded = 0;
+  waited = loaded = 0;
   PPCContext c = ctx;
   c.r3.u64 = 240;
   sub_821F0000(c, base);
   const uint32_t mem = c.r3.u32;
   if (!mem) return;
   c = ctx;
-  c.r3.u64 = mem, c.r4.u64 = 0x820023B4u, c.r5.u64 = 0;  // "/ENEX/LSD"
+  uint32_t path = 0x820023B4u;  // "/ENEX/LSD"
+  if (step > 0) {
+    const uint32_t lang = PPC_LOAD_U32(0x835C5D7Cu);
+    char name[16];
+    std::snprintf(name, sizeof(name), "/SDB/%02u%02u", unsigned(kSets[step - 1]), lang ? unsigned(PPC_LOAD_U32(lang) % 100) : 0u);
+    c.r1.u64 = (c.r1.u32 - 512) & ~15u;
+    path = c.r1.u32 + 256;
+    for (uint32_t i = 0; i < sizeof(name); ++i) PPC_STORE_U8(path + i, uint8_t(name[i]));
+    g_text_object.store(mem);
+  }
+  c.r3.u64 = mem, c.r4.u64 = path, c.r5.u64 = 0;
   sub_8283A5A0(c, base);
   object = mem;
 }
@@ -249,13 +337,13 @@ extern "C" PPC_FUNC(__imp__sub_829D3900);
 extern "C" PPC_FUNC(sub_829D3900) {
   const uint32_t w = ctx.r3.u32;
   __imp__sub_829D3900(ctx, base);
-  CommentaryId(ctx, base, w);
+  CommentaryId(ctx, w);
 }
 extern "C" PPC_FUNC(__imp__sub_829D39F0);
 extern "C" PPC_FUNC(sub_829D39F0) {
   const uint32_t w = ctx.r3.u32;
   __imp__sub_829D39F0(ctx, base);
-  CommentaryId(ctx, base, w);
+  CommentaryId(ctx, w);
 }
 
 // A game superstar enters: (announcement, id, slot, ...)
