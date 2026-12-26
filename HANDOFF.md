@@ -68,8 +68,14 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   parts (the key is the place in the list), list 5 = commentators' names (id for them = 1000 + the entry's number, sub_829D3900 /
   sub_829D39F0). Loaded once on the character select screen. Log: "[wwe13-announce]". Built as test13, NOT tested on a device yet.
 - test12 feedback (owner, Flip 2): moves look and connect much better (converted moves swapped). Open: frame drops in entrances, odd
-  artifacts (no picture yet), entrance music very quiet (unknown whether only mod wrestlers), the "mash A" prompt still shows the Xbox A:
+  artifacts (no picture yet), entrance music very quiet (everyone's, see next point), the "mash A" prompt still shows the Xbox A:
   its texture is not in ps_prompts_small_data.h; dump with WWE13_DDS_DUMP=<dir> + WWE13_DDS_DUMP_MAX=256, then make_ps_prompts_small.py.
+- Entrance music volume (read from the code, nothing changed or measured yet): the options menu has Music / SFX / Voice / Cinematics, 0-10,
+  default 10 each (settings bytes +59 / +61 / +63 / +64). They reach Wwise only as four RTPCs of 0-100 (sub_829E1260 -> sub_8318CEC0:
+  1 music, 0 SFX, 2 voice, 3 cinematics). The per-category table at 0x833D0B00 (MUSIC_ENTRANCE ...) is all 1.0 and ends in a stub
+  (sub_82A031E8 -> sub_82726A80), so entrance music has no level of its own to raise. The stereo fold (audio/downmix.h) lowers everything
+  by 4.6 dB alike and drops the LFE channel; SetOutputGain is never called. Way to louder music: SFX / voice down at sub_8318CEC0 plus
+  SetOutputGain up. First the owner tries SFX and Voice at 6 in the game's menu.
 - Converted SvR moves (moves09.py) freeze both wrestlers in matches (Gordbuster 2 on 1 Dec; after a running move on 26 Dec, while
   crowd and commentary go on: they stand in the idle acts 2005x / 2015x). roster_mods.cpp now puts each one's base WWE '13 move in the
   moveset (WWE13_MOD_NEW_MOVES=1: the converted ones); the cause in the converted data is still open. "[wwe13-slots]" lists each
