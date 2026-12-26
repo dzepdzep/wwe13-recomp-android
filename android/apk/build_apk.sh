@@ -47,6 +47,9 @@ if [ -f "$A/drivers/libvulkan_freedreno.so" ]; then
   mkdir -p "$W/apk/assets/drivers"; cp "$A/drivers/libvulkan_freedreno.so" "$W/apk/assets/drivers/libvulkan_freedreno.bin"
 fi
 if [ -d "$A/shader-cache" ]; then mkdir -p "$W/apk/assets/shader-cache"; cp "$A"/shader-cache/* "$W/apk/assets/shader-cache/"; fi
+# Licence texts that go with the binary (the 2K14 renderer is Jarrod's, BSD 3-Clause; ReXGlue SDK).
+mkdir -p "$W/apk/assets/licenses"; cp "$HERE/../../sdk/LICENSE" "$W/apk/assets/licenses/LICENSE-rexglue-sdk"
+if [ "${K14:-0}" = 1 ]; then cp "$HERE/../../game/k14rdr/LICENSE-wwe2k14-recomp" "$W/apk/assets/licenses/"; fi
 python3 -I "$HERE/zipalign.py" "$W/unaligned.apk" "$W/apk" "$W/aligned.apk"
 
 KS=$HERE/debug.keystore

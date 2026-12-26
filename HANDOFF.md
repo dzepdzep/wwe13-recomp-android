@@ -82,6 +82,12 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   (ps_prompts_match.h: shape + letter), mip levels made again. Log "[wwe13-ps] ... Xbox button found" / "looks a little like" (near
   misses: lower the limits only with those numbers). WWE13_DDS_DUMP now also writes named_<texture name>_<w>x<h>_<hash>. Tested on a PC
   with drawn buttons only; NOT with the game's textures and NOT on a device.
+- test15 / test16 on the Flip 2 (laptop session, 2026-12-26): 1087 + 109 names loaded (text set 5), 60 FPS in matches after 3 minutes,
+  26 announce log lines in the whole session, mods pages change also after a return to the title, "HOLD A KICK OUT" now a cross, nobody
+  stuck in a 6-man, save unchanged, no crash. Search differences on real icons 2.8-13.6 (limit 26). Open: the grapple-struggle prompt was
+  not reached (four 32x32 icons that were skipped before are now swapped), the first RT press on the select screen is lost once, the
+  cursor box is not on the named wrestler in the Divas tile (maybe the game's own way: compare with mods off), a Rumble, all sound.
+- The APK now carries the licence texts (assets/licenses); v1.0.8 before this did not have Jarrod's.
 - Ported wrestlers' hair "doesn't look good" (owner; no photo, not known which wrestlers). Lead for the Hardys, NOT proven: charport gives
   their hair the template wrestler's material (convert09.py piece.meshes[0]): his highlight colours / exponents / shifts (g_SpeCol*,
   g_SpecExp*, g_fPrimaryShift...) and normal-slot texture. The 2K14 superstars bring their own hair material: another cause there.
