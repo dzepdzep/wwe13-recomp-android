@@ -76,6 +76,15 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   + 56772: +76 = 2 loaded, +88 which grid, 12 bytes each from +48 {columns, rows, row pointers}) and patched right before the cells are
   made (sub_82776610). The "54" the search looks for is only the heap the rows were allocated from. In test15, NOT tested on a device yet.
 - Two Laylas in the Divas list are the game's own (80) and the 2K14 mod's (228); not a bug.
+- Button icons (test16, 2026-12-26): the "press A" of a grapple struggle (owner's description) stayed Xbox. The swap and the dump skipped
+  textures under 64x32 / not DXT, and saw only three load paths. Now every 2D texture passes sub_82ABE0B0 (object name at +16, r5 data, r6
+  size): known icons are swapped there too, and every small texture is compared with the Xbox buttons of the game's OWN sheet
+  (ps_prompts_match.h: shape + letter), mip levels made again. Log "[wwe13-ps] ... Xbox button found" / "looks a little like" (near
+  misses: lower the limits only with those numbers). WWE13_DDS_DUMP now also writes named_<texture name>_<w>x<h>_<hash>. Tested on a PC
+  with drawn buttons only; NOT with the game's textures and NOT on a device.
+- Ported wrestlers' hair "doesn't look good" (owner; no photo, not known which wrestlers). Lead for the Hardys, NOT proven: charport gives
+  their hair the template wrestler's material (convert09.py piece.meshes[0]): his highlight colours / exponents / shifts (g_SpeCol*,
+  g_SpecExp*, g_fPrimaryShift...) and normal-slot texture. The 2K14 superstars bring their own hair material: another cause there.
 - test12 feedback (owner, Flip 2): moves look and connect much better (converted moves swapped). Open: frame drops in entrances, odd
   artifacts (no picture yet), entrance music very quiet (everyone's, see next point), the "mash A" prompt still shows the Xbox A:
   its texture is not in ps_prompts_small_data.h; dump with WWE13_DDS_DUMP=<dir> + WWE13_DDS_DUMP_MAX=256, then make_ps_prompts_small.py.

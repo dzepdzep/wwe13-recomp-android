@@ -6,15 +6,25 @@
 // unpacks one (uncompressed size = little-endian u32 at header + 12). After it returns, a DDS in the output that is
 // exactly one of the game's icon sheets (size, format and a hash of its pixels) gets the patches from ps_prompts_data.h:
 // our own PlayStation icons, blended in per 4x4 block and re-encoded as DXT5. No game file is changed; anything else is left alone.
+//
+// Every 2D texture of the game is made in sub_82ABE0B0 (object: name at +16; r5 data, r6 size). There the same is done once
+// more, whatever way the texture was loaded, and every small texture is compared with the Xbox buttons of the game's own icon
+// sheet (ps_prompts_match.h): a shape that is one of them gets our icon too. So prompts nobody listed are found as well (the
+// "press A repeatedly" of a grapple struggle stayed an Xbox A). Log: "[wwe13-ps]".
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <cstdio>
+#include <map>
+#include <mutex>
+#include <string>
+#include <vector>
 
 #include <rex/logging.h>
 #include <rex/ppc/context.h>
 #include "rex_compat.h"
 #include "ps_prompts_data.h"
+#include "ps_prompts_match.h"
 #include "ps_prompts_small_data.h"  // the in-match prompt icons that are textures of their own (reversal RT, Y, B, LB, RS; signature / finisher Y, pin B)
 
 namespace {
@@ -129,8 +139,146 @@ void ApplyPatches(uint8_t* px, uint32_t sheet, uint32_t width, const wwe13_ps::P
   }
 }
 
+// ---- whole pictures, for the button search and the smaller mip levels ----
+using wwe13_ps_match::Box;
+using wwe13_ps_match::Image;
+
+enum class Format { kNone, kDxt5, kBgra, kRgba };
+Format FormatOf(const uint8_t* d) {
+  if (std::memcmp(d + 84, "DXT5", 4) == 0) return Format::kDxt5;
+  if (Le32(d + 84) != 0 || Le32(d + 88) != 32 || Le32(d + 104) != 0xFF000000u) return Format::kNone;
+  return Le32(d + 92) == 0x00FF0000u ? Format::kBgra : Le32(d + 92) == 0x000000FFu ? Format::kRgba : Format::kNone;
+}
+uint32_t LevelBytes(Format f, uint32_t w, uint32_t h) { return f == Format::kDxt5 ? ((w + 3) / 4) * ((h + 3) / 4) * 16 : w * h * 4; }
+
+Image Decode(Format f, const uint8_t* px, int w, int h) {
+  Image im;
+  im.w = w, im.h = h, im.px.resize(size_t(w) * h * 4);
+  if (f != Format::kDxt5) {
+    std::memcpy(im.px.data(), px, im.px.size());
+    if (f == Format::kBgra) for (size_t i = 0; i < im.px.size(); i += 4) std::swap(im.px[i], im.px[i + 2]);
+    return im;
+  }
+  for (int by = 0; by < (h + 3) / 4; ++by)
+    for (int bx = 0; bx < (w + 3) / 4; ++bx, px += 16) {
+      uint8_t b[16][4];
+      DecodeBlock(px, b);
+      for (int i = 0; i < 16; ++i)
+        if (const int x = bx * 4 + i % 4, y = by * 4 + i / 4; x < w && y < h) std::memcpy(im.at(x, y), b[i], 4);
+    }
+  return im;
+}
+
+// Writes the picture back; with `was`, only the blocks that differ from it.
+void Encode(Format f, const Image& im, uint8_t* px, const Image* was) {
+  if (f != Format::kDxt5) {
+    std::memcpy(px, im.px.data(), im.px.size());
+    if (f == Format::kBgra) for (size_t i = 0; i < im.px.size(); i += 4) std::swap(px[i], px[i + 2]);
+    return;
+  }
+  for (int by = 0; by < (im.h + 3) / 4; ++by)
+    for (int bx = 0; bx < (im.w + 3) / 4; ++bx, px += 16) {
+      uint8_t b[16][4];
+      bool same = was != nullptr;
+      for (int i = 0; i < 16; ++i) {
+        const int x = std::min(bx * 4 + i % 4, im.w - 1), y = std::min(by * 4 + i / 4, im.h - 1);
+        std::memcpy(b[i], im.at(x, y), 4);
+        if (was) same = same && std::memcmp(b[i], was->at(x, y), 4) == 0;
+      }
+      if (!same) EncodeBlock(b, px);
+    }
+}
+
+// The smaller mip levels of a changed DDS, made again from the first one (the game draws small icons from them).
+void RemakeMips(uint8_t* d, uint32_t size, Format f) {
+  const uint32_t levels = std::min<uint32_t>(Le32(d + 28), 16);
+  uint32_t w = Le32(d + 16), h = Le32(d + 12), at = 128;
+  if (levels < 2) return;
+  Image im = Decode(f, d + at, int(w), int(h));
+  for (uint32_t l = 1; l < levels; ++l) {
+    at += LevelBytes(f, w, h);
+    w = std::max(1u, w / 2), h = std::max(1u, h / 2);
+    if (at + LevelBytes(f, w, h) > size) return;
+    im = wwe13_ps_match::Half(im);
+    Encode(f, im, d + at, nullptr);
+  }
+}
+
+// The buttons of the icon sheets (their cells in both sheets; the art is the patch of sheet 0 there).
+struct Button { const char* name; uint16_t x, y; };
+constexpr Button kButtons[] = {{"square", 0, 0},     {"triangle", 64, 0}, {"circle", 128, 0},    {"cross", 192, 0},
+                               {"L1", 0, 180},       {"R1", 76, 180},     {"L2", 0, 216},        {"R2", 76, 216},
+                               {"SHARE", 152, 176},  {"OPTIONS", 152, 220}};
+constexpr int kButtonCount = int(sizeof(kButtons) / sizeof(kButtons[0]));
+
+const wwe13_ps::Patch* ArtPatch(int button) {
+  for (const auto& p : wwe13_ps::kPatches)
+    if (p.sheet == 0 && p.mode == 0 && p.x == kButtons[button].x && p.y == kButtons[button].y) return &p;
+  return nullptr;
+}
+Image Art(int button) {
+  Image im;
+  if (const auto* p = ArtPatch(button)) im.w = p->w, im.h = p->h, im.px.assign(p->rgba, p->rgba + size_t(p->w) * p->h * 4);
+  return im;
+}
+Image Cell(const Image& sheet, int button) {
+  Image im;
+  const auto* p = ArtPatch(button);
+  if (!p || p->x + p->w > sheet.w || p->y + p->h > sheet.h) return im;
+  im.w = p->w, im.h = p->h, im.px.resize(size_t(im.w) * im.h * 4);
+  for (int y = 0; y < im.h; ++y) std::memcpy(im.at(0, y), sheet.at(p->x, p->y + y), size_t(im.w) * 4);
+  return im;
+}
+
+std::mutex g_lock;
+std::vector<wwe13_ps_match::Template> g_templates;  // (the game's Xbox buttons, from the first sheet that was loaded)
+
+// An untouched icon sheet: what the Xbox buttons look like.
+void Learn(const uint8_t* px, uint32_t w, uint32_t h) {
+  std::lock_guard<std::mutex> hold(g_lock);
+  if (!g_templates.empty()) return;
+  const Image sheet = Decode(Format::kDxt5, px, int(w), int(h));
+  for (int b = 0; b < kButtonCount; ++b) {
+    const Image cell = Cell(sheet, b);
+    const Box box = wwe13_ps_match::Bounds(cell, wwe13_ps_match::kSolid);
+    if (box.w() < 12 || box.h() < 12) continue;
+    g_templates.push_back({b, float(box.w()) / float(box.h()), wwe13_ps_match::MakePrint(cell, box)});
+  }
+  REXLOG_INFO("[wwe13-ps] {} Xbox buttons learned from the {}x{} icon sheet", g_templates.size(), w, h);
+}
+
+// Is a texture of an icon sheet's size such a sheet that is not on our list (another language, compressed again)?
+bool IsSheet(const Image& im) {
+  std::lock_guard<std::mutex> hold(g_lock);
+  int same = 0;
+  for (const auto& t : g_templates) {
+    const Image cell = Cell(im, t.icon);
+    const Box box = wwe13_ps_match::Bounds(cell, wwe13_ps_match::kSolid);
+    if (box.w() >= 12 && box.h() >= 12 && wwe13_ps_match::Diff(wwe13_ps_match::MakePrint(cell, box), t.print) < 12) ++same;
+  }
+  return same >= 5;
+}
+
 // WWE13_DDS_DUMP=<dir> (finding textures to replace): every DXT texture (64..1024 wide) unpacked from a pac is written
 // there once, named <w>x<h>_<fourcc>_<hash>.dds. WWE13_DDS_DUMP_MAX=256: only up to that size (icons).
+// At the texture's creation (sub_82ABE0B0) its name goes in front, and every size and format is written.
+void DumpNamed(const uint8_t* d, uint32_t size, const std::string& name) {
+  static const char* dir = std::getenv("WWE13_DDS_DUMP");
+  static const uint32_t max = [] { const char* e = std::getenv("WWE13_DDS_DUMP_MAX"); return e && *e ? uint32_t(std::atoi(e)) : 1024u; }();
+  if (!dir || !*dir || size < 16) return;
+  const bool dds = size > 128 && std::memcmp(d, "DDS ", 4) == 0;
+  const uint32_t w = dds ? Le32(d + 16) : 0, h = dds ? Le32(d + 12) : 0;
+  if (w > max || h > max || (!dds && size > max * max * 4)) return;
+  std::string file;
+  for (char c : name) file += (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_' ? c : '-';
+  const uint32_t top = dds && FormatOf(d) != Format::kNone ? std::min(LevelBytes(FormatOf(d), w, h), size - 128) : size - (dds ? 128 : 0);
+  char path[512];
+  std::snprintf(path, sizeof(path), "%s/named_%s_%ux%u_%016llx.%s", dir, file.c_str(), w, h,
+                static_cast<unsigned long long>(Fnv(d + (dds ? 128 : 0), top)), dds ? "dds" : "bin");
+  if (FILE* f = std::fopen(path, "rb")) { std::fclose(f); return; }
+  if (FILE* f = std::fopen(path, "wb")) { std::fwrite(d, 1, size, f); std::fclose(f); }
+}
+
 void DumpTextures(const uint8_t* out, uint32_t size) {
   static const char* dir = std::getenv("WWE13_DDS_DUMP");
   if (!dir || !*dir) return;
@@ -157,8 +305,21 @@ void DumpTextures(const uint8_t* out, uint32_t size) {
   }
 }
 
+// What the search would have made of an icon that is on our list (only logged: shows whether kSame fits the game's icons).
+void CheckSearch(const Image& im) {
+  static int logged = 0;
+  std::lock_guard<std::mutex> hold(g_lock);
+  if (g_templates.empty() || logged >= 24) return;
+  ++logged;
+  for (const Box& b : wwe13_ps_match::Shapes(im)) {
+    if (b.w() < 12 || b.h() < 12) continue;
+    const auto hit = wwe13_ps_match::Closest(im, b, g_templates);
+    REXLOG_INFO("[wwe13-ps] check: listed {}x{} icon, shape ({}, {}, {}, {}) is closest to {} (difference {:.1f}, letter {:.2f})", im.w,
+                im.h, b.x0, b.y0, b.x1, b.y1, hit.icon < 0 ? "none" : kButtons[hit.icon].name, hit.icon < 0 ? 0.0f : hit.diff, hit.letter);
+  }
+}
+
 void PatchSheets(uint8_t* out, uint32_t size, uint32_t guest) {
-  DumpTextures(out, size);
   if (!Enabled()) return;
   static const uint8_t kMagic[] = {'D', 'D', 'S', ' ', 0x7c, 0, 0, 0};
   for (uint32_t i = 0; i + 128 <= size;) {
@@ -181,15 +342,86 @@ void PatchSheets(uint8_t* out, uint32_t size, uint32_t guest) {
     static int logged = 0;
     for (uint32_t s = 0; s < sizeof(wwe13_ps::kSheets) / sizeof(wwe13_ps::kSheets[0]); ++s) {
       if (!match(wwe13_ps::kSheets[s])) continue;
+      if (s < 2) Learn(px, w, h);
       ApplyPatches(px, s, w, wwe13_ps::kPatches);
+      RemakeMips(out + at, size - at, Format::kDxt5);
       if (logged++ < 24) REXLOG_INFO("[wwe13-ps] {}x{} button icon sheet at guest 0x{:08X} -> PlayStation icons", w, h, guest + at);
     }
     for (uint32_t s = 0; s < sizeof(wwe13_ps_small::kSheets) / sizeof(wwe13_ps_small::kSheets[0]); ++s) {
       if (!match(wwe13_ps_small::kSheets[s])) continue;
+      CheckSearch(Decode(Format::kDxt5, px, int(w), int(h)));
       ApplyPatches(px, s, w, wwe13_ps_small::kPatches);
+      RemakeMips(out + at, size - at, Format::kDxt5);
       if (logged++ < 24) REXLOG_INFO("[wwe13-ps] {}x{} in-match icon at guest 0x{:08X} -> PlayStation icon", w, h, guest + at);
     }
   }
+}
+
+// A 2D texture is about to be made from this file (its bytes may be changed).
+void PatchCreated(uint8_t* d, uint32_t size, const std::string& name, uint32_t guest) {
+  DumpNamed(d, size, name);
+  if (!Enabled() || size < 128 + 256 || std::memcmp(d, "DDS ", 4) != 0) return;
+  const Format f = FormatOf(d);
+  const uint32_t h = Le32(d + 12), w = Le32(d + 16);
+  if (f == Format::kNone || w < 16 || h < 16 || w > 512 || h > 512 || 128 + LevelBytes(f, w, h) > size) return;
+  if (f == Format::kDxt5) PatchSheets(d, size, guest);
+  const bool sheet = f == Format::kDxt5 && h == 512 && (w == 256 || w == 512);
+  if (!sheet && w * h > 256 * 128) return;
+
+  const uint64_t hash = Fnv(d + 128, LevelBytes(f, w, h));
+  static std::map<uint64_t, std::vector<wwe13_ps_match::Hit>> known;  // (g_lock)
+  std::vector<wwe13_ps_match::Hit> hits;
+  bool first = false;
+  if (sheet) {
+    static std::map<uint64_t, bool> sheets;  // (g_lock)
+    int is = -1;
+    {
+      std::lock_guard<std::mutex> hold(g_lock);
+      if (g_templates.empty()) return;
+      if (const auto it = sheets.find(hash); it != sheets.end()) is = it->second;
+    }
+    if (is < 0) {
+      is = IsSheet(Decode(f, d + 128, int(w), int(h)));
+      std::lock_guard<std::mutex> hold(g_lock);
+      sheets[hash] = is != 0;
+    }
+    if (!is) return;
+    ApplyPatches(d + 128, w == 256 ? 0 : 1, w, wwe13_ps::kPatches);
+    RemakeMips(d, size, f);
+    REXLOG_INFO("[wwe13-ps] texture '{}' {}x{} {:016x}: an icon sheet not on the list -> PlayStation icons", name, w, h, hash);
+    return;
+  }
+  {
+    std::lock_guard<std::mutex> hold(g_lock);
+    if (g_templates.empty()) return;
+    if (const auto it = known.find(hash); it != known.end()) {
+      if (it->second.empty()) return;
+      hits = it->second;
+    } else {
+      first = true;
+    }
+  }
+  Image im = Decode(f, d + 128, int(w), int(h));
+  if (first) {
+    std::lock_guard<std::mutex> hold(g_lock);
+    std::vector<wwe13_ps_match::Hit> near;
+    hits = known[hash] = wwe13_ps_match::Find(im, g_templates, &near);
+    static int logged = 0;
+    for (const auto& n : near)
+      if (logged++ < 60)
+        REXLOG_INFO("[wwe13-ps] texture '{}' {}x{} {:016x}: ({}, {}, {}, {}) looks a little like {}, left alone (difference {:.1f}, letter {:.2f})",
+                    name, w, h, hash, n.box.x0, n.box.y0, n.box.x1, n.box.y1, kButtons[n.icon].name, n.diff, n.letter);
+  }
+  if (hits.empty()) return;
+  const Image was = im;
+  for (const auto& hit : hits) {
+    wwe13_ps_match::Place(im, hit.box, Art(hit.icon), hit.icon < 4);
+    if (first)
+      REXLOG_INFO("[wwe13-ps] texture '{}' {}x{} {:016x}: Xbox button found at ({}, {}, {}, {}) -> {} (difference {:.1f}, letter {:.2f})", name,
+                  w, h, hash, hit.box.x0, hit.box.y0, hit.box.x1, hit.box.y1, kButtons[hit.icon].name, hit.diff, hit.letter);
+  }
+  Encode(f, im, d + 128, &was);
+  RemakeMips(d, size, f);
 }
 }  // namespace
 
@@ -202,6 +434,7 @@ extern "C" PPC_FUNC(sub_82B29CA0) {
   if (std::memcmp(h, "BPE ", 4) != 0) return;
   const uint32_t size = Le32(h + 12);
   if (size < 128 + 64 * 32 || size > (64u << 20)) return;
+  DumpTextures(base + dest, size);
   PatchSheets(base + dest, size, dest);
 }
 
@@ -214,6 +447,7 @@ extern "C" PPC_FUNC(sub_82B38500) {
   const uint8_t* h = base + header;
   const uint32_t size = Le32(h + 12);
   if (size < 128 + 64 * 32 || size > (64u << 20)) return;
+  DumpTextures(base + dest, size);
   PatchSheets(base + dest, size, dest);
 }
 
@@ -222,5 +456,19 @@ extern "C" PPC_FUNC(sub_82B38500) {
 // hook. pac_diag.cpp calls this after every part it extracts.
 void wwe13_ps_prompts_part(uint8_t* base, uint32_t dest, uint32_t size) {
   if ((!Enabled() && !std::getenv("WWE13_DDS_DUMP")) || !dest || size < 128 + 64 * 32 || size > (64u << 20)) return;
+  DumpTextures(base + dest, size);
   PatchSheets(base + dest, size, dest);
+}
+
+// Every 2D texture of the game: (object, ?, data, size, kind 0 = 2D); the object's name is at +16 (15 letters, +31 = 0).
+extern "C" PPC_FUNC(__imp__sub_82ABE0B0);
+extern "C" PPC_FUNC(sub_82ABE0B0) {
+  static const bool on = Enabled() || std::getenv("WWE13_DDS_DUMP");
+  const uint32_t data = ctx.r5.u32, size = ctx.r6.u32;
+  if (on && data && ctx.r7.u32 == 0 && size > 16 && size < (64u << 20)) {
+    std::string name;
+    for (uint32_t i = 0; i < 15 && PPC_LOAD_U8(ctx.r3.u32 + 16 + i); ++i) name += char(PPC_LOAD_U8(ctx.r3.u32 + 16 + i));
+    PatchCreated(base + data, size, name, data);
+  }
+  __imp__sub_82ABE0B0(ctx, base);
 }
