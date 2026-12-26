@@ -88,6 +88,12 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   not reached (four 32x32 icons that were skipped before are now swapped), the first RT press on the select screen is lost once, the
   cursor box is not on the named wrestler in the Divas tile (maybe the game's own way: compare with mods off), a Rumble, all sound.
 - The APK now carries the licence texts (assets/licenses); v1.0.8 before this did not have Jarrod's.
+- test17 (NOT yet seen on a device): converted hair is put in order from the head outwards when 2K14's renderer loads the model
+  (k14rdr/src/renderer_scene/hair_order.h; only ids of a roster.txt written by charport; WWE13_K14_HAIR_SORT=0 turns it off; log
+  "[scene][hair_order]"). Why: owner's picture of Matt Hardy '09 from behind: strands the colour of skin on black hair, measured
+  (101,87,75) = what a 60% black strand over his neck gives (107,85,69). Hair writes depth, so a strand listed before the hair under it
+  shows the skin and keeps that hair out. The game's own renderer (2K14 renderer off) still gets the SvR order: the real place for that is
+  convert09.py. 2K14 superstars' hair is not touched.
 - Ported wrestlers' hair "doesn't look good" (owner; no photo, not known which wrestlers). Lead for the Hardys, NOT proven: charport gives
   their hair the template wrestler's material (convert09.py piece.meshes[0]): his highlight colours / exponents / shifts (g_SpeCol*,
   g_SpecExp*, g_fPrimaryShift...) and normal-slot texture. The 2K14 superstars bring their own hair material: another cause there.

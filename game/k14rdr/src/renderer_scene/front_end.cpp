@@ -40,6 +40,7 @@
 #include "technique_pick.h"  // S103 TQF: the pixel variant of a yProp draw from the technique word
 #include "part_clock_lookup.h"   // S103 E5
 #include "piece_row_rule.h"   // S105 A5b: MeshAnswersPieceRow
+#include "hair_order.h"   // WWE '13: converted hair, inner layers first
 #include "piece_draw_rule.h"  // S108 HAIR: a wrestler piece's translucent mesh = GEQUAL 128 + depth write (sub_8259E488)
 #include "shader_reload.h"  // S101 lane24
 #include "upload_check.h"   // S108 AL1: the pure upload refusals + their draw_shortfall report
@@ -1121,13 +1122,49 @@ int FrontEnd::AddModelImpl(const assets::Model& model, std::vector<std::string>&
   ApplyLmRow(*m);
   std::vector<uint8_t> vb, ib, svb;
   int src_index = -1;
-  for (const assets::Mesh& me : model.meshes) {
+  // WWE '13: the hair of a wrestler converted from an older game, from the head outwards (hair_order.h): its triangles, and its meshes among themselves (each keeps its src number: the mesh masks go by it).
+  std::vector<assets::Mesh> hair_sorted;
+  std::vector<std::pair<const assets::Mesh*, const assets::Mesh*>> mesh_list;   // (the model's own mesh, what is drawn for it)
+  for (const assets::Mesh& me : model.meshes) mesh_list.emplace_back(&me, &me);
+  {
+    std::vector<size_t> at;
+    std::vector<const assets::Mesh*> hair;
+    for (size_t i = 0; i < model.meshes.size(); ++i) {
+      const assets::Mesh& me = model.meshes[i];
+      if (!hair_order::IsHairKey(me.src_kind, me.src_key) || me.indices.size() < 3 || !hair_order::IsConverted(me.src_pac)) continue;
+      if (std::any_of(me.indices.begin(), me.indices.end(), [&](uint32_t ix) { return ix >= me.vertices.size(); })) continue;
+      at.push_back(i), hair.push_back(&me);
+    }
+    const hair_order::Head head = hair.empty() ? hair_order::Head{} : hair_order::HeadOf(hair, (model.bounds_min[1] + model.bounds_max[1]) * 0.5f);
+    if (head.ok) {
+      std::vector<const assets::Mesh*> by_out = hair;
+      std::stable_sort(by_out.begin(), by_out.end(), [&](const assets::Mesh* a, const assets::Mesh* b) { return hair_order::MeanOut(*a, head) < hair_order::MeanOut(*b, head); });
+      hair_sorted.reserve(hair.size());
+      for (size_t k = 0; k < at.size(); ++k) {
+        hair_sorted.push_back(*by_out[k]);
+        const size_t moved = hair_order::Sort(*by_out[k], head, hair_sorted.back().indices);
+        mesh_list[at[k]] = {by_out[k], &hair_sorted.back()};
+        rdr::Log("[scene][hair_order] %s: hair mesh %d of %d (%s, %s): %d of %d triangles moved, %.1f from the head's middle", m->label.c_str(), int(k) + 1, int(at.size()), by_out[k]->part.c_str(),
+                 by_out[k]->material >= 0 && size_t(by_out[k]->material) < m->materials.size() ? m->materials[size_t(by_out[k]->material)].shader.c_str() : "-", int(moved), int(by_out[k]->indices.size() / 3),
+                 double(hair_order::MeanOut(*by_out[k], head)));
+      }
+    }
+  }
+  std::vector<int> src_of(model.meshes.size(), -1);   // the number each mesh has in the model's own order (what is skipped below has none)
+  for (size_t i = 0, k = 0; i < model.meshes.size(); ++i) {
+    const assets::Mesh& me = model.meshes[i];
+    if (me.vertices.empty() || me.indices.size() < 3 || me.part.rfind("crowd flash", 0) == 0) continue;
+    if (std::any_of(me.indices.begin(), me.indices.end(), [&](uint32_t ix) { return ix >= me.vertices.size(); })) continue;
+    src_of[i] = int(k++);
+  }
+  for (const auto& [own, drawn] : mesh_list) {
+    const assets::Mesh& me = *drawn;
     if (me.vertices.empty() || me.indices.size() < 3) continue;
     bool bad = false;
     for (uint32_t ix : me.indices) bad = bad || ix >= me.vertices.size();
     if (bad) { warnings.push_back("mesh '" + me.part + "': index out of range, skipped"), upload::ReportUploadRefusal("mesh_upload", model.label, "mesh '" + me.part + "'", "index out of range, skipped"); continue; }   // S108 AL1
     if (me.part.rfind("crowd flash", 0) == 0) continue;  // the flash sprite is the viewer's flash pass, not a scene mesh
-    ++src_index;
+    src_index = src_of[size_t(own - model.meshes.data())];
     const int material = (me.material >= 0 && size_t(me.material) < m->materials.size()) ? me.material : -1;
     std::vector<uint32_t> src_extra;   // S103 W2B (review F2): the piece ids whose extra (spring-hair) nodes ANY chunk of this source mesh skins to (SceneFrame::absent_extras skips all its chunks)
     // Appends one drawable piece (the whole mesh, or a skin chunk of it) to the model's buffers.
