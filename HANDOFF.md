@@ -75,7 +75,12 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   1 music, 0 SFX, 2 voice, 3 cinematics). The per-category table at 0x833D0B00 (MUSIC_ENTRANCE ...) is all 1.0 and ends in a stub
   (sub_82A031E8 -> sub_82726A80), so entrance music has no level of its own to raise. The stereo fold (audio/downmix.h) lowers everything
   by 4.6 dB alike and drops the LFE channel; SetOutputGain is never called. Way to louder music: SFX / voice down at sub_8318CEC0 plus
-  SetOutputGain up. First the owner tries SFX and Voice at 6 in the game's menu.
+  SetOutputGain up. Done
+  2026-12-26: launcher GAME -> Entrance music (WWE13_MUSIC_BOOST 1 / 2, game/src/entrance_volume.cpp) does that between sub_82AA65B0
+  (an entrance scene starts) and sub_82AA6650 (match / menu). NOT tested on a device: the RTPC's curve is in the game's sound banks,
+  so 80 / 60 % may be too much or too little. Log: "[wwe13-music]".
+- Vintage look: the launcher switch exists since v1.0.8's first build and reaches both the binder and the scene draw (checked in the
+  code 2026-12-26: --wwe2k14_film_grain -> ApplyStartSettings -> g_quality.film_grain). Not looked at on a device.
 - Converted SvR moves (moves09.py) freeze both wrestlers in matches (Gordbuster 2 on 1 Dec; after a running move on 26 Dec, while
   crowd and commentary go on: they stand in the idle acts 2005x / 2015x). roster_mods.cpp now puts each one's base WWE '13 move in the
   moveset (WWE13_MOD_NEW_MOVES=1: the converted ones); the cause in the converted data is still open. "[wwe13-slots]" lists each

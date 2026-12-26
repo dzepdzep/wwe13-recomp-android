@@ -94,8 +94,11 @@ bool Keep60() {
 }
 }  // namespace
 
+void wwe13_entrance_volume(PPCContext& ctx, uint8_t* base, bool entrance);  // entrance_volume.cpp
+
 extern "C" PPC_FUNC(__imp__sub_82AA65B0);
 extern "C" PPC_FUNC(sub_82AA65B0) {
+  wwe13_entrance_volume(ctx, base, true);
   const uint32_t rate = PPC_LOAD_U32(0x835B2DF0);
   if (Lock30Requested()) {
     REXLOG_INFO("[wwe13-rate] halve request at rate {} ({})", rate,
@@ -121,6 +124,7 @@ extern "C" PPC_FUNC(sub_82AA65B0) {
 // timed in both modes: [wwe13-rate] halve ... = phase start, restore ... = phase end.
 extern "C" PPC_FUNC(__imp__sub_82AA6650);
 extern "C" PPC_FUNC(sub_82AA6650) {
+  wwe13_entrance_volume(ctx, base, false);
   const uint32_t rate = PPC_LOAD_U32(0x835B2DF0);
   if (Lock30Active()) {
     REXLOG_INFO("[wwe13-rate] restore request at rate {} (suppressed; locked at 30)", rate);

@@ -19,6 +19,8 @@ launcher's UPDATES page or install the new APK over the old one; your game files
 - **DRAG touch button:** holds LT while your finger is on it, to grab and drag opponents (RUN stays a tap on / off).
 - **GRAPHICS → Depth of field:** turn the background blur off for a sharper picture.
 - **GRAPHICS → Vintage look:** turn the sepia / film grain on the retro arenas off (2K14 renderer).
+- **GAME → Entrance music:** Louder or Much louder turns the crowd and the commentators down during entrances (off by
+  default).
 - **2K14 renderer:** many internal addresses still pointed at WWE 2K14's code instead of WWE '13's; they are fixed,
   so more of the renderer's own crowd, particle, shadow and arena-screen handling now applies to WWE '13.
 

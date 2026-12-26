@@ -324,6 +324,10 @@ public class LauncherActivity extends Activity {
                 + "Difficulty, reversals and your own kick-outs stay the same.", 13, DIM));
         settings.addView(spinnerRow("Button icons in the game", new String[] {"Xbox (A B X Y)", "PlayStation (✕ ○ □ △)"},
                 prefs.getInt("button_icons", 0), i -> prefs.edit().putInt("button_icons", i).apply()));
+        settings.addView(spinnerRow("Entrance music", new String[] {"Normal (like the original)", "Louder", "Much louder"},
+                prefs.getInt("entrance_music", 0), i -> prefs.edit().putInt("entrance_music", i).apply()));
+        settings.addView(text("Louder: the crowd and the commentators are turned down during entrances and come back for the match; "
+                + "the whole game gets a little louder. The game's own volume settings stay as you set them.", 13, DIM));
         // ---- CONTROLS
         currentTab = "CONTROLS";
         settings = section(page, "Touch controls");
@@ -673,6 +677,7 @@ public class LauncherActivity extends Activity {
             env.append("WWE13_TRAINING=").append(Features.EXTRAS && prefs.getBoolean("training", false) ? "1" : "").append('\n');
             env.append("WWE13_PS_PROMPTS=").append(prefs.getInt("button_icons", 0) == 1 ? "1" : "").append('\n');
             env.append("WWE13_AI_KICKOUT=").append(new String[] {"", "55", "10"}[Math.max(0, Math.min(2, prefs.getInt("cpu_kickouts", 0)))]).append('\n');
+            env.append("WWE13_MUSIC_BOOST=").append(new String[] {"", "1", "2"}[Math.max(0, Math.min(2, prefs.getInt("entrance_music", 0)))]).append('\n');
             env.append("WWE13_SHOW_FPS=").append(prefs.getBoolean("show_fps", false) ? "1" : "").append('\n');
             env.append("WWE13_RENDERER_2K14=").append(Features.K14 && prefs.getBoolean("renderer_2k14", true) ? "1" : "").append('\n');
             write(new File(root, "env.txt"), env.toString());

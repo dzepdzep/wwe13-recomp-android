@@ -93,6 +93,7 @@ set(WWE13_SOURCES
   src/ring_shadows.cpp
   src/script_empty_slot.cpp
   src/announcer_names.cpp
+  src/entrance_volume.cpp
   src/d3d_layer_glue.cpp
   src/tiling_hooks.cpp
   src/perf_hint.cpp)
