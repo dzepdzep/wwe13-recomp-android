@@ -103,8 +103,8 @@ What the community found, which matches our limitations below:
    WWE '13's animations only: movesets are mapped to the closest WWE '13 moves (by move name / category), entrances use a WWE '13
    entrance (another superstar's, or a Create-an-Entrance-style one), with the source game's music and titantron.
 7. **Audio / video.** Entrance music: decode the source's Wwise audio to PCM and re-encode into WWE '13's Wwise format (k14port does
-   the WWE '13 side). Titantrons: Bink 2 -> WWE '13's KB2d (k14port's `kb2d_enc`). Commentary name calls cannot be added (no
-   recorded lines); the commentators skip the name, as for created superstars.
+   the WWE '13 side). Titantrons: Bink 2 -> WWE '13's KB2d (k14port's `kb2d_enc`). Spoken names: the recorded names the
+   game offers for created superstars, matched by name (game/src/announcer_names.cpp); a name that is not on those lists stays silent.
 8. **Compression of the newest PC games.** If 2K18+ payloads are Oodle-compressed, decoding needs either the game's own Oodle DLL on
    the converting PC (one-time, local) or an open-source decoder; the output never contains Oodle.
 9. **Save.** The roster's records live in the save (320-byte records); mod superstars are filled in memory each run, so removing a

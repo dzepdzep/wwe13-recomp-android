@@ -956,7 +956,9 @@ bool wwe13_roster_hint(int* page, int* pages) {
 // page switch runs those two again from the update instead of leaving and re-entering the screen, so the players' picks
 // and cursors stay.
 extern "C" PPC_FUNC(__imp__sub_82776610);
+void wwe13_announce_load(PPCContext& ctx, uint8_t* base);  // announcer_names.cpp
 void wwe13_select_refresh(PPCContext& ctx, uint8_t* base, const char* from) {
+  if (!g_new_records.empty() && g_select_screen.load() && ctx.r3.u32 == g_select_screen.load()) wwe13_announce_load(ctx, base);
   const uint32_t screen = g_select_screen.load();
   if (!screen || ctx.r3.u32 != screen || !g_refresh_pending.exchange(false)) return;
   const uint32_t grid = PPC_LOAD_U32(screen + 56776);

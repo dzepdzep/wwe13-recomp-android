@@ -62,9 +62,14 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   for missing mod wrestlers (nearest id); now the nearest playable superstar of the same sex. After the title screen no mods page and
   padlocks: the select grid was probably outside the searched range (wide search added; NOT tested). The ring announcer: see
   the next line.
-- Announcer (2026-12-26, owner's idea): game/src/announcer_names.cpp gives mod wrestlers the recorded name parts the game offers for
-  created superstars (label matched to the roster.txt name; up to four parts; also when they win). Log: "[wwe13-announce]" lists every
-  recorded name and who got which. The commentators' (not the ring announcer's) names are not done. NOT tested yet.
+- Announcer (2026-12-26, owner's idea): game/src/announcer_names.cpp gives mod wrestlers the recorded names the game offers for created
+  superstars, matched to the roster.txt name. test12 was silent because it read the created-CHAMPIONSHIP names (announcer data +156).
+  The real lists are in /ENEX/LSD (object sub_8283A5A0, 19 lists of 6-byte entries at +124, counts at +200): list 18 = ring announcer
+  parts (the key is the place in the list), list 5 = commentators' names (id for them = 1000 + the entry's number, sub_829D3900 /
+  sub_829D39F0). Loaded once on the character select screen. Log: "[wwe13-announce]". Built as test13, NOT tested on a device yet.
+- test12 feedback (owner, Flip 2): moves look and connect much better (converted moves swapped). Open: frame drops in entrances, odd
+  artifacts (no picture yet), entrance music very quiet (unknown whether only mod wrestlers), the "mash A" prompt still shows the Xbox A:
+  its texture is not in ps_prompts_small_data.h; dump with WWE13_DDS_DUMP=<dir> + WWE13_DDS_DUMP_MAX=256, then make_ps_prompts_small.py.
 - Converted SvR moves (moves09.py) freeze both wrestlers in matches (Gordbuster 2 on 1 Dec; after a running move on 26 Dec, while
   crowd and commentary go on: they stand in the idle acts 2005x / 2015x). roster_mods.cpp now puts each one's base WWE '13 move in the
   moveset (WWE13_MOD_NEW_MOVES=1: the converted ones); the cause in the converted data is still open. "[wwe13-slots]" lists each
