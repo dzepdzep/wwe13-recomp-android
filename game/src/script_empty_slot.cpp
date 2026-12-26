@@ -39,6 +39,15 @@ void LogSlots(uint8_t* base) {
     return m && *m;
   }();
   if (!on) return;
+  // the last acts of each wrestler (which move came before a freeze)
+  struct Past { uint32_t act[8]; uint32_t n; };
+  static Past past[9] = {};
+  for (uint32_t i = 0; i < 9; ++i) {
+    const uint32_t w = PPC_LOAD_U32(0x83408DC0u + i * 4), a = w ? PPC_LOAD_U32(w + 28) : 0;
+    if (!a) continue;
+    const uint32_t act = PPC_LOAD_U32(a);
+    if (past[i].n == 0 || past[i].act[(past[i].n - 1) % 8] != act) past[i].act[past[i].n++ % 8] = act;
+  }
   static std::atomic<int64_t> next{0};
   const int64_t now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
   int64_t due = next.load();
@@ -63,6 +72,9 @@ void LogSlots(uint8_t* base) {
                      act >> 16, act & 0xFFFF, num(224), PPC_LOAD_U32(w + 40), x, num(100), z, PPC_LOAD_U8(w + 160),
                      PPC_LOAD_U8(w + 501) ? " OUT" : "", target ? int(PPC_LOAD_U32(target + 1156)) : -1, now - p.since,
                      now - p.act_since);
+    s += ", acts before:";
+    for (uint32_t k = past[i].n > 8 ? past[i].n - 8 : 0; k < past[i].n; ++k)
+      s += fmt::format(" {}/{}", past[i].act[k % 8] >> 16, past[i].act[k % 8] & 0xFFFF);
   }
   if (!s.empty()) REXLOG_INFO("[wwe13-slots]{}", s);
 }

@@ -60,8 +60,15 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
 - test10: Flair as entrant 3 and random Rumbles do not hang. Owner: Jeff Hardy and Layla get stuck in a match (slot 0 act 20152 frame
   45/30, slot 1 act 20050 frame 26/2). Maybe Layla loading as a man; NOT proven. Mods off: two referees wrestled a Rumble = our stand-ins
   for missing mod wrestlers (nearest id); now the nearest playable superstar of the same sex. After the title screen no mods page and
-  padlocks: the select grid was probably outside the searched range (wide search added; NOT tested). Ported stars have no
-  commentary names: no recorded lines, not fixable that way.
+  padlocks: the select grid was probably outside the searched range (wide search added; NOT tested). The ring announcer: see
+  the next line.
+- Announcer (2026-12-26, owner's idea): game/src/announcer_names.cpp gives mod wrestlers the recorded name parts the game offers for
+  created superstars (label matched to the roster.txt name; up to four parts; also when they win). Log: "[wwe13-announce]" lists every
+  recorded name and who got which. The commentators' (not the ring announcer's) names are not done. NOT tested yet.
+- Converted SvR moves (moves09.py) freeze both wrestlers in matches (Gordbuster 2 on 1 Dec; after a running move on 26 Dec, while
+  crowd and commentary go on: they stand in the idle acts 2005x / 2015x). roster_mods.cpp now puts each one's base WWE '13 move in the
+  moveset (WWE13_MOD_NEW_MOVES=1: the converted ones); the cause in the converted data is still open. "[wwe13-slots]" lists each
+  wrestler's last 8 acts. NOT tested yet; if it still freezes, a WWE '13 move or its loading is at fault.
 - test8, both mods on: a 30-man Rumble stood still with one wrestler in the ring for 8 min, no next entrant (OPEN; no
   "[wwe13-script]" lines, so not the new script hooks answering). It stopped after superstar 130 (Ric Flair Retro, 2K14 mod) was
   loaded without errors. "[wwe13-slots]" (every 10 s with mods on) now logs each wrestler's act, frame, place and target. heap_diag.cpp now logs "[wwe13-stuck]" for a load that keeps failing.

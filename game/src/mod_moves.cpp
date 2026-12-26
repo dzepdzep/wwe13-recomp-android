@@ -94,6 +94,21 @@ void AddModMoves(uint8_t* base, uint32_t bitset, uint32_t category, const char* 
 
 }  // namespace
 
+// The WWE '13 move a mod wrestler does instead of a converted one (0: no change). SvR's converted grapples froze both
+// wrestlers in matches (Gordbuster 2, 2026-12-01; the Hardys after a running move, 2026-12-26: the match goes on around
+// them), so roster_mods.cpp puts each one's base move in the moveset until the converted ones are sorted out. Taunts
+// (37000-37499) work and stay. WWE13_MOD_NEW_MOVES=1: the converted moves (testing).
+uint16_t wwe13_mod_move_base(uint16_t id) {
+  if (id >= 37000 && id < 37500) return 0;
+  for (const ModMove& m : ModMoveIds())
+    if (m.id == id && m.base != id) return m.base;
+  return 0;
+}
+bool wwe13_mod_new_moves() {
+  static const bool on = [] { const char* e = std::getenv("WWE13_MOD_NEW_MOVES"); return e && *e == '1'; }();
+  return on;
+}
+
 // Diagnostics (WWE13_MOD_MOVES_DIAG=1): sub_8235B488(manager, bitset, n) builds table n: at manager + n * 16 the
 // entries (12 bytes, u16 id first), two arrays of a word per entry (+4, +8) and the count (+12). Each call logs where
 // the mod ids and a reference id (50322) sit and what their two words hold, so a table that never gets a record for

@@ -129,6 +129,19 @@ void ParseIds(const std::string& text, std::vector<uint16_t>* out) {
   }
 }
 
+}  // namespace
+uint16_t wwe13_mod_move_base(uint16_t id);  // mod_moves.cpp
+bool wwe13_mod_new_moves();
+// announcer_names.cpp: a mod wrestler's names
+bool wwe13_mod_superstar_name(uint32_t id, std::string* full, std::string* short_name) {
+  for (const NewRecord& r : g_new_records)
+    if (r.id == id) {
+      *full = r.name, *short_name = r.short_name;
+      return true;
+    }
+  return false;
+}
+namespace {
 std::vector<uint16_t> WantedIds() {
   std::vector<uint16_t> ids;
   if (const char* overlays = std::getenv("REX_MOD_OVERLAYS")) {
@@ -151,6 +164,18 @@ std::vector<uint16_t> WantedIds() {
     }
   }
   if (const char* extra = std::getenv("WWE13_ROSTER_ADD")) ParseIds(extra, &ids);
+  // (converted moves -> the WWE '13 moves they copy, mod_moves.cpp; what is not used counts as "put there by an earlier
+  // build", so a save that holds it is changed too, and back again when the switch is)
+  int swapped = 0;
+  for (NewRecord& r : g_new_records)
+    for (size_t i = 0; i < r.profile.size(); ++i) {
+      auto& [off, v] = r.profile[i];
+      const uint16_t b = off < 0x20c ? wwe13_mod_move_base(v) : 0;
+      if (!b) continue;
+      r.prev.emplace_back(off, wwe13_mod_new_moves() ? b : v);
+      if (!wwe13_mod_new_moves()) v = b, ++swapped;
+    }
+  if (swapped) REXLOG_INFO("[wwe13-moves] {} converted move(s) replaced by the WWE '13 moves they copy", swapped);
   return ids;
 }
 
@@ -205,6 +230,7 @@ void EnsureProfile(uint8_t* base, const NewRecord& r) {
       const uint16_t cur = PPC_LOAD_U16(dst + off);
       bool was = false;
       for (const auto& [o, pv] : r.prev) was = was || (o == off && pv == cur);
+      was = was || (off < 0x20c && !wwe13_mod_new_moves() && wwe13_mod_move_base(cur) != 0);
       if (cur != v && (always || was || cur == PPC_LOAD_U16(src + off))) {
         PPC_STORE_U16(dst + off, v);
         ++fixed;
