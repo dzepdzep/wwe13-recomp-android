@@ -88,15 +88,17 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   not reached (four 32x32 icons that were skipped before are now swapped), the first RT press on the select screen is lost once, the
   cursor box is not on the named wrestler in the Divas tile (maybe the game's own way: compare with mods off), a Rumble, all sound.
 - The APK now carries the licence texts (assets/licenses); v1.0.8 before this did not have Jarrod's.
-- test17 (NOT yet seen on a device): converted hair is put in order from the head outwards when 2K14's renderer loads the model
-  (k14rdr/src/renderer_scene/hair_order.h; only ids of a roster.txt written by charport; WWE13_K14_HAIR_SORT=0 turns it off; log
-  "[scene][hair_order]"). Why: owner's picture of Matt Hardy '09 from behind: strands the colour of skin on black hair, measured
-  (101,87,75) = what a 60% black strand over his neck gives (107,85,69). Hair writes depth, so a strand listed before the hair under it
-  shows the skin and keeps that hair out. The game's own renderer (2K14 renderer off) still gets the SvR order: the real place for that is
-  convert09.py. 2K14 superstars' hair is not touched.
-- Ported wrestlers' hair "doesn't look good" (owner; no photo, not known which wrestlers). Lead for the Hardys, NOT proven: charport gives
-  their hair the template wrestler's material (convert09.py piece.meshes[0]): his highlight colours / exponents / shifts (g_SpeCol*,
-  g_SpecExp*, g_fPrimaryShift...) and normal-slot texture. The 2K14 superstars bring their own hair material: another cause there.
+- Hardys' hair / Jeff's leather-like tank top: the highlights of the template wrestler's materials (convert09.py copies them). The strands
+  are as light against a dark background as over his neck, so it is not skin showing through (that idea, test17's triangle order, was
+  wrong and is reverted). New: game/tools/charport/shine.py lowers the highlight numbers in a finished chNNN.pac (hair g_f4SpeCol1/2,
+  clothing g_fSpecLev / g_fSpecLvBase; default x0.3 / x0.35). Tested on a made-up file only; the right factors are to be chosen on
+  the Flip 2, then put them into convert09.py. The 2K14 superstars bring their own hair material: not touched.
+- k14rdr's renderer_scene/front_end.cpp does NOT draw wrestlers here: this port replays the game's own draws (renderer_adapter). No
+  "[scene]" line is ever logged. A change to how wrestlers look belongs in the game's data, the shaders or the adapter.
+- test17 on the Flip 2 (2026-12-26): 60 FPS, no crash, save unchanged. The green A in "HOLD A STAND UP" was a test15 picture. Open: STAND UP and
+  the grapple struggle were not reached; one boot of three hung on the loading screen for 2 min (60 FPS, no error; fine after a restart); a
+  flat grey rectangle bottom left in an Extreme Rules match (q026-q030, no picture here yet); the first LT / RT on the select screen is
+  lost; Up/Down scrolls the Divas list while the box stays on row 3 (B fixes it).
 - test12 feedback (owner, Flip 2): moves look and connect much better (converted moves swapped). Open: frame drops in entrances, odd
   artifacts (no picture yet), entrance music very quiet (everyone's, see next point), the "mash A" prompt still shows the Xbox A:
   its texture is not in ps_prompts_small_data.h; dump with WWE13_DDS_DUMP=<dir> + WWE13_DDS_DUMP_MAX=256, then make_ps_prompts_small.py.
