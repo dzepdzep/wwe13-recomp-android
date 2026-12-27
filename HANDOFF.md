@@ -93,7 +93,16 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   wrong and is reverted). New: game/tools/charport/shine.py lowers the highlight numbers in a finished chNNN.pac (hair g_f4SpeCol1/2,
   clothing g_fSpecLev / g_fSpecLvBase; default x0.3 / x0.35). Tested on a made-up file only; the right factors are to be chosen on
   the Flip 2, then put them into convert09.py. The 2K14 superstars bring their own hair material: not touched.
-- test18 (NOT yet tested on a device): (1) the first LT / RT press: SDL takes an axis' first value for its rest position and sends no
+- test19 (NOT yet tested on a device): heap_diag.cpp CheckHeap and the free check walked / repaired the free list without the heap's
+  lock (28-byte critical sections at 0x835B4780); a block half freed by another thread looked broken and the "repair" broke the heap
+  (test18 with shine B: "heap 0 free list broken", SIGSEGV 3 s after the start). Now under the lock. PC stress test with the generated
+  allocator, 3 threads, 3 x 5 s each: before 3 of 3 hung with that message, after 2.2 million operations clean. The one boot in three
+  that hung on the loading screen (test17) may be the same; not shown.
+- test18 on the Flip 2 (2026-12-27): first LT / RT press works, LAYLA '14 shown, 30-man Rumble 10 min at 58-62 FPS, no crash in it; shine A
+  (0.3 / 0.35) looks right and is installed there, B is flatter. v1.0.8: all pages, no mods, match / Backstage Brawl / match fine.
+  Open: a grey rectangle bottom right in the Rumble's intro; the select header keeps the old name after a page switch until the cursor
+  moves. v1.0.8 empties mods/enabled.txt on Play (on purpose); a mods build writes it again from its own settings on Play.
+- test18 changes: (1) the first LT / RT press: SDL takes an axis' first value for its rest position and sends no
   event, so a trigger pulled before any stick movement was lost once; sdl_input_driver.cpp GetDeviceState asks SDL for the triggers
   until the first trigger event (Android only). (2) A 2K14 superstar with the name of one of the game's own is shown with '14 (Layla
   228 / 80; roster_mods.cpp EnsureShownName; roster.txt's name stays for the announcer). (3) Divas list: the select cursor has modes

@@ -19,6 +19,7 @@ launcher's UPDATES page or install the new APK over the old one; your game files
 - **PlayStation button icons:** the launcher option now finds Xbox buttons in every in-game prompt by itself, not only
   the ones on our list.
 - **First trigger press:** LT / RT pulled before any stick was moved is no longer lost once per game start (reversals, the roster pages).
+- **Rare crash or freeze:** a safety check on the game's memory could damage it when two parts of the game used it at the same moment (seen as a crash seconds after the start). Fixed.
 - **DRAG touch button:** holds LT while your finger is on it, to grab and drag opponents (RUN stays a tap on / off).
 - **GRAPHICS → Depth of field:** turn the background blur off for a sharper picture.
 - **GRAPHICS → Vintage look:** turn the sepia / film grain on the retro arenas off (2K14 renderer).

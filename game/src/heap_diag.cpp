@@ -243,7 +243,28 @@ extern "C" void wwe13_arena_watch_tick(uint8_t* base) {
   if ((++n & 4095) == 0 && !g_arena_watch.empty()) ArenaWatchScan(base, 0);
 }
 
-bool CheckHeap(uint8_t* base, uint32_t heap, uint32_t caller);
+// The heap's own lock (sub_82B182F8, sub_82B17218 and the others take it: 28-byte critical sections at 0x835B4780). The
+// checks below walk and repair the free list, so they need it too: the game links a freed block in before it writes that
+// block's next index, and allocating clears a block's index after unlinking it. Without the lock another thread's half-done
+// step looked like a broken list, and "repairing" it broke a good one (Flip 2, 2026-12-27: "heap 0 free list broken",
+// then a crash 3 s after the start). The lock may be taken again by the thread that has it.
+extern "C" PPC_FUNC(__imp__RtlEnterCriticalSection);
+extern "C" PPC_FUNC(__imp__RtlLeaveCriticalSection);
+struct HeapLock {
+  PPCContext c;
+  uint8_t* base;
+  uint32_t cs;
+  HeapLock(const PPCContext& ctx, uint8_t* b, uint32_t heap) : c(ctx), base(b), cs(0x835B4780u + heap * 28) {
+    c.r3.u64 = cs;
+    __imp__RtlEnterCriticalSection(c, base);
+  }
+  ~HeapLock() {
+    c.r3.u64 = cs;
+    __imp__RtlLeaveCriticalSection(c, base);
+  }
+  HeapLock(const HeapLock&) = delete;
+};
+bool CheckHeap(PPCContext& ctx, uint8_t* base, uint32_t heap, uint32_t caller);
 void RecordBlock(uint8_t* base, uint32_t got, uint32_t units, uint32_t lr, uint32_t sp);
 extern "C" PPC_FUNC(__imp__sub_82B17018);
 extern "C" PPC_FUNC(sub_82B173A0);
@@ -350,7 +371,7 @@ extern "C" PPC_FUNC(sub_82B17018) {
   {
     PPCContext c = ctx;
     __imp__sub_82B16960(c, base);
-    if (!CheckHeap(base, c.r3.u32, uint32_t(lr))) {
+    if (!CheckHeap(ctx, base, c.r3.u32, uint32_t(lr))) {
       ctx.r3.u64 = 0;
       return;
     }
@@ -369,7 +390,6 @@ extern "C" PPC_FUNC(__imp__sub_82B184C0);
 // Heap 43 watch (Create-a-Moveset preview: heap 43's blocks get overwritten). Records who took each heap-43 block
 // (guest call chain) and walks the block chain every 32 allocations there; at the first break it logs the block
 // before it and who took that one (the likely overflow). WWE13_HEAP43_WATCH=0 turns it off.
-bool CheckHeap(uint8_t* base, uint32_t heap, uint32_t caller);
 
 bool g_watch_done = false;
 void RecordBlock(uint8_t* base, uint32_t got, uint32_t units, uint32_t lr, uint32_t sp) {
@@ -509,7 +529,7 @@ extern "C" PPC_FUNC(sub_82B184C0) {
   {
     PPCContext c = ctx;
     __imp__sub_82B16960(c, base);
-    if (!CheckHeap(base, c.r3.u32, uint32_t(lr))) {
+    if (!CheckHeap(ctx, base, c.r3.u32, uint32_t(lr))) {
       ctx.r3.u64 = 0;
       return;
     }
@@ -656,6 +676,7 @@ extern "C" PPC_FUNC(sub_82B17218) {
     const uint32_t heap = PPC_LOAD_U32(p - 4) & 0xff;
     const uint32_t t = PPC_LOAD_U32(kHeapTable);
     if (t && heap < PPC_LOAD_U32(kHeapCount)) {
+      const HeapLock lock(ctx, base, heap);
       const uint32_t s = PPC_LOAD_U32(t + heap * 36), e = PPC_LOAD_U32(t + heap * 36 + 4);
       const uint32_t blk = p - 16;
       const char* bad = nullptr;
@@ -694,7 +715,7 @@ extern "C" PPC_FUNC(sub_82B16960);
 // can: a free block whose size field leaves the heap gets it back from the real next block, a list that loops or
 // leaves the heap is rebuilt from the block chain (damaged chain headers repaired the same way). false: the heap is
 // beyond repair (the allocation is refused). Runs before every allocation (WWE13_HEAP_ALLOC_CHECK=0: off).
-bool CheckHeap(uint8_t* base, uint32_t heap, uint32_t caller) {
+bool CheckHeap(PPCContext& ctx, uint8_t* base, uint32_t heap, uint32_t caller) {
   // Heap 54 is laid out differently on purpose (its last free block reaches into other memory the game hands out from
   // it, 0x2C.../0x2E...): "repairing" it broke the move picker's text. It is left alone.
   if (heap == 54) return true;
@@ -702,6 +723,7 @@ bool CheckHeap(uint8_t* base, uint32_t heap, uint32_t caller) {
   if (on) {
     const uint32_t t = PPC_LOAD_U32(kHeapTable);
     if (t && heap < PPC_LOAD_U32(kHeapCount)) {
+      const HeapLock lock(ctx, base, heap);
       const uint32_t s = PPC_LOAD_U32(t + heap * 36), e = PPC_LOAD_U32(t + heap * 36 + 4);
       const uint32_t units = (e - s) >> 4;
       const char* bad = nullptr;
@@ -818,7 +840,7 @@ extern "C" PPC_FUNC(sub_82B182F8) {
   {
     PPCContext c = ctx;
     sub_82B16960(c, base);
-    if (!CheckHeap(base, c.r3.u32, uint32_t(ctx.lr))) {
+    if (!CheckHeap(ctx, base, c.r3.u32, uint32_t(ctx.lr))) {
       ctx.r3.u64 = 0;
       return;
     }
