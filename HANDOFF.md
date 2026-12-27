@@ -103,6 +103,15 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   (Triple H 0.15, a conversion 1.0): hairalpha.py now sets it to 0.15 and shine.py's hair factor went from 0.3 to 2, so the shine stays
   the approved one (0.6 x 0.15 = 0.3 x 0.3 x 1.0) and the rim drops to a quarter. ch111 md5 5a89951f, ch112 471eb4a0: NOT yet seen. A changed pac must keep every
   entry's place and size (the game reads them from plist360.arc): shine.rewrite does.
+- Converted skin (2026-12-27): the shader draws highlight = gloss (normal map alpha) * (g_fSpecLev * lobe * vertex grey + g_fSpecLvBase *
+  lobe 2); the vertex alpha is the share of the wrinkle map. The game's skin vertices are (A 0, grey 50), a conversion's were white: five
+  times the first highlight, and our flat wrinkle map at full. Matt's gloss was 0.157 (Triple H '99 0.08). game/tools/charport/skin.py
+  sets both (also in convert09.py / build09.py). ch111 md5 7f35d77f, ch112 746d4d37 (with hair and rim fix): NOT seen yet.
+- test20: after a page switch the select screen shows the name / picture of the superstar now under the cursor (roster_mods.cpp
+  ReselectCells: the game's own two steps of a cursor move, sub_82794F90 + sub_827983B0). NOT tested.
+- Converted moves that freeze (open): the wrestlers stand in the lock-up acts (2005x / 2015x), the move itself never starts. Suspect, not
+  shown: the even slot holds the base's shorter record while the database's event times follow the longer SvR motion of the odd slot.
+  Next: movedump.py on the mod folder (both ids' records, PRM, WAZE, scripts in one zip) + a log with WWE13_MOD_NEW_MOVES=1.
 - test19 / the new v1.0.8 on the Flip 2 (2026-12-27): 20 of 20 starts fine, no heap message; match with entrances 58-62 FPS. The test18 crash
   log has two threads in the heap set-up within the same millisecond. The grey rectangle in the Rumble / Elimination Chamber pictures is the
   blank back of a sign a front-row fan holds up: not a fault of ours as far as the pictures show.
@@ -119,7 +128,7 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   event, so a trigger pulled before any stick movement was lost once; sdl_input_driver.cpp GetDeviceState asks SDL for the triggers
   until the first trigger event (Android only). (2) A 2K14 superstar with the name of one of the game's own is shown with '14 (Layla
   228 / 80; roster_mods.cpp EnsureShownName; roster.txt's name stays for the announcer). (3) Divas list: the select cursor has modes
-  (sub_82794F90: 4 = the grid, 0-2 = a list that Up/Down scrolls while the box stays): read as the game's own way, nothing changed;
+  (sub_82794F90: at +36292: 0 = the grid, 1-3 = a list that Up/Down scrolls while the box stays): read as the game's own way, nothing changed;
   to be compared with mods off.
 - k14rdr's renderer_scene/front_end.cpp does NOT draw wrestlers here: this port replays the game's own draws (renderer_adapter). No
   "[scene]" line is ever logged. A change to how wrestlers look belongs in the game's data, the shaders or the adapter.

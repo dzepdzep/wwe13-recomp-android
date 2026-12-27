@@ -28,7 +28,8 @@ The steps, each also usable on its own:
 | `jboy_info.py` | Header, meshes, materials, texture names (and nodes with a 2nd argument) of a WWE '13 / 2K14 JBOY. |
 | `bones_svr09_to_w13.tsv` | Draft bone map SvR 2009 -> WWE '13. |
 | `bpe.py` | BPE expand / store (the owner's own pac tools). |
-| `shine.py`, `hairalpha.py` | For finished `chNNN.pac` files: weaker highlights on hair and clothes; the hair's transparency where WWE '13 reads it (normal map alpha). New conversions have both already. |
+| `shine.py`, `hairalpha.py`, `skin.py` | For finished `chNNN.pac` files, in this order: weaker highlights on hair and clothes; the hair's transparency where WWE '13 reads it; the skin's normal shine. New conversions have all three already. |
+| `movedump.py` | Collects a mod's new moves and their bases into one small zip, to find out why a move does not start. |
 | `renders.py` | Select pictures as PNGs to edit by hand: `export <portraits dir> <folder> [<menuHD unpack> <ref id>] [<source dds>...]` writes SSFA (512), SSFC (256), icon (64) + a WWE '13 reference and the source's; `apply <folder> <portraits dir>` takes the edited PNGs back (any size, scaled). `charport.py` applies `<work>/renders/<name>_<id>/` when present. |
 | `music13.py`, `yaf09.py` | Entrance music: SvR 2009 SFAY entry (music id - 100) -> PCM WEM on a free WWE '13 Music.pck carrier. |
 | `svrmot09.py` | Reads SvR 2009 motions (`pac/m.pac` blocks): per-bone keys of the 21 animated bones + root positions. `svrmot09.py <block> [motion id]` lists them. |

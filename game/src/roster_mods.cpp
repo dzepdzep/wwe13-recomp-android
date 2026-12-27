@@ -1046,10 +1046,46 @@ static void PatchScreenRows(uint8_t* base, uint32_t screen) {
   }
   if (row1 && row2) PatchRows(base, row1, row2);
 }
+// After a page switch the cursor stands on another superstar without having moved, so the game kept the old name and picture
+// until the next move (Flip 2, 2026-12-27). What its move handler (sub_82799200) does then is done here: sub_82794F90(cursor, 1)
+// takes the superstar of the cursor's cell (3 / 4 = found; mode +36292: 0 = on the grid), sub_827983B0 shows him. Only for a
+// player who is still choosing (session player: +60 taking part, +80 has chosen). Cursors: screen + 44, one per player.
+extern "C" PPC_FUNC(sub_82794F90);
+extern "C" PPC_FUNC(sub_827983B0);
+static int g_reselect = 0;
+static void ReselectCells(PPCContext& ctx, uint8_t* base, uint32_t screen) {
+  const uint32_t session = PPC_LOAD_U32(0x835AE830);
+  if (!session || PPC_LOAD_U32(screen + 48432) != 0) return;
+  const PPCContext saved = ctx;
+  for (uint32_t i = 0; i < 6; ++i) {
+    const uint32_t cursor = PPC_LOAD_U32(screen + 44 + i * 4);
+    if (!cursor || PPC_LOAD_U32(cursor + 264) != screen || PPC_LOAD_U32(cursor + 36292) != 0) continue;
+    const uint32_t who = PPC_LOAD_U32(cursor + 276);
+    if (who >= 6) continue;
+    const uint32_t player = session + (PPC_LOAD_U32(session + 10240) << 10) + who * 144 + 152;
+    if (PPC_LOAD_U32(player + 60) == 0 || PPC_LOAD_U32(player + 80) != 0) continue;
+    const uint32_t before = PPC_LOAD_U32(player);
+    ctx = saved;
+    ctx.r3.u64 = cursor;
+    ctx.r4.u64 = 1;
+    sub_82794F90(ctx, base);
+    const uint32_t found = ctx.r3.u32;
+    if (found == 3 || found == 4) {
+      ctx = saved;
+      ctx.r3.u64 = cursor;
+      ctx.r4.u64 = 0;
+      sub_827983B0(ctx, base);
+    }
+    REXLOG_INFO("[wwe13-roster] page switch: player {} was on {}, now {} ({})", who, before, PPC_LOAD_U32(player), found);
+  }
+  ctx = saved;
+}
+
 void wwe13_select_refresh(PPCContext& ctx, uint8_t* base, const char* from) {
   if (!g_new_records.empty() && g_select_screen.load() && ctx.r3.u32 == g_select_screen.load()) wwe13_announce_load(ctx, base);
   const uint32_t screen = g_select_screen.load();
   if (screen && ctx.r3.u32 == screen && !g_refresh_pending.load()) PatchScreenRows(base, screen);  // (also: "the grid is up")
+  if (screen && ctx.r3.u32 == screen && g_reselect > 0 && --g_reselect == 0) ReselectCells(ctx, base, screen);
   if (!screen || ctx.r3.u32 != screen || !g_refresh_pending.exchange(false)) return;
   const uint32_t grid = PPC_LOAD_U32(screen + 56776);
   REXLOG_INFO("[wwe13-roster] page {}: rebuilding the select grid in place from {} (screen {:08x}, grid {:08x})",
@@ -1075,6 +1111,7 @@ void wwe13_select_refresh(PPCContext& ctx, uint8_t* base, const char* from) {
     ctx.r3.u64 = grid;
     PPC_STORE_U32(grid + 0x10FA0, 0);  // (its "cells built" flag: sub_82776610 returns at once when set - as sub_82777400 does)
     __imp__sub_82776610(ctx, base);
+    g_reselect = 3;  // (a few updates later, the new cells are up)
   }
   ctx = saved;
 }

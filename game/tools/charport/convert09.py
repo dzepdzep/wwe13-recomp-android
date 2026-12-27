@@ -12,6 +12,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jboy  # noqa: E402
 import shine  # noqa: E402
+import skin  # noqa: E402
 
 TEETH = ('ha', 'mouth', 'teeth', 'tooth')
 
@@ -365,6 +366,7 @@ if __name__ == '__main__':
     m, H, moved = convert(src, tmpl, load_map(args[2]), float(opt['--shift']) if '--shift' in opt else None, piece)
     sys.argv[4] = args[3]
     # the template wrestler's highlights are too strong on other hair and clothes (shine.py; chosen on the Flip 2, 2026-12-27)
+    skin.set_vertices(m)  # (white vertices: five times the skin highlight)
     data, _ = shine.patch(jboy.write(m), shine.HAIR_FACTOR, shine.CLOTH_FACTOR, False)
     open(sys.argv[4], 'wb').write(data)
     print('meshes', len(m.meshes), 'vertices', sum(me.vc for me in m.meshes), 'y shift', round(H, 2), 'bytes', len(data))

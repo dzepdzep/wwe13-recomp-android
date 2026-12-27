@@ -17,7 +17,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jboy  # noqa: E402
 import shine  # noqa: E402
 import texpack  # noqa: E402
-from convert09 import strip_tris  # noqa: E402
 
 
 SHINE_MASK = 0.15
@@ -69,6 +68,7 @@ def base_alpha(dds):
 
 def area(models, w, h, trans=True):
     """The texels (plus one around) the see-through meshes (or, trans=False, all others) use."""
+    from convert09 import strip_tris  # (here: convert09 imports skin, skin imports this)
     m = bytearray(w * h)
     for me in [x for mo in models for x in mo.meshes if (b'trans' in x.material) == trans]:
         uv = [struct.unpack('>2f', me.s2[8 * v:8 * v + 8]) for v in range(me.vc)]
