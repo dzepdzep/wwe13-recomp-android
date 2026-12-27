@@ -364,7 +364,7 @@ void EnsureShownName(uint8_t* base, const NewRecord& r) {
 }
 
 // Runtime record = the chEtc DAT record without its 4-byte header (u16 fields big-endian): 0x34 id, 0x36 full name
-// (68), 0x7a full name (92), 0xd6 short name (38), 0xfc type, 0xfe-0x105 DSBD ids, 0x106 id, 0x10a grid sort key,
+// (68), 0x7a full name (92), 0xd6 short name (38), 0xfc type, 0xfe-0x105 DSBD ids (his crowd signs, crowd_signs.cpp), 0x106 id, 0x10a grid sort key,
 // 0x10c id.
 void EnsureRecords(uint8_t* base) {
   // Runs on every record lookup (Universe does thousands a frame: 1 FPS there). The full pass (byte fixes, profiles)
