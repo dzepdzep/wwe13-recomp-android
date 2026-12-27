@@ -13,6 +13,8 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hairalpha  # noqa: E402
+import jboy  # noqa: E402
 import texpack  # noqa: E402
 
 DROP = {10000, 20002}  # the template's hair and extra piece (its own look); the source's hair is added when converted
@@ -67,6 +69,8 @@ def main(tmpl_dir, cid, work, specs):
         e['parts'].sort(key=lambda p: p[0])
         tex = src_textures(src_dir)
         colour, normal, ao = pick(tex, 'color'), pick(tex, 'normal', 'bump'), pick(tex, 'ao')
+        if 'hair' in extra:  # (the hair's opacity: hairalpha.py)
+            normal = hairalpha.hair_alpha(normal, colour, [jboy.read(open(extra['hair'], 'rb').read())])
         mask = open(extra['mask'], 'rb').read() if 'mask' in extra else ao  # maskgen.py's region mask (AO: eyes glow)
         flat = flat_normal(256)
         for fn, swap in (('0010.bin', {'normal': normal, 'mask': mask, 'wrinkles_n': flat}), ('0012.bin', {'color': colour})):

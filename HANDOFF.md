@@ -95,7 +95,15 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   the Flip 2, then put them into convert09.py. The 2K14 superstars bring their own hair material: not touched.
 - Shine (2026-12-27): version A (hair x 0.3, clothes x 0.35) picked from SHINE.png and built into convert09.py: newly converted wrestlers have
   it; shine.py is only for files converted before (never run it twice: the factors multiply). The Flip 2 has A for 111 / 112.
-- test19 (NOT yet tested on a device): heap_diag.cpp CheckHeap and the free check walked / repaired the free list without the heap's
+- Converted hair (2026-12-27): yCh_Aniso_trans / yCh_trans take their OPACITY from the normal map's alpha (blue = shine strength); on
+  every other material that alpha is the gloss. SvR 2009 has the hair's opacity in the colour map's alpha: Matt's long hair was drawn at
+  14-24 %, Jeff's at 6 % (Triple H '99, ch358: 75-80 %). game/tools/charport/hairalpha.py copies it over (finished pacs; build09.py does it
+  for new ones). The fixed ch111 / ch112 (shine A + this) went to the owner; NOT yet seen on the device. A changed pac must keep every
+  entry's place and size (the game reads them from plist360.arc): shine.rewrite does.
+- test19 / the new v1.0.8 on the Flip 2 (2026-12-27): 20 of 20 starts fine, no heap message; match with entrances 58-62 FPS. The test18 crash
+  log has two threads in the heap set-up within the same millisecond. The grey rectangle in the Rumble / Elimination Chamber pictures is the
+  blank back of a sign a front-row fan holds up: not a fault of ours as far as the pictures show.
+- test19 changes: heap_diag.cpp CheckHeap and the free check walked / repaired the free list without the heap's
   lock (28-byte critical sections at 0x835B4780); a block half freed by another thread looked broken and the "repair" broke the heap
   (test18 with shine B: "heap 0 free list broken", SIGSEGV 3 s after the start). Now under the lock. PC stress test with the generated
   allocator, 3 threads, 3 x 5 s each: before 3 of 3 hung with that message, after 2.2 million operations clean. The one boot in three

@@ -168,17 +168,10 @@ def patch(d, hair, cloth, show):
     return bytes(out), changed
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('pac')
-    ap.add_argument('out', nargs='?')
-    ap.add_argument('--hair', type=float, default=HAIR_FACTOR)
-    ap.add_argument('--cloth', type=float, default=CLOTH_FACTOR)
-    ap.add_argument('--all', action='store_true', help='print every number of every material')
-    a = ap.parse_args()
-    if a.out is None:
-        a.hair = a.cloth = 1.0
-    d = open(a.pac, 'rb').read()
+def rewrite(path, out_path, edit):
+    """edit(entry name, {part id: plain bytes}) -> {part id: new plain bytes}; out_path None: nothing is written.
+    Every entry keeps its place and size: the game takes both from plist360.arc, not from the pac (game/tools/pac/plist.py)."""
+    d = open(path, 'rb').read()
     if d[:4] != b'EPK8':
         raise SystemExit('not an EPK8 file (a packed game file? this is for files made by charport.py)')
     head, data, p, total = bytearray(d[:0x4000]), bytearray(), 0x800, 0
@@ -192,40 +185,60 @@ def main():
             blob = d[0x4000 + off * 0x800:0x4000 + off * 0x800 + size * 0x100]
             if blob[:4] == b'PACH':
                 n = struct.unpack('<I', blob[4:8])[0]
-                b0, parts, touched = 8 + 12 * n, [], 0
+                b0, raws = 8 + 12 * n, []
                 for k in range(n):
                     pid, o, s = struct.unpack('<III', blob[8 + 12 * k:20 + 12 * k])
-                    raw = blob[b0 + o:b0 + o + s]
-                    if pid == 0 or 10000 <= pid < 11000 or pid == 20002:
-                        plain, bl = unpack_part(raw)
-                        if plain[:4] == b'JBOY':
-                            print('  %s part %d' % (ent, pid))
-                            new, c = patch(plain, a.hair, a.cloth, a.all)
-                            if c:
-                                raw2 = pack_part(raw, bl, new)
-                                if unpack_part(raw2)[0] != new:
-                                    raise SystemExit('packing check failed: nothing written')
-                                raw, touched = raw2, touched + c
-                    parts.append((pid, raw))
-                if touched:
+                    raws.append((pid, blob[b0 + o:b0 + o + s]))
+                un = {pid: unpack_part(raw) for pid, raw in raws if pid in (0, 10, 12, 20002) or 10000 <= pid < 11000}
+                new = edit(ent, {pid: u[0] for pid, u in un.items()})
+                if new:
                     hdr, body = bytearray(blob[:8]), bytearray()
-                    for pid, raw in parts:
+                    for pid, raw in raws:
+                        if pid in new:
+                            raw = pack_part(raw, un[pid][1], new[pid])
+                            if unpack_part(raw)[0] != new[pid]:
+                                raise SystemExit('packing check failed: nothing written')
                         hdr += struct.pack('<III', pid, len(body), len(raw))
                         body += raw + bytes(-len(raw) % 4)
-                    blob = bytes(hdr + body)
-                    total += touched
-            data += bytes(-len(data) % 0x800)
-            struct.pack_into('<II', head, p + nlen, len(data) // 0x800, (len(blob) + 0xFF) // 0x100)
+                    grown = len(hdr + body) - size * 0x100
+                    if grown > 0:
+                        raise SystemExit('%s: %d bytes too big for its place: nothing written' % (ent, grown))
+                    blob = bytes(hdr + body) + bytes(-grown)
+                    total += len(new)
+            data += bytes(off * 0x800 - len(data))
             data += blob
             p += nlen + 8
     data += bytes(-len(data) % 0x800)
-    if a.out is None:
+    data += d[0x4000 + len(data):]
+    if out_path is None:
         return
     if not total:
-        raise SystemExit('no hair or clothing value found to change: nothing written')
+        raise SystemExit('nothing to change: nothing written')
     struct.pack_into('<I', head, 8, len(data))
-    open(a.out, 'wb').write(bytes(head + data))
-    print('%s: %d value(s) changed, %d -> %d bytes' % (a.out, total, len(d), 0x4000 + len(data)))
+    open(out_path, 'wb').write(bytes(head + data))
+    print('%s: %d part(s) changed, %d -> %d bytes' % (out_path, total, len(d), 0x4000 + len(data)))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('pac')
+    ap.add_argument('out', nargs='?')
+    ap.add_argument('--hair', type=float, default=HAIR_FACTOR)
+    ap.add_argument('--cloth', type=float, default=CLOTH_FACTOR)
+    ap.add_argument('--all', action='store_true', help='print every number of every material')
+    a = ap.parse_args()
+    if a.out is None:
+        a.hair = a.cloth = 1.0
+    def edit(ent, parts):
+        out = {}
+        for pid, plain in parts.items():
+            if plain[:4] == b'JBOY':
+                print('  %s part %d' % (ent, pid))
+                new, c = patch(plain, a.hair, a.cloth, a.all)
+                if c:
+                    out[pid] = new
+        return out
+    rewrite(a.pac, a.out, edit)
 
 
 if __name__ == '__main__':
