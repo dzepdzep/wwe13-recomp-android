@@ -93,6 +93,8 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   wrong and is reverted). New: game/tools/charport/shine.py lowers the highlight numbers in a finished chNNN.pac (hair g_f4SpeCol1/2,
   clothing g_fSpecLev / g_fSpecLvBase; default x0.3 / x0.35). Tested on a made-up file only; the right factors are to be chosen on
   the Flip 2, then put them into convert09.py. The 2K14 superstars bring their own hair material: not touched.
+- Shine (2026-12-27): version A (hair x 0.3, clothes x 0.35) picked from SHINE.png and built into convert09.py: newly converted wrestlers have
+  it; shine.py is only for files converted before (never run it twice: the factors multiply). The Flip 2 has A for 111 / 112.
 - test19 (NOT yet tested on a device): heap_diag.cpp CheckHeap and the free check walked / repaired the free list without the heap's
   lock (28-byte critical sections at 0x835B4780); a block half freed by another thread looked broken and the "repair" broke the heap
   (test18 with shine B: "heap 0 free list broken", SIGSEGV 3 s after the start). Now under the lock. PC stress test with the generated

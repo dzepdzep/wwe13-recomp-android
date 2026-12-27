@@ -5,7 +5,8 @@ The shine of a wrestler made by charport.py. convert09.py gives hair and clothin
 parameters, his highlights included: Matt Hardy's strands lit up olive / white, Jeff's tank top looked like wet leather
 (Flip 2, 2026-12-26). This multiplies the highlight strength of the hair (yCh_Aniso_trans: g_f4SpeCol1 / g_f4SpeCol2) and of the
 clothing (yCh_gear: g_fSpecLev / g_fSpecLvBase); skin, eyes, textures and shapes stay. Without a new file name it only prints the
-values. Always start from the ORIGINAL file: the factors multiply. Needs nothing but Python 3 and this one file.
+values. Always start from the ORIGINAL file: the factors multiply. Files converted since 2026-12-27 have them already
+(convert09.py): only older ones need this. Needs nothing but Python 3 and this one file.
 
 Only the BPE blocks that hold a changed value are packed again; every other byte is the old file's.
 """
@@ -15,6 +16,7 @@ import sys
 
 HAIR = {'g_f4SpeCol1': 3, 'g_f4SpeCol2': 3}          # name -> how many of its floats (w is the texture tiling)
 CLOTH = {'g_fSpecLev': 1, 'g_fSpecLvBase': 1}
+HAIR_FACTOR, CLOTH_FACTOR = 0.3, 0.35               # (convert09.py uses these too)
 
 
 # ---- BPE (game/tools/pac/bpe.py, bpec.py), block by block ----
@@ -170,8 +172,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('pac')
     ap.add_argument('out', nargs='?')
-    ap.add_argument('--hair', type=float, default=0.3)
-    ap.add_argument('--cloth', type=float, default=0.35)
+    ap.add_argument('--hair', type=float, default=HAIR_FACTOR)
+    ap.add_argument('--cloth', type=float, default=CLOTH_FACTOR)
     ap.add_argument('--all', action='store_true', help='print every number of every material')
     a = ap.parse_args()
     if a.out is None:

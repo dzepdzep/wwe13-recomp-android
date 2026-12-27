@@ -11,6 +11,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jboy  # noqa: E402
+import shine  # noqa: E402
 
 TEETH = ('ha', 'mouth', 'teeth', 'tooth')
 
@@ -363,7 +364,8 @@ if __name__ == '__main__':
     piece = jboy.read(open(opt['--piece'], 'rb').read()) if '--piece' in opt else None
     m, H, moved = convert(src, tmpl, load_map(args[2]), float(opt['--shift']) if '--shift' in opt else None, piece)
     sys.argv[4] = args[3]
-    data = jboy.write(m)
+    # the template wrestler's highlights are too strong on other hair and clothes (shine.py; chosen on the Flip 2, 2026-12-27)
+    data, _ = shine.patch(jboy.write(m), shine.HAIR_FACTOR, shine.CLOTH_FACTOR, False)
     open(sys.argv[4], 'wb').write(data)
     print('meshes', len(m.meshes), 'vertices', sum(me.vc for me in m.meshes), 'y shift', round(H, 2), 'bytes', len(data))
     print('source bones not in the map (weights moved to parents):', len(moved), moved[:14])
