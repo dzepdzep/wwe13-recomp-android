@@ -64,6 +64,7 @@ class SDLInputDriver final : public InputDriver, public rex::ui::WindowListener 
     X_INPUT_STATE state;
     bool state_changed;
     bool is_active;
+    bool axis_seen;  // WWE13: SDL has sent an event of one of the triggers
     DeviceId id;
     // Per pad rather than per guest user, so it survives reassignment.
     KeystrokeState keystroke;

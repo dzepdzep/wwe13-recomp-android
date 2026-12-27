@@ -93,6 +93,12 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   wrong and is reverted). New: game/tools/charport/shine.py lowers the highlight numbers in a finished chNNN.pac (hair g_f4SpeCol1/2,
   clothing g_fSpecLev / g_fSpecLvBase; default x0.3 / x0.35). Tested on a made-up file only; the right factors are to be chosen on
   the Flip 2, then put them into convert09.py. The 2K14 superstars bring their own hair material: not touched.
+- test18 (NOT yet tested on a device): (1) the first LT / RT press: SDL takes an axis' first value for its rest position and sends no
+  event, so a trigger pulled before any stick movement was lost once; sdl_input_driver.cpp GetDeviceState asks SDL for the triggers
+  until the first trigger event (Android only). (2) A 2K14 superstar with the name of one of the game's own is shown with '14 (Layla
+  228 / 80; roster_mods.cpp EnsureShownName; roster.txt's name stays for the announcer). (3) Divas list: the select cursor has modes
+  (sub_82794F90: 4 = the grid, 0-2 = a list that Up/Down scrolls while the box stays): read as the game's own way, nothing changed;
+  to be compared with mods off.
 - k14rdr's renderer_scene/front_end.cpp does NOT draw wrestlers here: this port replays the game's own draws (renderer_adapter). No
   "[scene]" line is ever logged. A change to how wrestlers look belongs in the game's data, the shaders or the adapter.
 - test17 on the Flip 2 (2026-12-26): 60 FPS, no crash, save unchanged. The green A in "HOLD A STAND UP" was a test15 picture. Open: STAND UP and

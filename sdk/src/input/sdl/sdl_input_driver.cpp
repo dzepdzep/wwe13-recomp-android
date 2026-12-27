@@ -290,6 +290,25 @@ X_RESULT SDLInputDriver::GetDeviceState(DeviceId id, X_INPUT_STATE* out_state) {
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
 
+#if defined(__ANDROID__)
+  // WWE13: SDL takes the first value an axis ever sends for its rest position and posts no event for it. Android sends nothing
+  // before the player touches the pad, so a trigger pulled before a stick was moved was lost once ("the first LT / RT on
+  // the select screen does nothing"; Flip 2, 2026-12-26). SDL does keep that value: until the first trigger event, ask for it.
+  if (is_active && !controller->axis_seen) {
+    auto& pad = controller->state.gamepad;
+    const auto pulled = [&](SDL_GamepadAxis axis) -> uint8_t {
+      const Sint16 v = SDL_GetGamepadAxis(controller->sdl, axis);
+      return v >= 0x6000 ? uint8_t(v >> 7) : 0;  // (an axis that never sent anything reads as half way)
+    };
+    const uint8_t lt = pulled(SDL_GAMEPAD_AXIS_LEFT_TRIGGER), rt = pulled(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER);
+    if (lt != pad.left_trigger || rt != pad.right_trigger) {
+      pad.left_trigger = lt;
+      pad.right_trigger = rt;
+      controller->state_changed = true;
+    }
+  }
+#endif
+
   // Make sure packet_number is only incremented by 1, even if there have been
   // multiple updates between GetState calls. Also track `is_active` to
   // increment the packet number if it changed.
@@ -623,6 +642,8 @@ void SDLInputDriver::OnControllerDeviceAxisMotionLocked(const SDL_Event& event) 
     // The pad can be removed between the event being posted and drained.
     return;
   }
+  if (event.gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER || event.gaxis.axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)
+    controllers_.at(*idx).axis_seen = true;
   auto& pad = controllers_.at(*idx).state.gamepad;
   switch (event.gaxis.axis) {
     case SDL_GAMEPAD_AXIS_LEFTX:

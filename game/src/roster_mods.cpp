@@ -38,8 +38,10 @@ struct NewRecord {
   std::vector<std::pair<uint16_t, uint16_t>> profile;  // (offset, u16) over the copied profile: moveset etc.
   std::vector<std::pair<uint16_t, uint16_t>> prev;     // (offset, u16) an earlier build of the mod put there ("~off:value")
   std::vector<std::pair<uint16_t, uint8_t>> record;    // (offset, byte) over the copied record: attributes etc.
+  bool from_2k14 = false;  // (k14port's roster.txt)
 };
 std::vector<NewRecord> g_new_records;
+bool g_parsing_2k14 = false;  // (the roster.txt being read was made by k14port)
 
 void ParseRecordLine(const std::string& line) {
   std::vector<std::string> f;
@@ -55,6 +57,7 @@ void ParseRecordLine(const std::string& line) {
   r.id = uint16_t(std::atoi(f[0].c_str()));
   r.from = uint16_t(std::atoi(f[1].c_str()));
   r.name = f[2];
+  r.from_2k14 = g_parsing_2k14;
   r.short_name = f[3];
   while (!r.short_name.empty() && (r.short_name.back() == '\r' || r.short_name.back() == ' ')) r.short_name.pop_back();
   if (f.size() > 4) r.dsbd = uint16_t(std::strtoul(f[4].c_str(), nullptr, 16));
@@ -95,6 +98,7 @@ void ParseRecordLine(const std::string& line) {
   // a later line for the same id (a later overlay: mods_merged's moved music carriers / move ids) replaces the earlier
   for (NewRecord& old : g_new_records)
     if (old.id == r.id) {
+      r.from_2k14 |= old.from_2k14;  // (mods_merged's line comes from another file)
       old = r;
       return;
     }
@@ -102,6 +106,7 @@ void ParseRecordLine(const std::string& line) {
 }
 
 void ParseIds(const std::string& text, std::vector<uint16_t>* out) {
+  g_parsing_2k14 = text.find("ported from WWE 2K14") != std::string::npos;
   // record lines first (they also add their id)
   size_t ls = 0;
   while (ls < text.size()) {
@@ -317,6 +322,47 @@ void EnsureSex(uint8_t* base, const NewRecord& r) {
   REXLOG_INFO("[wwe13-roster] {} ({}): a woman; {} profile fields from Diva {} instead of {}", r.id, r.name, moves, diva, r.from);
 }
 
+// A 2K14 superstar whose name one of the game's own has too (Layla: 228 and 80, twice in the Divas list) is shown with the
+// year, as the Hardys '09 are. Only the shown names: the announcer and EnsureSex go by roster.txt's.
+void EnsureShownName(uint8_t* base, const NewRecord& r) {
+  if (!r.from_2k14 || r.name.empty()) return;
+  static std::vector<uint16_t> same, tried;  // (ids; `tried` holds an id once per look, 40 looks at most: the save loads late)
+  const auto plain = [](std::string n) {
+    for (char& ch : n) if (ch >= 'a' && ch <= 'z') ch = char(ch - 32);
+    while (!n.empty() && (n.back() == ' ' || n.back() == '\r')) n.pop_back();
+    return n;
+  };
+  const auto read = [&](uint32_t at, uint32_t len) {
+    std::string n;
+    for (uint32_t i = 0; i < len && PPC_LOAD_U8(at + i); ++i) n += char(PPC_LOAD_U8(at + i));
+    return n;
+  };
+  const uint32_t dst = RecordAddr(base, r.id);
+  if (!dst) return;
+  if (std::find(same.begin(), same.end(), r.id) == same.end()) {
+    if (std::count(tried.begin(), tried.end(), r.id) >= 40) return;
+    tried.push_back(r.id);
+    const std::string want = plain(r.name);
+    bool found = false;
+    for (uint32_t id = 1; id < 500 && !found; ++id) {
+      const uint32_t rec = RecordAddr(base, id);
+      if (id == r.id || !rec || PPC_LOAD_U16(rec + 0x34) != id || PPC_LOAD_U8(rec + 0x36) == 0) continue;
+      if (std::any_of(g_new_records.begin(), g_new_records.end(), [&](const NewRecord& n) { return n.id == id; })) continue;
+      found = plain(read(rec + 0x36, 68)) == want;
+      if (found) REXLOG_INFO("[wwe13-roster] {} ({}) has the name of the game's own {}: shown with '14", r.id, r.name, id);
+    }
+    if (!found) return;
+    same.push_back(r.id);
+  }
+  const auto tag = [&](uint32_t off, uint32_t len, const std::string& own) {
+    const std::string now = read(dst + off, len);
+    if (own.empty() || plain(now) != plain(own) || own.size() + 5 > len) return;
+    const std::string n = own + " '14";
+    for (uint32_t i = 0; i < len; ++i) PPC_STORE_U8(dst + off + i, i < n.size() ? uint8_t(n[i]) : 0);
+  };
+  tag(0x36, 68, r.name), tag(0x7a, 92, r.name), tag(0xd6, 38, r.short_name);
+}
+
 // Runtime record = the chEtc DAT record without its 4-byte header (u16 fields big-endian): 0x34 id, 0x36 full name
 // (68), 0x7a full name (92), 0xd6 short name (38), 0xfc type, 0xfe-0x105 DSBD ids, 0x106 id, 0x10a grid sort key,
 // 0x10c id.
@@ -345,6 +391,7 @@ void EnsureRecords(uint8_t* base) {
     if (PPC_LOAD_U8(src + 0x36) != 0) EnsureProfile(base, r);
     if (PPC_LOAD_U16(dst + 0x34) == r.id && PPC_LOAD_U8(dst + 0x36) != 0) {  // (already there)
       EnsureSex(base, r);
+      EnsureShownName(base, r);
       // A record a save made with an older mod build: a byte roster.txt sets (attributes, brand at 0x1c-0x1f) that
       // still equals the copied wrestler's value gets the mod's value (all ported stars showed Del Rio's SmackDown).
       // (checked on every call: the save is read after the first fill and brings its own copy of the record)
@@ -383,6 +430,7 @@ void EnsureRecords(uint8_t* base) {
       for (uint32_t k = 0; k < 4; ++k) PPC_STORE_U16(dst + 0xfe + k * 2, uint16_t(r.dsbd + k));
     for (const auto& [off, v] : r.record) PPC_STORE_U8(dst + off, v);
     EnsureSex(base, r);
+    EnsureShownName(base, r);
     ++filled;
     static int logged = 0;
     if (logged++ < 8) REXLOG_INFO("[wwe13-roster] record {} filled from {} ({})", r.id, r.from, r.name);
@@ -714,6 +762,9 @@ void PadFilter(uint32_t player, uint16_t* buttons) {
   *buttons = uint16_t(now & ~0x0C00);
   if (!(edge & 0x0C00)) return;
   const int step = (edge & 0x0800) ? 1 : -1;
+  static int presses = 0;
+  if (presses++ < 6)
+    REXLOG_INFO("[wwe13-roster] {} pressed on the select screen (page {} of {})", step > 0 ? "RT" : "LT", g_page.load(), PageCount());
   // (one switch at a time: R3 during the back-out-and-in would add its presses to the running ones)
   static uint32_t busy_until = 0;
   if (g_frame_no.load() < busy_until) return;
