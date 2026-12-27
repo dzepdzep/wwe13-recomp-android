@@ -5,8 +5,9 @@ Hair transparency of a converted wrestler. WWE '13's see-through character mater
 opacity from the NORMAL map's alpha; everywhere else that alpha is the gloss. SvR 2009 keeps the hair's opacity in the COLOUR
 map's alpha, so a converted wrestler's hair was drawn with its gloss as opacity: Matt Hardy's long hair at 14-24 %, Jeff's at 6 %
 (Triple H '99's own: 75-80 %), only a few strands showed (Flip 2, 2026-12-27). This copies the colour map's alpha into the normal
-map's alpha where the see-through meshes' UVs lie, all mip levels; nothing else changes. build09.py does it for new conversions;
-running it again changes nothing more.
+map's alpha where the see-through meshes' UVs lie, all mip levels. Blue there is the strength of shine and rim light: 1.0 after a
+conversion, 0.15 on average on Triple H's hair; the Hardys' hair had a bright outline. It becomes SHINE_MASK. Nothing else changes. build09.py does it for new conversions;
+a second run on the same file does no harm.
 """
 import os
 import struct
@@ -17,6 +18,10 @@ import jboy  # noqa: E402
 import shine  # noqa: E402
 import texpack  # noqa: E402
 from convert09 import strip_tris  # noqa: E402
+
+
+SHINE_MASK = 0.15
+BLUE = round(SHINE_MASK * 31)
 
 
 def dims(dds):
@@ -62,10 +67,10 @@ def base_alpha(dds):
     return out
 
 
-def area(models, w, h):
-    """The texels (plus one around) the see-through meshes use."""
+def area(models, w, h, trans=True):
+    """The texels (plus one around) the see-through meshes (or, trans=False, all others) use."""
     m = bytearray(w * h)
-    for me in [x for mo in models for x in mo.meshes if b'trans' in x.material]:
+    for me in [x for mo in models for x in mo.meshes if (b'trans' in x.material) == trans]:
         uv = [struct.unpack('>2f', me.s2[8 * v:8 * v + 8]) for v in range(me.vc)]
         for tri in strip_tris(struct.unpack('>%dH' % (len(me.idx) // 2), me.idx)):
             if max(tri) >= me.vc:
@@ -94,7 +99,7 @@ def hair_alpha(normal, colour, models):
     cw, ch, _ = dims(colour)
     if cw % w or ch % h:
         raise SystemExit('colour map %dx%d, normal map %dx%d: not a multiple' % (cw, ch, w, h))
-    mask, fx, fy = area(models, w, h), cw // w, ch // h
+    mask, other, fx, fy = area(models, w, h), area(models, w, h, False), cw // w, ch // h
     al = bytearray(w * h)
     for i, on in enumerate(mask):
         if on:
@@ -112,16 +117,20 @@ def hair_alpha(normal, colour, models):
                     new = [al[i] if i >= 0 and mask[i] else o for i, o in zip(at, v)]
                     if new != v:
                         out[p:p + 8] = pack_alpha(new)
+                    if sum(i >= 0 and mask[i] for i in at) > sum(i >= 0 and other[i] for i in at):
+                        for q in (p + 8, p + 10):  # (the blue of the block's two RGB565 colours)
+                            out[q] = out[q] & 0xE0 | BLUE
                 p += 16
         nw, nh = max(w // 2, 1), max(h // 2, 1)
-        na, nm = bytearray(nw * nh), bytearray(nw * nh)
+        na, nm, no = bytearray(nw * nh), bytearray(nw * nh), bytearray(nw * nh)
         for y in range(nh):
             for x in range(nw):
                 q = [min(2 * y + b, h - 1) * w + min(2 * x + a, w - 1) for b in (0, 1) for a in (0, 1)]
                 on = [i for i in q if mask[i]]
+                no[y * nw + x] = any(other[i] for i in q)
                 if on:
                     nm[y * nw + x], na[y * nw + x] = 1, sum(al[i] for i in on) // len(on)
-        w, h, al, mask = nw, nh, na, nm
+        w, h, al, mask, other = nw, nh, na, nm, no
     return bytes(out)
 
 

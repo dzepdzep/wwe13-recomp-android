@@ -98,7 +98,10 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
 - Converted hair (2026-12-27): yCh_Aniso_trans / yCh_trans take their OPACITY from the normal map's alpha (blue = shine strength); on
   every other material that alpha is the gloss. SvR 2009 has the hair's opacity in the colour map's alpha: Matt's long hair was drawn at
   14-24 %, Jeff's at 6 % (Triple H '99, ch358: 75-80 %). game/tools/charport/hairalpha.py copies it over (finished pacs; build09.py does it
-  for new ones). The fixed ch111 / ch112 (shine A + this) went to the owner; NOT yet seen on the device. A changed pac must keep every
+  for new ones). On the Flip 2 (2026-12-27, two matches, 58-62 FPS): full hair on both,
+  no gaps, no flicker; a thin bright outline on dark backgrounds. That is the rim light, which the shader scales by the same blue channel
+  (Triple H 0.15, a conversion 1.0): hairalpha.py now sets it to 0.15 and shine.py's hair factor went from 0.3 to 2, so the shine stays
+  the approved one (0.6 x 0.15 = 0.3 x 0.3 x 1.0) and the rim drops to a quarter. ch111 md5 5a89951f, ch112 471eb4a0: NOT yet seen. A changed pac must keep every
   entry's place and size (the game reads them from plist360.arc): shine.rewrite does.
 - test19 / the new v1.0.8 on the Flip 2 (2026-12-27): 20 of 20 starts fine, no heap message; match with entrances 58-62 FPS. The test18 crash
   log has two threads in the heap set-up within the same millisecond. The grey rectangle in the Rumble / Elimination Chamber pictures is the

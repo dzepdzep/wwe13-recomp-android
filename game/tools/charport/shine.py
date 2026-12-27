@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""shine.py <chNNN.pac> [<new chNNN.pac>] [--hair 0.3] [--cloth 0.35]
+"""shine.py <chNNN.pac> [<new chNNN.pac>] [--hair 2] [--cloth 0.35]
 
 The shine of a wrestler made by charport.py. convert09.py gives hair and clothing the WWE '13 template wrestler's material
 parameters, his highlights included: Matt Hardy's strands lit up olive / white, Jeff's tank top looked like wet leather
 (Flip 2, 2026-12-26). This multiplies the highlight strength of the hair (yCh_Aniso_trans: g_f4SpeCol1 / g_f4SpeCol2) and of the
 clothing (yCh_gear: g_fSpecLev / g_fSpecLvBase); skin, eyes, textures and shapes stay. Without a new file name it only prints the
 values. Always start from the ORIGINAL file: the factors multiply. Files converted since 2026-12-27 have them already
-(convert09.py): only older ones need this. Needs nothing but Python 3 and this one file.
+(convert09.py): only older ones need this, and hairalpha.py after it. Needs nothing but Python 3 and this one file.
 
 Only the BPE blocks that hold a changed value are packed again; every other byte is the old file's.
 """
@@ -16,7 +16,9 @@ import sys
 
 HAIR = {'g_f4SpeCol1': 3, 'g_f4SpeCol2': 3}          # name -> how many of its floats (w is the texture tiling)
 CLOTH = {'g_fSpecLev': 1, 'g_fSpecLvBase': 1}
-HAIR_FACTOR, CLOTH_FACTOR = 0.3, 0.35               # (convert09.py uses these too)
+# (convert09.py uses these too.) Hair: x 2 goes with hairalpha.py, which sets the hair's shine mask to 0.15; together the 0.3 chosen on
+# the Flip 2 (2026-12-27).
+HAIR_FACTOR, CLOTH_FACTOR = 2.0, 0.35
 
 
 # ---- BPE (game/tools/pac/bpe.py, bpec.py), block by block ----

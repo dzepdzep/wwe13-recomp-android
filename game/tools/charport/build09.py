@@ -70,7 +70,7 @@ def main(tmpl_dir, cid, work, specs):
         tex = src_textures(src_dir)
         colour, normal, ao = pick(tex, 'color'), pick(tex, 'normal', 'bump'), pick(tex, 'ao')
         if 'hair' in extra:  # (the hair's opacity: hairalpha.py)
-            normal = hairalpha.hair_alpha(normal, colour, [jboy.read(open(extra['hair'], 'rb').read())])
+            normal = hairalpha.hair_alpha(normal, colour, [jboy.read(open(f, 'rb').read()) for f in (body, extra['hair'])])
         mask = open(extra['mask'], 'rb').read() if 'mask' in extra else ao  # maskgen.py's region mask (AO: eyes glow)
         flat = flat_normal(256)
         for fn, swap in (('0010.bin', {'normal': normal, 'mask': mask, 'wrinkles_n': flat}), ('0012.bin', {'color': colour})):
