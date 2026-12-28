@@ -140,6 +140,25 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   that does not count as over 30 frames after its end (WWE13_MOVE_NET=0: off), and dumps the player's and wrestler's words at the end
   ("[wwe13-words]", to compare a game's move with ours). WWE13_MOD_NEW_MOVES=3: the base move's id with the new motion: runs through -> the id
   is at fault; freezes -> the motion's data is.
+- New moves, test23 (2026-12-28, Flip 2): THE NEW ID IS AT FAULT, not the motion.
+  Mode 1 (new ids): 42062's two-person phase ran to its last frame, "over?" was answered yes, wrestler +324 was set, nobody left. Mode 3: 50483's
+  motion under its base's id 50320 ran to its end (276 / 259 frames) and both left it like any move. The other five moves of that run show
+  nothing: "255 frames" is the game's constant for "no such motion" (0x82003634); no moveset named the new ids, so the match had not kept
+  them, and mod_moves.cpp took 255 for a length. Which lookup by id keeps a wrestler in a two-person move is still not found (candidates: the
+  0xFE event at the end of a motion, sub_8259F700(id, phase), called in sub_82398D60).
+  So the converted moves now go the other way round (mod_moves.cpp, WWE13_MOD_NEW_MOVES=3 or 4; NOT yet run on a device):
+  the moveset and all rules keep the WWE '13 move, only a mod wrestler's motion is the new one. (1) sub_8235B488: the motions of the new
+  ids are kept where the base's are. (2) sub_823824B0 returning 0 = not there: the move's own motion plays, and the log says "IS NOT LOADED".
+  (3) Who gets it: superstar = wrestler +44 / 100, from roster.txt's moveset; role 0 decides, the partner follows. (4) sub_8235C8A0 (length
+  of a motion) gives the new one's. (5) Mode 4 only: the timed events are the converted move's row (sub_821F8D30 inside sub_82398D60 / sub_8252B630);
+  with mode 3 the base's hits come at the base's frames, and a shorter motion can end before the last ones.
+  Default is still 0 (off). If mode 4 runs clean, make it the default.
+- Select screen, test23: leaving the Divas list is right now. "Divas mode" on the grid (up / down step through the Divas, B leaves) is the
+  game's own: A on the Divas box while a player still counts as "has chosen" (session player +80, or session +140) makes sub_827770D0 refuse the
+  Divas grid, and sub_82798270 goes to mode 1 instead. Left as it is.
+- Threads, Alberto Del Rio: 32-40 FPS while his editor is open, also with the fix off. The game writes 9.9 MB a frame anew (2.1 MB with others),
+  "parse + contents" 3.6 ms instead of 1.2; our render thread has time left. The game's own work, only in that menu. Not looked into further.
+- Announcer: Roman Reigns has no recorded name in WWE '13 (log "no recorded name fits"): nothing to map him to.
 - Select screen, test21: name and picture right after the Divas box and after RT / LT. Left: leaving the Divas list with its "Superstar" box puts
   the cursor on a cell without a move (Natalya '14 under CM Punk's name). roster_mods.cpp WatchCells looks such a cell up (test22, not yet seen).
 - Select header stuck on "AJ LEE '14" after the Divas box: sub_82794F90 gives 5 (the cell's superstar is not in the cursor's list) and the caller
@@ -245,8 +264,9 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
      when the reader first meets it; slot 2 (2K14's Mask4) stays empty on change-colour programs. This also covers any other skin / attire
      not seen before. Off: wwe13_k14_shader_match=false. Log: "[rdr][w13-alias] pixel program <hash> is in no table: drawn with ...".
      Checked on a PC with the 136 pixel programs of a phone's shader cache (tools/k14port/shader_match_check.cpp: 26 of 26 wrestler
-     programs right, no other program taken) and with made-up Threads programs (288 of 288). The real Threads programs were NOT seen and
-     it is NOT tested on a device. If a vertex program is missing too, the "missing a shader" line names it: dump and alias it.
+     programs right, no other program taken) and with made-up Threads programs (288 of 288). CONFIRMED on the Flip 2 in test23
+     (2026-12-28): Alberto, Big Show and Alicia Fox visible, 10 of 10 colour changes right, invisible again with the switch off. Its six
+     programs are alias rows now. NOT in the published v1.0.8. If a vertex program is missing too, the "missing a shader" line names it: dump and alias it.
      A51C5F21635B6A12 (gear, cube specular, no shadow map) was missing as well: alias row added.
 
 ## STATUS AT THE END OF 2026-11-30 (read this first; details in the dated notes further down)

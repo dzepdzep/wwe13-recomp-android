@@ -108,9 +108,52 @@ uint16_t wwe13_mod_move_base(uint16_t id) {
     if (m.id == id && m.base != id) return m.base;
   return 0;
 }
-bool wwe13_mod_new_moves() {
-  static const bool on = [] { const char* e = std::getenv("WWE13_MOD_NEW_MOVES"); return e && *e == '1'; }();
-  return on;
+// How the converted moves are used (WWE13_MOD_NEW_MOVES):
+// 0 (default): not at all, the wrestler does the WWE '13 move.
+// 1: under their own ids. A move for two never ends that way (42062, 2026-12-28: both stood at the last frame for good).
+// 3: the moveset keeps the WWE '13 move and the game runs that one (its id decides everything), only the motion that plays
+//    is the new one. 50483 on 50320 ran to its end and both wrestlers left it like any move (2026-12-28).
+// 4: like 3, and the move's timed events (hits, sounds, falls) are the converted move's too, which are timed to it.
+static int NewMovesMode() {
+  static const int mode = [] { const char* e = std::getenv("WWE13_MOD_NEW_MOVES"); return e ? std::atoi(e) : 0; }();
+  return mode;
+}
+bool wwe13_mod_new_moves() { return NewMovesMode() == 1; }
+
+// Which superstar does which converted move (roster_mods.cpp, from roster.txt): only they get the new motion, whoever
+// else does the same WWE '13 move keeps its own.
+namespace {
+struct StarMove { uint16_t star, base, id; };
+std::vector<StarMove> g_star_moves;
+std::mutex g_star_moves_lock;
+}  // namespace
+void wwe13_mod_star_move(uint16_t star, uint16_t base_id, uint16_t id) {
+  const std::lock_guard<std::mutex> hold(g_star_moves_lock);
+  for (const StarMove& m : g_star_moves)
+    if (m.star == star && m.base == base_id) return;  // (two converted moves on one WWE '13 move: the first)
+  g_star_moves.push_back({star, base_id, id});
+}
+static uint16_t StarMoveFor(uint32_t star, uint16_t base_id) {
+  const std::lock_guard<std::mutex> hold(g_star_moves_lock);
+  for (const StarMove& m : g_star_moves)
+    if (m.star == star && m.base == base_id) return m.id;
+  return 0;
+}
+// A match keeps only the motions whose ids are in the set it hands to sub_8235B488: with modes 3 and 4 no moveset names
+// the new ids, so their motions were not there (five of six in test23: "255 frames" = the game's "no such motion"). Each
+// is added where the move it stands for is, and only those some mod wrestler does (all of them everywhere ran out of memory).
+static void KeepStarMoves(uint8_t* base, uint32_t bitset, uint32_t table) {
+  if (!bitset || NewMovesMode() < 3) return;
+  const std::lock_guard<std::mutex> hold(g_star_moves_lock);
+  std::string added;
+  for (const StarMove& m : g_star_moves) {
+    if (!((PPC_LOAD_U32(bitset + (uint32_t(m.base) >> 5) * 4) >> (m.base & 31)) & 1u)) continue;
+    const uint32_t word = bitset + (uint32_t(m.id) >> 5) * 4, bit = 1u << (m.id & 31);
+    if (PPC_LOAD_U32(word) & bit) continue;
+    PPC_STORE_U32(word, PPC_LOAD_U32(word) | bit);
+    added += " " + std::to_string(m.id);
+  }
+  if (!added.empty()) REXLOG_INFO("[wwe13-moves] table {} keeps the motions of{} too", table, added);
 }
 
 // Diagnostics (WWE13_MOD_MOVES_DIAG=1): sub_8235B488(manager, bitset, n) builds table n: at manager + n * 16 the
@@ -143,6 +186,7 @@ extern "C" PPC_FUNC(__imp__sub_8235B488);
 extern "C" PPC_FUNC(sub_8235B488) {
   const uint32_t mgr = ctx.r3.u32, n = ctx.r5.u32;
   if (Diag()) DumpWatch(base, "before");
+  if (n < 47 && !PPC_LOAD_U32(mgr + (n + 188) * 4)) KeepStarMoves(base, ctx.r4.u32, n);  // (not when the table is there)
   __imp__sub_8235B488(ctx, base);
   if (!Diag() || n >= 47) return;
   const uint32_t block = mgr + n * 16;
@@ -191,8 +235,7 @@ extern "C" PPC_FUNC(sub_8235B488) {
 //   used up) is declared over, with what held it (WWE13_MOVE_NET=0: off);
 // - the first few ends of both kinds: the words of the motion player and the wrestler (WWE13_MOVE_WORDS=0: off), again
 //   when a mod move goes on 1.5 s after its end.
-// WWE13_MOD_NEW_MOVES=3 (testing): the movesets keep the WWE '13 moves, but those play the new motion (the id is changed
-// only while the motion's record is looked up): tells a bad motion from a bad id.
+// WWE13_MOD_NEW_MOVES=3 / 4: the id is changed only while the motion's record is looked up (NewMovesMode above).
 // Player: +16 key (u16 id, phase, role), +56 frame, +60 step, +64 length, +284 / +288 waiting for the exact record / its id,
 // +320 blending, +340 of +344 + 348, +368 hold, +464 / +472 position still to be made up, +592 the wrestler.
 namespace {
@@ -220,6 +263,7 @@ constexpr uint32_t kWrestlerPlayer = 0x82012690;  // (its vtable)
 struct Play {
   uint32_t player = 0, key = 0;
   uint16_t swapped = 0;  // (mode 3: the id whose motion plays)
+  bool told = false;  // (whose events: logged)
   bool ours = false, ended = false, late = false, still = false, idle = false, forced = false;
   uint32_t asks = 0, yes = 0, same = 0;
   uint32_t who[4] = {};
@@ -284,10 +328,36 @@ bool InMatch(uint8_t* base, uint32_t player) {
   return false;
 }
 bool Line() { return g_motion_lines < kMotionLines && ++g_motion_lines; }
-int NewMovesMode() {
-  static const int mode = [] { const char* e = std::getenv("WWE13_MOD_NEW_MOVES"); return e ? std::atoi(e) : 0; }();
-  return mode;
+// The converted motion a player shows for the WWE '13 move `key` (id, phase, role), 0: the move's own. Role 0 does the
+// move: his superstar (wrestler +44 = superstar * 100 + attire) decides. The others follow him, he always starts first.
+uint16_t StarMotion(uint8_t* base, uint32_t player, uint32_t key) {
+  if (NewMovesMode() < 3 || !InMatch(base, player)) return 0;
+  const uint16_t id = uint16_t(key >> 16);
+  const uint32_t w = PPC_LOAD_U32(player + 592);
+  if ((key & 0xFF) == 0) return StarMoveFor(PPC_LOAD_U32(w + 44) / 100, id);
+  const std::lock_guard<std::mutex> hold(g_plays_lock);
+  const auto now = std::chrono::steady_clock::now();
+  const Play* by = nullptr;
+  for (const Play& p : g_plays) {
+    if (!p.player || p.player == player || p.key >> 16 != id || (p.key & 0xFF) != 0) continue;
+    if (now - p.seen > std::chrono::seconds(1)) continue;
+    const uint32_t other = PPC_LOAD_U32(p.player + 592);
+    if (PPC_LOAD_U32(w + 2400) == other || PPC_LOAD_U32(other + 2400) == w) return p.swapped;  // (his partner)
+    if (!by || p.seen > by->seen) by = &p;
+  }
+  return by ? by->swapped : 0;
 }
+// The converted motion now shown under this key (0: none).
+uint16_t ShownFor(uint32_t key) {
+  if (NewMovesMode() < 3) return 0;
+  const std::lock_guard<std::mutex> hold(g_plays_lock);
+  const auto now = std::chrono::steady_clock::now();
+  for (const Play& p : g_plays)
+    if (p.player && p.swapped && p.key == key && now - p.seen < std::chrono::seconds(1)) return p.swapped;
+  return 0;
+}
+thread_local bool t_starting = false;     // in sub_823824B0
+thread_local uint32_t t_events_of = 0;    // the player whose events are looked up
 }  // namespace
 
 extern "C" PPC_FUNC(__imp__sub_823824B0);
@@ -298,18 +368,22 @@ extern "C" PPC_FUNC(sub_823824B0) {
     return;
   }
   const uint16_t id = PPC_LOAD_U16(key);
-  uint16_t swapped = NewMovesMode() == 3 ? NewOf(id) : 0;
+  uint16_t swapped = StarMotion(base, player, PPC_LOAD_U32(key));
+  const uint16_t wanted = swapped;
   const PPCContext saved = ctx;
+  t_starting = true;
   if (swapped) PPC_STORE_U16(key, swapped);
   __imp__sub_823824B0(ctx, base);
   if (swapped) {
     PPC_STORE_U16(key, id);
-    if (!(F(base, player + 64) > 0)) {  // (no such record in this group: the move's own)
+    if (!ctx.r3.u32) {  // (no such motion here - the length is 255 then -: the move's own)
       swapped = 0;
       ctx = saved;
       __imp__sub_823824B0(ctx, base);
     }
   }
+  t_starting = false;
+  const bool started = ctx.r3.u32 != 0;
   const std::lock_guard<std::mutex> hold(g_plays_lock);
   Play* p = Find(player);
   if (p) {  // (what this player did before)
@@ -330,8 +404,10 @@ extern "C" PPC_FUNC(sub_823824B0) {
   p->length = F(base, player + 64);
   p->seen = std::chrono::steady_clock::now();
   if (Line())
-    REXLOG_INFO("[wwe13-motion] {} starts: {} frames{}", Name(*p), p->length,
-                PPC_LOAD_U32(player + 284) ? ", the exact one follows" : "");
+    REXLOG_INFO("[wwe13-motion] {} starts: superstar {}, {} frames{}{}{}", Name(*p),
+                PPC_LOAD_U32(PPC_LOAD_U32(player + 592) + 44) / 100, p->length,
+                PPC_LOAD_U32(player + 284) ? ", the exact one follows" : "", started ? "" : " - NO SUCH MOTION",
+                wanted && !swapped ? fmt::format(" - {} IS NOT LOADED, the move's own plays", wanted) : "");
 }
 
 extern "C" PPC_FUNC(__imp__sub_823845D8);
@@ -344,7 +420,7 @@ extern "C" PPC_FUNC(sub_823845D8) {
   }
   const uint16_t id = PPC_LOAD_U16(player + 288), shown = PPC_LOAD_U16(player + 16);
   const float before = F(base, player + 64);
-  const bool swap = NewMovesMode() == 3 && id != shown && NewOf(shown) == id;
+  const bool swap = NewMovesMode() >= 3 && id != shown && wwe13_mod_move_base(id) == shown;
   if (swap) PPC_STORE_U16(player + 16, id);
   __imp__sub_823845D8(ctx, base);
   if (swap) PPC_STORE_U16(player + 16, shown);
@@ -352,6 +428,76 @@ extern "C" PPC_FUNC(sub_823845D8) {
   if (Line())
     REXLOG_INFO("[wwe13-motion] {:08X} {} goes on with the exact one at frame {}: {} -> {} frames", player, id,
                 F(base, player + 56), before, F(base, player + 64));
+}
+
+// How long is this motion? Whoever asks for a WWE '13 move that shows a converted motion gets that one's length (scripts
+// and rules wait for "frame >= length": with the longer original's they would wait for good).
+extern "C" PPC_FUNC(__imp__sub_8235C8A0);
+extern "C" PPC_FUNC(sub_8235C8A0) {
+  const uint32_t key = ctx.r4.u32;
+  const uint16_t shown = key && !t_starting ? ShownFor(PPC_LOAD_U32(key)) : 0;
+  if (!shown) {
+    __imp__sub_8235C8A0(ctx, base);
+    return;
+  }
+  const uint16_t id = PPC_LOAD_U16(key);
+  const PPCContext saved = ctx;
+  PPC_STORE_U16(key, shown);
+  __imp__sub_8235C8A0(ctx, base);
+  PPC_STORE_U16(key, id);
+  if (ctx.r3.s32 >= 0) return;
+  ctx = saved;
+  __imp__sub_8235C8A0(ctx, base);
+}
+
+// The move's timed events (mode 4): looked up when a wrestler goes into a move (sub_8252B630, r3 = the wrestler) and when his
+// player takes the move over (sub_82398D60, r3 = the player). The converted move's row differs from the original's only in
+// its events' frames.
+extern "C" PPC_FUNC(__imp__sub_821F8D30);
+extern "C" PPC_FUNC(sub_821F8D30) {
+  const uint32_t key = ctx.r4.u32;
+  uint16_t shown = 0;
+  bool tell = false;
+  if (t_events_of && key && NewMovesMode() == 4) {
+    const std::lock_guard<std::mutex> hold(g_plays_lock);
+    if (Play* p = Find(t_events_of); p && p->swapped && p->key == PPC_LOAD_U32(key))
+      shown = p->swapped, tell = !p->told, p->told = true;
+  }
+  if (!shown) {
+    __imp__sub_821F8D30(ctx, base);
+    return;
+  }
+  const uint16_t id = PPC_LOAD_U16(key);
+  const PPCContext saved = ctx;
+  PPC_STORE_U16(key, shown);
+  __imp__sub_821F8D30(ctx, base);
+  PPC_STORE_U16(key, id);
+  const bool found = ctx.r3.u32 && PPC_LOAD_U16(ctx.r3.u32) == shown;
+  if (tell && Line())
+    REXLOG_INFO("[wwe13-motion] {:08X} {}: events of {}{}", t_events_of, id, shown, found ? "" : " NOT FOUND");
+  if (found) return;
+  ctx = saved;
+  __imp__sub_821F8D30(ctx, base);
+}
+extern "C" PPC_FUNC(__imp__sub_82398D60);
+extern "C" PPC_FUNC(sub_82398D60) {
+  const uint32_t before = t_events_of;
+  t_events_of = ctx.r3.u32;
+  __imp__sub_82398D60(ctx, base);
+  t_events_of = before;
+}
+extern "C" PPC_FUNC(__imp__sub_8252B630);
+extern "C" PPC_FUNC(sub_8252B630) {
+  const uint32_t before = t_events_of;
+  t_events_of = 0;
+  if (NewMovesMode() == 4) {
+    const uint32_t w = ctx.r3.u32;
+    const std::lock_guard<std::mutex> hold(g_plays_lock);
+    for (const Play& p : g_plays)
+      if (p.player && PPC_LOAD_U32(p.player + 592) == w) t_events_of = p.player;
+  }
+  __imp__sub_8252B630(ctx, base);
+  t_events_of = before;
 }
 
 // Every step of a motion.

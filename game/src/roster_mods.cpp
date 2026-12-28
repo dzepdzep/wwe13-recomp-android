@@ -139,6 +139,7 @@ void ParseIds(const std::string& text, std::vector<uint16_t>* out) {
 }  // namespace
 uint16_t wwe13_mod_move_base(uint16_t id);  // mod_moves.cpp
 bool wwe13_mod_new_moves();
+void wwe13_mod_star_move(uint16_t star, uint16_t base_id, uint16_t id);
 // announcer_names.cpp: a mod wrestler's names
 bool wwe13_mod_superstar_name(uint32_t id, std::string* full, std::string* short_name) {
   for (const NewRecord& r : g_new_records)
@@ -180,7 +181,7 @@ std::vector<uint16_t> WantedIds() {
       const uint16_t b = off < 0x20c ? wwe13_mod_move_base(v) : 0;
       if (!b) continue;
       r.prev.emplace_back(off, wwe13_mod_new_moves() ? b : v);
-      if (!wwe13_mod_new_moves()) v = b, ++swapped;
+      if (!wwe13_mod_new_moves()) wwe13_mod_star_move(r.id, b, v), v = b, ++swapped;
     }
   if (swapped) REXLOG_INFO("[wwe13-moves] {} converted move(s) replaced by the WWE '13 moves they copy", swapped);
   return ids;

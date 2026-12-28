@@ -45,3 +45,10 @@ EE0152F16AD2D52F	ySoftParticle_base_fragment	0.650	checked
 # Not aliased (2026-11-30): 9926BF42E48EFDBB, a 2D sprite's hue / saturation / lightness shift (c2 + constants at c244-c255; nearest
 # 2K14 variant ySprite_hsl_fragment, score 0.354), drawn mostly at the Capitol Punishment arena, 1-3 draws a frame. Aliased, that arena
 # ran ~3.5 late frames a second (764 in 215 s, Flip 2) where it had none without it, and no screenshot showed the effect missing.
+# Superstar Threads and camouflage programs (issue 24), drawn right on the Flip 2 in test23 (2026-12-28) as w13_shader_match.h matched them.
+14A64BB4D58E3B21	yCh_Reflect_cube_specular_shadow_env_light_camo_fragment	0.949	seen on the device
+F3C10F2F8319CF05	yCh_skin_change_color_cube_specular_shadow_fragment	1.000	seen on the device
+12ABE35E548A6374	yCh_gear_cube_specular_shadow_change_color_fragment	1.000	seen on the device
+419AEFAED357DFE6	yCh_skin_change_color_cube_specular_shadow_wrinkles_fragment	1.000	seen on the device
+32C0FC65979B350E	yCh_Aniso_trans_camo_fragment	0.970	seen on the device
+0AFDC0339132FFF0	yCh_trans_cube_specular_camo_fragment	0.967	seen on the device
