@@ -402,6 +402,18 @@ def main(argv):
                         struct.pack_into('<HH', u, q + 4, *w)
                         changed += 1
         parts[i] = (p, bytes(u))
+    lists = N.read_lists(A, new)
+    for i in range(0, len(A[6]), 32):
+        k = bytes(A[6][i:i + 4])
+        m = struct.unpack_from('>H', k)[0]
+        if m in new and k not in lists:  # (a file made before 2026-12-28: the new moves' lists were left out)
+            def by(role):
+                b0, b1 = lens[m].get('%04d%04d' % (k[2], role), (1, 1))
+                return b1 / float(b0)
+            lists[k] = N.scaled_lists(lists[struct.pack('>H', new[m][2]) + k[2:]], by(k[3]), by(0))
+    if N.write_lists(A, lists):
+        print('move database: the new moves\' start frames and button windows put in')
+        changed += 1
     moved = N.lay_events(A)  # (files made before 2026-12-28 had the new moves' events where the game does not look)
     if moved:
         print('move database: the timed events put in the order the game reads them in')

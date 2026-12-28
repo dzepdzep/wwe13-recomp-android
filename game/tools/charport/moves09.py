@@ -409,6 +409,7 @@ def main(argv):
 
     # ---- move database: the base's rows under the new id (sub 0: a reference to the base's own rows follows)
     A = {k: bytearray(v) for k, v in A.items()}
+    lists = N.read_lists(A)
     for it in items:
         base, nid = it['base'], it['nid']
         for k, rs in N.RS.items():
@@ -425,6 +426,11 @@ def main(argv):
                     struct.pack_into('>H', rec, 20, nid)
                     struct.pack_into('<H', recl, 20, nid)
                 ev = evl = None
+                if k == 6:  # (start frames, lengths, button windows: sub 7)
+                    def by(role):
+                        b0, b1 = it['lens'].get('%04d%04d' % (rec[2], role), (1, 1))
+                        return b1 / float(b0)
+                    lists[bytes(rec[:4])] = N.scaled_lists(lists[bytes(a[i:i + 4])], by(rec[3]), by(0))
                 if k == 4:
                     _, ph, st, n, _ = struct.unpack_from('>HHIHH', a, i)
                     seg = [j for j, r in enumerate(R4) if r[0] // 100 == base // 100]
@@ -459,6 +465,7 @@ def main(argv):
                     struct.pack_into('<IH', recl, 4, seglen, n)
                 a[pos * rs:pos * rs] = rec
                 al[pos * rs:pos * rs] = recl
+    N.write_lists(A, lists)
     N.lay_events(A)  # (the events above went in at the end of their hundred)
     p0 = pach_build([(p, bpe_wrap_c(bytes(A[p])) if len(A[p]) else bpe_wrap(b'')) for p in sorted(A)], align=16)
     parts = list(ptop)

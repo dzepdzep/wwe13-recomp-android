@@ -36,12 +36,13 @@
 #include <sys/stat.h>
 
 #include <algorithm>
+#include <cmath>
 #include <numeric>
 #include <set>
 
 namespace {
 
-constexpr const char* kVersion = "modmerge 4";
+constexpr const char* kVersion = "modmerge 5";
 int g_conflicts = 0;
 using IdMap = std::map<uint32_t, uint32_t>;
 
@@ -436,18 +437,45 @@ Bytes merge_smb(const Bytes* base, const Bytes& cur, const Bytes& mod) {
 // hundred moves on. (newmoves.py and its copies appended them at the end of the hundred: with the Hardys' m3.pac the
 // game read 5102 of its 12934 records' events from the wrong place, 1800 moves of everyone's from id 37420 up.
 // 2026-12-28.) Such a table is read as it was meant (by hundreds) and always written without gaps.
+//
+// Sub 6's records (start frames, lengths, button windows) have five lists each in sub 7 (4-byte entries: code, parameter,
+// u16 frame), their sizes at 4..8 - and no position at all: the game takes them one after the other. The tools copied the
+// new moves' records without their lists, so every record after the first new one read a neighbour's lists: 3171 of the
+// game's own 7198 with the Hardys' file (test25, 2026-12-28: 54043's victim began at frame 315 of 58). Such a file is
+// told by its sizes (more entries named than there are): the records the game has as well are read without the new ones,
+// and a new move gets its base's lists, the frames scaled like its timed events.
 struct PrmRow {
-  Bytes be, le, ev, evl;  // the record's two copies; sub 4: its events' two copies
+  Bytes be, le, ev, evl;  // the record's two copies; subs 4 and 6: its events' / lists' two copies
+  bool lost = false;      // (a new record whose lists are not in the file)
 };
+std::map<uint32_t, uint32_t> g_new_moves;  // the mods' new move ids (as renumbered) and the game's moves they were made from
+size_t prm_entries(const Bytes& be) { return size_t(be[4]) + be[5] + be[6] + be[7] + be[8]; }  // (a sub 6 record's)
 using PrmRows = std::map<uint32_t, PrmRow>;
-PrmRows prm_rows(std::map<uint32_t, Bytes>& s, int k, size_t rs) {
-  const Bytes &a = s[uint32_t(k)], &al = s[uint32_t(k + 10)], &e = s[5], &el = s[15];
+PrmRows prm_rows(std::map<uint32_t, Bytes>& s, int k, size_t rs, const PrmRows* game = nullptr) {
+  const Bytes &a = s[uint32_t(k)], &al = s[uint32_t(k + 10)], &e = s[k == 6 ? 7 : 5], &el = s[k == 6 ? 17 : 15];
   if (a.size() != al.size() || e.size() != el.size()) fail("PRM: table copies differ in size");
   PrmRows out;
   size_t cum = 0, segment = 0;
   uint32_t hundred = ~0u;
+  bool lost = false;
+  if (k == 6) {
+    size_t all = 0, old = 0;
+    for (size_t i = 0; i + rs <= a.size(); i += rs) {
+      const size_t n = prm_entries(sub(a, i, rs));
+      all += n;
+      if (game && game->count(be32(&a[i]))) old += n;
+    }
+    lost = all * 4 != e.size();
+    if (lost && old * 4 != e.size()) fail("PRM: the move lists do not match their records");
+  }
   for (size_t i = 0; i + rs <= a.size(); i += rs) {
     PrmRow r{sub(a, i, rs), sub(al, i, rs), {}, {}};
+    if (k == 6) {
+      r.lost = lost && !game->count(be32(&a[i]));
+      const size_t n = r.lost ? 0 : prm_entries(r.be);
+      r.ev = sub(e, cum * 4, n * 4), r.evl = sub(el, cum * 4, n * 4);
+      cum += n;
+    }
     if (k == 4) {
       const uint32_t h = be16(&a[i]) / 100u;
       if (h != hundred) hundred = h, segment = cum;
@@ -472,10 +500,76 @@ void prm_store(std::map<uint32_t, Bytes>& s, int k, PrmRows& rows) {
       start += n;
       app(e, r.ev), app(el, r.evl);
     }
+    if (k == 6) app(e, r.ev), app(el, r.evl);
     app(a, r.be), app(al, r.le);
   }
   s[uint32_t(k)] = a, s[uint32_t(k + 10)] = al;
   if (k == 4) s[5] = e, s[15] = el;
+  if (k == 6) s[7] = e, s[17] = el;
+}
+// The lists of the mod's new sub 6 records that came without: their bases', the frames scaled as the move's timed events
+// were (sub 4, mod b4 and game z4). Frames both wrestlers start from (codes 10-17, and 40-45 naming them for the partner)
+// are scaled alike for both, or they would be out of step.
+int prm_find_lists(PrmRows& b, const PrmRows& z, const PrmRows& b4, const PrmRows& z4) {
+  auto last = [](const PrmRow& r) {
+    uint32_t f = 0;
+    for (size_t i = 0; i + 4 <= r.ev.size(); i += 4)
+      if (const uint32_t v = be16(&r.ev[i + 2]); v != 0xFFFF) f = std::max(f, v);
+    return f;
+  };
+  auto scale = [&](uint32_t key, uint32_t from) {  // (a role without events: the other's)
+    for (uint32_t role : {key & 0xFFu, 0u, 1u}) {
+      const auto n = b4.find((key & ~0xFFu) | role), o = z4.find((from << 16) | (key & 0xFF00u) | role);
+      if (n == b4.end() || o == z4.end() || n->second.ev.size() != o->second.ev.size()) continue;
+      const uint32_t x = last(n->second), y = last(o->second);
+      if (x && y) return double(x) / y;
+    }
+    return 1.0;
+  };
+  int filled = 0;
+  for (auto& [key, r] : b) {
+    if (!r.lost) continue;
+    uint32_t from = 0;
+    if (const auto it = g_new_moves.find(key >> 16); it != g_new_moves.end()) from = it->second;
+    auto fits = [&](uint32_t id) {
+      const auto o = z.find((id << 16) | (key & 0xFFFFu));
+      return o != z.end() && std::equal(r.be.begin() + 4, r.be.end(), o->second.be.begin() + 4) ? &o->second : nullptr;
+    };
+    const PrmRow* o = from ? fits(from) : nullptr;
+    if (!o) {  // (not named in a moves.txt: the nearest move with the same record and the same timed events)
+      const auto n = b4.find(key);
+      uint32_t best = ~0u;
+      for (const auto& [zk, zr] : z) {
+        const uint32_t id = zk >> 16, d = id > (key >> 16) ? id - (key >> 16) : (key >> 16) - id;
+        if (d >= best || (zk & 0xFFFF) != (key & 0xFFFF) || !fits(id)) continue;
+        const auto e = z4.find(zk);
+        if ((n == b4.end()) != (e == z4.end())) continue;
+        if (n != b4.end()) {
+          const Bytes &x = n->second.ev, &y = e->second.ev;
+          bool codes = x.size() == y.size();
+          for (size_t i = 0; codes && i < x.size(); i += 4) codes = x[i] == y[i] && x[i + 1] == y[i + 1];
+          if (!codes) continue;
+        }
+        best = d, from = id, o = &zr;
+      }
+    }
+    if (!o) {
+      say("  PRM: no lists for new move %u", key >> 16);
+      std::fill(r.be.begin() + 4, r.be.begin() + 9, uint8_t(0)), std::fill(r.le.begin() + 4, r.le.begin() + 9, uint8_t(0));
+      continue;
+    }
+    const double own = scale(key, from), both = scale(key & ~0xFFu, from);
+    r.ev = o->ev, r.evl = o->evl, r.lost = false, ++filled;
+    for (size_t i = 0; i + 4 <= r.ev.size(); i += 4) {
+      const uint8_t code = r.ev[i];
+      const uint32_t f = be16(&r.ev[i + 2]);
+      if (!f || f == 0xFFFF) continue;
+      const double by = (code >= 10 && code <= 17) || (code >= 40 && code <= 45) ? both : own;
+      const uint16_t v = uint16_t(std::max(1.0, std::floor(f * by + 0.5)));
+      put_be16(&r.ev[i + 2], v), put_le16(&r.evl[i + 2], v);
+    }
+  }
+  return filled;
 }
 // cur with the mod's new records, and those of the game's it changed; the other subs as whole parts
 Bytes merge_prm0(const Bytes* base, const Bytes& cur, const Bytes& mod) {
@@ -494,15 +588,20 @@ Bytes merge_prm0(const Bytes* base, const Bytes& cur, const Bytes& mod) {
   auto A = open(raw), B = open(rawm), Z = open(rawz);
   const auto before = A;
   auto equal = [](const PrmRow& x, const PrmRow& y, int k) {
-    if (k != 4) return x.be == y.be;
+    if (k != 4) return x.be == y.be && x.ev == y.ev;
     return x.ev == y.ev && std::equal(x.be.begin() + 10, x.be.end(), y.be.begin() + 10);
   };
   const std::pair<int, size_t> RS[] = {{0, 40}, {1, 28}, {4, 12}, {6, 32}};
   int added = 0, changed = 0;
   std::set<uint32_t> done;
+  PrmRows b4, z4;
   for (auto [k, rs] : RS) {
-    PrmRows a = prm_rows(A, k, rs), b = prm_rows(B, k, rs), z;
+    PrmRows a = prm_rows(A, k, rs), z;
     if (base) z = prm_rows(Z, k, rs);
+    PrmRows b = prm_rows(B, k, rs, &z);
+    if (k == 4) b4 = b, z4 = z;
+    if (k == 6)
+      if (const int n = prm_find_lists(b, z, b4, z4)) say("  PRM: %d new records had no lists of their own: their bases'", n);
     for (auto& [key, r] : b) {
       auto zi = z.find(key);
       if (zi != z.end() && equal(zi->second, r, k)) continue;
@@ -519,7 +618,7 @@ Bytes merge_prm0(const Bytes* base, const Bytes& cur, const Bytes& mod) {
     prm_store(A, k, a);
     done.insert(uint32_t(k)), done.insert(uint32_t(k + 10));
   }
-  done.insert(5), done.insert(15);
+  done.insert(5), done.insert(15), done.insert(7), done.insert(17);
   if (added || changed) say("  PRM: %d move rows added, %d changed", added, changed);
   std::vector<std::pair<uint32_t, Bytes>> ps;
   for (auto& [k, v] : raw) {
@@ -1010,6 +1109,11 @@ int merge_main(int argc, char** argv) {
   std::map<size_t, std::map<int, int>> remaps;
   int merged = 0;
   size_t step = 0;
+  for (size_t i = 0; i < mods.size(); ++i)
+    for (auto& l : lines_of(read_file_or_empty(mods[i] + "/moves.txt"))) {
+      unsigned id = 0, from = 0;
+      if (std::sscanf(l.c_str(), "%u %u", &id, &from) == 2) g_new_moves[renames[i].count(id) ? renames[i].at(id) : id] = from;
+    }
   const IdMap none;
   for (auto& [lo, idx] : who) {
     const std::string rel = files[idx.back()].at(lo);

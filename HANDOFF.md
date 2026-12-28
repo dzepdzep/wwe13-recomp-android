@@ -163,6 +163,16 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   merges the mods into each installed DLC's copy (mods_merged/dlcdata/*.bin), game/src/mod_dlc.cpp puts that in place when the game loads
   exactly the data it was made from (size + hash; log "[wwe13-dlc]"; WWE13_MOD_DLC_DATA=0: off). A new id the DLC uses itself is renumbered.
   test24 (mode 4) has no rows for the converted moves' events either ("NOT FOUND"): test25 replaces it.
+- **test25 (2026-12-28, Flip 2, WWE13_MOD_NEW_MOVES=1): NO FREEZE in 17 minutes.** The missing rows were the cause: 42062 and 54043 play and end.
+  Left: 54043's victim began at frame 315 of 58 and was let go at once. Cause: PRM sub 6's records (32 bytes) have five lists in sub 7 (4 bytes:
+  code, parameter, u16 frame), of which they hold only the sizes (bytes 4-8); sub_821F86E0 gives them out one after the other. The tools
+  copied the 43 new sub 6 records without lists, so 3171 of the game's own 7198 records (id 37450 up, everybody's) read a neighbour's.
+  What is in them: sub_82398238 / sub_82398D60 take the start frame from codes 10-17 (40-45: the partner's), code 35 is the length, others are
+  windows. sub_821F8D30 (mode 4 in mod_moves.cpp) looks up THIS record, not sub 4's events.
+  Fixed (test26, not yet run): modmerge 5 tells such a file by its sizes, reads the old records without the new ones and gives a new move its
+  base's lists, frames scaled as its timed events were (start frames alike for both roles); newmoves.py read_lists / write_lists /
+  scaled_lists in moves09, taunt09, matchfix, merge_prm. Stand-in check: 0 of the game's and the DLC's records changed, sizes fit.
+  "[wwe13-dlc] move records" never came in test25: the move records (MOVS/WAZE) seem to be read only for Create a Moveset (to be seen in test26).
 - **Timed events in the mods' m3.pac were wrong (never seen: the DLC's copy hid the file).** sub_821F86E0 takes an event start of 0 as "where the
   record before ended", so the events must lie in record order without gaps. newmoves.py / moves09.py / taunt09.py / modmerge added them at the
   end of the hundred: 5102 of 12934 records in the Hardys' m3.pac read the wrong events, for everybody's moves from id 37420 up (without a DLC).

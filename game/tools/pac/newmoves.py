@@ -73,10 +73,42 @@ def lay_events(A):
   moved=bytes(a)!=bytes(A[4]) or bytes(e)!=bytes(A[5])
   A[4],A[14],A[5],A[15]=a,al,e,el
   return moved
+def read_lists(A,new=()):
+  """{sub 6 key: its five lists in sub 7 (big-endian, little-endian)}. The records hold only the lists' sizes (4..8), the
+  game takes them one after the other. Files these tools made before 2026-12-28 have the new moves' records without
+  their lists (every later record then read a neighbour's): there the ids in `new` are left out."""
+  a=A[6]; size=lambda i:sum(a[i+4:i+9]); mid=lambda i:struct.unpack_from('>H',a,i)[0]
+  rows=range(0,len(a),32); skip=set()
+  if 4*sum(map(size,rows))!=len(A[7]): skip=set(new)
+  assert 4*sum(size(i) for i in rows if mid(i) not in skip)==len(A[7])==len(A[17]),'the move lists do not match their records'
+  out={};c=0
+  for i in rows:
+    if mid(i) in skip: continue
+    n=4*size(i); out[bytes(a[i:i+4])]=(bytes(A[7][c:c+n]),bytes(A[17][c:c+n])); c+=n
+  return out
+def scaled_lists(lists,own,both):
+  """A base move's lists for a converted one: the frames times `own`; the frames both wrestlers start from (codes 10-17,
+  and 40-45 naming them for the partner) times `both`, the same for the two."""
+  be,le=bytearray(lists[0]),bytearray(lists[1])
+  for i in range(0,len(be),4):
+    f=struct.unpack_from('>H',be,i+2)[0]
+    if f in (0,0xffff): continue
+    v=max(1,int(f*(both if 10<=be[i]<=17 or 40<=be[i]<=45 else own)+0.5))
+    struct.pack_into('>H',be,i+2,v); struct.pack_into('<H',le,i+2,v)
+  return bytes(be),bytes(le)
+def write_lists(A,lists):
+  """Subs 7 / 17 anew, in the order of sub 6's records. True when something changed."""
+  ks=[bytes(A[6][i:i+4]) for i in range(0,len(A[6]),32)]
+  new=[bytearray(b''.join(lists[k][j] for k in ks)) for j in (0,1)]
+  assert len(new[0])==4*sum(sum(A[6][i+4:i+9]) for i in range(0,len(A[6]),32))
+  moved=bytes(new[0])!=bytes(A[7]) or bytes(new[1])!=bytes(A[17])
+  A[7],A[17]=new
+  return moved
 def keys(b,rs): return [b[i:i+4] for i in range(0,len(b),rs)]
 def merge_prm(d13,d14,ids):
   x,e,top,A=prm_subs(d13); _,_,_,B=prm_subs(d14)
   ids=set(ids); added=collections.Counter()
+  la,lb=read_lists(A),read_lists(B)
   for k,rs in RS.items():
     a,al=bytearray(A[k]),bytearray(A[k+10]); b,bl=B[k],B[k+10]
     assert len(a)==len(al) and len(b)==len(bl)
@@ -114,7 +146,7 @@ def merge_prm(d13,d14,ids):
       a[pos*rs:pos*rs]=rec; al[pos*rs:pos*rs]=recl; added[k]+=1
     A[k],A[k+10]=bytes(a),bytes(al)
     if k==4: A[5],A[15]=bytes(s5),bytes(s5l)
-  lay_events(A); A={k:bytes(v) for k,v in A.items()}
+  lay_events(A); write_lists(A,{**lb,**la}); A={k:bytes(v) for k,v in A.items()}
   print('PRM records added',dict(added))
   p0=pach_build([(p,bpe_wrap_c(A[p]) if len(A[p]) else bpe_wrap(b'')) for p in sorted(A)],align=16)  # (compressed: the file is read into the match's memory)
   parts=[(p,b) for p,b in top]; parts[0]=(0,p0)

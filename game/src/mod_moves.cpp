@@ -457,7 +457,7 @@ extern "C" PPC_FUNC(sub_8235C8A0) {
   __imp__sub_8235C8A0(ctx, base);
 }
 
-// The move's timed events (mode 4): looked up when a wrestler goes into a move (sub_8252B630, r3 = the wrestler) and when his
+// The move's start frames, length and windows (mode 4; PRM sub 6 / 7): looked up when a wrestler goes into a move (sub_8252B630, r3 = the wrestler) and when his
 // player takes the move over (sub_82398D60, r3 = the player). The converted move's row differs from the original's only in
 // its events' frames.
 extern "C" PPC_FUNC(__imp__sub_821F8D30);
