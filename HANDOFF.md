@@ -163,7 +163,7 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   merges the mods into each installed DLC's copy (mods_merged/dlcdata/*.bin), game/src/mod_dlc.cpp puts that in place when the game loads
   exactly the data it was made from (size + hash; log "[wwe13-dlc]"; WWE13_MOD_DLC_DATA=0: off). A new id the DLC uses itself is renumbered.
   test24 (mode 4) has no rows for the converted moves' events either ("NOT FOUND"): test25 replaces it.
-- **"No update notice for v1.0.8" (2026-12-28):** v1.0.3 or so to v1.0.8 show the banner only on the launcher's PLAY page; the launcher opens on the
+- **"No update notice for v1.0.8" (2026-12-28):** v1.0.4 to v1.0.8 show the banner only on the launcher's PLAY page; the launcher opens on the
   page used last, and "Check for updates now" put its find on the hidden page too (seen by running v1.0.7.2's launcher under Robolectric).
   "Start the game directly" never checked. Now: banner on every page, checks in onCreate / onRestart / the direct start (10 minutes apart), a
   daily job with one notification per release (UpdateJob; Android's permission asked once), the releases page's redirect when the API refuses.
