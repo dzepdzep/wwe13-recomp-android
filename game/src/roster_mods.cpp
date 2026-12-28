@@ -140,6 +140,9 @@ void ParseIds(const std::string& text, std::vector<uint16_t>* out) {
 uint16_t wwe13_mod_move_base(uint16_t id);  // mod_moves.cpp
 bool wwe13_mod_new_moves();
 void wwe13_mod_star_move(uint16_t star, uint16_t base_id, uint16_t id);
+uint16_t wwe13_mod_move_new(uint16_t base_id);
+// (the moveset: 262 u16 fields, then 22 more at 0x20c that a match reads as moves too, sub_82461AA8)
+static constexpr uint32_t kMovesEnd = 0x238;
 // announcer_names.cpp: a mod wrestler's names
 bool wwe13_mod_superstar_name(uint32_t id, std::string* full, std::string* short_name) {
   for (const NewRecord& r : g_new_records)
@@ -178,11 +181,20 @@ std::vector<uint16_t> WantedIds() {
   for (NewRecord& r : g_new_records)
     for (size_t i = 0; i < r.profile.size(); ++i) {
       auto& [off, v] = r.profile[i];
-      const uint16_t b = off < 0x20c ? wwe13_mod_move_base(v) : 0;
+      const uint16_t b = off < kMovesEnd ? wwe13_mod_move_base(v) : 0;
       if (!b) continue;
       r.prev.emplace_back(off, wwe13_mod_new_moves() ? b : v);
       if (!wwe13_mod_new_moves()) wwe13_mod_star_move(r.id, b, v), v = b, ++swapped;
     }
+  // A converted wrestler whose line names only the WWE '13 moves (Jeff's: his converted ones were put back by hand): each gets
+  // the first converted move made from it. Not the 2K14 ports, they have no converted moves.
+  for (const NewRecord& r : g_new_records) {
+    bool own = r.from_2k14;
+    for (const auto& [off, v] : r.prev) own = own || (off < kMovesEnd && wwe13_mod_move_base(v) != 0);
+    if (own || wwe13_mod_new_moves()) continue;
+    for (const auto& [off, v] : r.profile)
+      if (const uint16_t n = off < kMovesEnd ? wwe13_mod_move_new(v) : 0) wwe13_mod_star_move(r.id, v, n);
+  }
   if (swapped) REXLOG_INFO("[wwe13-moves] {} converted move(s) replaced by the WWE '13 moves they copy", swapped);
   return ids;
 }
@@ -238,7 +250,7 @@ void EnsureProfile(uint8_t* base, const NewRecord& r) {
       const uint16_t cur = PPC_LOAD_U16(dst + off);
       bool was = false;
       for (const auto& [o, pv] : r.prev) was = was || (o == off && pv == cur);
-      was = was || (off < 0x20c && !wwe13_mod_new_moves() && wwe13_mod_move_base(cur) != 0);
+      was = was || (off < kMovesEnd && !wwe13_mod_new_moves() && wwe13_mod_move_base(cur) != 0);
       if (cur != v && (always || was || cur == PPC_LOAD_U16(src + off))) {
         PPC_STORE_U16(dst + off, v);
         ++fixed;

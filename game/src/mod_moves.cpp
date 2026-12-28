@@ -132,6 +132,13 @@ void wwe13_mod_star_move(uint16_t star, uint16_t base_id, uint16_t id) {
   for (const StarMove& m : g_star_moves)
     if (m.star == star && m.base == base_id) return;  // (two converted moves on one WWE '13 move: the first)
   g_star_moves.push_back({star, base_id, id});
+  if (NewMovesMode() >= 3) REXLOG_INFO("[wwe13-moves] superstar {}: {} looks like {}", star, base_id, id);
+}
+uint16_t wwe13_mod_move_new(uint16_t base_id) {  // the first converted move that copies this one (no taunts)
+  if (!base_id) return 0;
+  for (const ModMove& m : ModMoveIds())
+    if (m.base == base_id && wwe13_mod_move_base(m.id) == base_id) return m.id;
+  return 0;
 }
 static uint16_t StarMoveFor(uint32_t star, uint16_t base_id) {
   const std::lock_guard<std::mutex> hold(g_star_moves_lock);

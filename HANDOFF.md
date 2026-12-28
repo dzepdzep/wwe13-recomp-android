@@ -153,6 +153,9 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   of a motion) gives the new one's. (5) Mode 4 only: the timed events are the converted move's row (sub_821F8D30 inside sub_82398D60 / sub_8252B630);
   with mode 3 the base's hits come at the base's frames, and a shorter motion can end before the last ones.
   Default is still 0 (off). If mode 4 runs clean, make it the default.
+  Jeff's roster line names only the WWE '13 moves, so he gets the first converted move made from each (log "superstar 111: 54004 looks like
+  54043"). Also fixed for every mode: the moveset has 22 more move fields at 0x20c-0x237 where Matt's 50603 / 54045 stayed under their new
+  ids with the switch off (a freeze waiting to happen); they are replaced by their bases now, in an existing save too.
 - Select screen, test23: leaving the Divas list is right now. "Divas mode" on the grid (up / down step through the Divas, B leaves) is the
   game's own: A on the Divas box while a player still counts as "has chosen" (session player +80, or session +140) makes sub_827770D0 refuse the
   Divas grid, and sub_82798270 goes to mode 1 instead. Left as it is.
