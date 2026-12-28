@@ -40,6 +40,9 @@ from pactool import load  # noqa: E402
 
 EVEN_SLOT, ODD_SLOT = 35840, 133120  # a match's motion buffers (sub_8235B7E0, sub_825157D0)
 MAX_EVEN, MAX_ODD = 20 * 1024, 48 * 1024  # ours stay well under
+# SvR pins whose base is no pin: the pin hold (move id 1300-1315: phases for the count and the kick-out) that goes on after them,
+# as in the game's own one-phase pins (50369-50374). SvR 7553, Sunset Flip Pin 1: the hold of Sunset Flip Powerbomb 1.
+PIN_LIKE, PINS = 50371, {7553: 1301}
 TAUNT_BASE, TAUNTS = 37120, range(37420, 37500)
 MOTS = ['mot%02d' % i for i in range(9)]
 
@@ -273,13 +276,16 @@ def main(argv):
 
     def path(rel):
         return next((p for p in (os.path.join(d, rel) for d in dirs) if os.path.exists(p)), None)
-    moves = {}
+    moves, pins = {}, {}
     mt = os.path.join(mod, 'moves.txt')
     if os.path.exists(mt):
         for ln in open(mt, encoding='latin1'):
             f = ln.split('#')[0].split()
             if len(f) == 2:
                 moves[int(f[0])] = int(f[1])
+                sid = ln.rpartition('(SvR ')[2].split(')')[0]
+                if sid.isdigit() and int(sid) in PINS:
+                    pins[int(f[0])] = PINS[int(sid)]
 
     # ---- the records to start from: every new id's and every base's odd one
     pacs = {f: load(path(f + '.pac')) for f in MOTS if path(f + '.pac')}
@@ -378,6 +384,34 @@ def main(argv):
                     struct.pack_into('>HH', A[5], to + 4 * q, c, f2)
                     struct.pack_into('<HH', A[15], to + 4 * q, c, f2)
                     changed += 1
+    # sub 0 (40 bytes a phase and role): the pins' ending, and a frame of the motion at +36 (0x7fff: none) that the base has
+    # inside its own length but a shorter new motion never reaches (Pin With Bridge: 400 of 65)
+    at0 = {struct.unpack_from('>HH', A[0], i): i for i in range(0, len(A[0]), 40)}
+    for m in new:
+        for role in (0, 1):
+            i = at0.get((m, role))
+            if i is None:
+                continue
+            r, rl = bytearray(A[0][i:i + 40]), bytearray(A[10][i:i + 40])
+            b0, b1 = lens[m].get('0000%04d' % role, (1, 1))
+            f = struct.unpack_from('>H', r, 36)[0]
+            if m in pins:
+                j = at0[PIN_LIKE, role]
+                f = f if role == 0 and r[26] != 0x0b else None  # (None: done before, or the victim's)
+                keep = f if f is not None else struct.unpack_from('>H', r, 36)[0]
+                r[5:], rl[5:] = A[0][j + 5:j + 40], A[10][j + 5:j + 40]
+                nxt = m if role else pins[m]
+                struct.pack_into('>H', r, 20, nxt)
+                struct.pack_into('<H', rl, 20, nxt)
+                f = int(round(f * b1 / float(b0))) if f is not None else keep
+            elif b1 <= f < 0x7fff:
+                f = int(round(f * b1 / float(b0)))
+            struct.pack_into('>H', r, 36, f)
+            struct.pack_into('<H', rl, 36, f)
+            if r != A[0][i:i + 40] or rl != A[10][i:i + 40]:
+                A[0][i:i + 40], A[10][i:i + 40] = r, rl
+                changed += 1
+                print('%d role %d: %s' % (m, role, 'ends in the pin hold %d' % pins[m] if m in pins else 'its frame now %d' % f))
     parts = list(top)
     for i, (p, u) in enumerate(parts):
         if p != 5 or u[:4] != b'SMB\0':

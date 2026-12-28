@@ -10,6 +10,9 @@
 // the result in mods_merged/dlcdata/*.bin. When the game loads exactly the data such a file was made from (same size and
 // hash), the merged data takes its place. The same for the game's own database when the merged one is too large for its buffer. The DLC's own files stay as they are (their sizes are also kept in the DLC's
 // catalogs, which would have to match). WWE13_MOD_DLC_DATA=0: off.
+//
+// The third such copy is menu\mvMot_dlc0N.pac (MTDA/WAZA: the move-set editor's preview scripts by move id). A move without
+// a script shows an empty ring there (test28, the Hardys' grapples).
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -26,7 +29,8 @@
 
 namespace {
 
-enum Kind : uint32_t { kPrm = 0, kWaze = 1 };
+enum Kind : uint32_t { kPrm = 0, kWaze = 1, kWaza = 2 };
+constexpr const char* kKindName[] = {"move database", "move records", "preview scripts"};
 
 struct DlcData {
   std::string path;
@@ -87,7 +91,7 @@ std::vector<uint8_t> MergedFor(uint8_t* base, uint32_t kind, uint32_t data, uint
   }
   if (any)
     REXLOG_INFO("[wwe13-dlc] the {} being loaded ({} bytes) is none of the DLC copies the mods were merged into",
-                kind == kPrm ? "move database" : "move records", size);
+                kKindName[kind], size);
   return out;
 }
 
@@ -119,20 +123,26 @@ uint32_t wwe13_mod_prm(uint8_t* base, uint32_t obj, uint32_t* data, uint32_t siz
   return uint32_t(m.size());
 }
 
-// The move records' own copy: sub_828DA080(obj, data, size) allocates size bytes (obj + 52) and copies the data there.
-extern "C" PPC_FUNC(__imp__sub_828DA080);
-extern "C" PPC_FUNC(sub_828DA080) {
+// A reader's own copy of what was read: fn(obj, data, size) allocates size bytes (obj + 52) and copies the data there.
+static void CopyMerged(PPCContext& ctx, uint8_t* base, uint32_t kind, PPCFunc* fn) {
   const uint32_t obj = ctx.r3.u32, size = ctx.r5.u32;
-  const std::vector<uint8_t> m = MergedFor(base, kWaze, ctx.r4.u32, size);
-  if (m.size() <= size) {  // (none; the mods only add records)
-    __imp__sub_828DA080(ctx, base);
+  const std::vector<uint8_t> m = MergedFor(base, kind, ctx.r4.u32, size);
+  if (m.size() <= size) {  // (none; the mods only add to it)
+    fn(ctx, base);
     return;
   }
   ctx.r4.u64 = 0x82000000u;  // (copied first and replaced below; the game's image: readable for that many bytes)
   ctx.r5.u64 = m.size();
-  __imp__sub_828DA080(ctx, base);
+  fn(ctx, base);
   const uint32_t to = PPC_LOAD_U32(obj + 52);
   if (!to) return;
   std::memcpy(base + to, m.data(), m.size());
-  REXLOG_INFO("[wwe13-dlc] move records: the DLC's with the mods' moves ({} -> {} bytes)", size, m.size());
+  REXLOG_INFO("[wwe13-dlc] {}: the DLC's with the mods' moves ({} -> {} bytes)", kKindName[kind], size, m.size());
 }
+
+extern "C" PPC_FUNC(__imp__sub_828DA080);  // MOVS/WAZE
+extern "C" PPC_FUNC(sub_828DA080) { CopyMerged(ctx, base, kWaze, __imp__sub_828DA080); }
+extern "C" PPC_FUNC(__imp__sub_828F8BC0);  // MTDA/WAZA, the move-set editor's
+extern "C" PPC_FUNC(sub_828F8BC0) { CopyMerged(ctx, base, kWaza, __imp__sub_828F8BC0); }
+extern "C" PPC_FUNC(__imp__sub_8227AB40);  // MTDA/WAZA, the other menu's reader of the same file
+extern "C" PPC_FUNC(sub_8227AB40) { CopyMerged(ctx, base, kWaza, __imp__sub_8227AB40); }

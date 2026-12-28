@@ -163,6 +163,21 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   merges the mods into each installed DLC's copy (mods_merged/dlcdata/*.bin), game/src/mod_dlc.cpp puts that in place when the game loads
   exactly the data it was made from (size + hash; log "[wwe13-dlc]"; WWE13_MOD_DLC_DATA=0: off). A new id the DLC uses itself is renumbered.
   test24 (mode 4) has no rows for the converted moves' events either ("NOT FOUND"): test25 replaces it.
+- **test28 (2026-12-28, Flip 2): fine, but no WWE 2K14 disc image was at hand, so the port of 2K14's own moves is still untested.** Found and fixed for
+  test29 (checked on stand-ins only):
+  - The move-set editor's preview was an empty ring for the Hardys' grapples: with a DLC the game reads the scripts from menu\mvMot_dlc0N.pac
+    (third table after m3 / misc). Merged into dlcdata/mvmot_dlc0N.bin, put in place in sub_828F8BC0 / sub_8227AB40 (mod_dlc.cpp, kind 2).
+    That this was the cause is read from the code and the 2026-12-01 finding (no script = empty ring); the log line "preview scripts: the DLC's
+    with the mods' moves" proves it.
+  - modmerge renumbered a clashing new move only in part: not in ZMOT / ZMBS / CAV (what a match reads), not its preview script, not a pin's
+    link to its own motion, and it repacked the full record as BPE instead of ZLIB. The Hardys and a 2K14 port clash in nearly every move.
+    Left: a clash in a hundred with no free id (the later mod's move wins), and sound.pac's rows keep the old id (a wrong or no call).
+  - 54044 Sunset Flip Pin 1 did not pin: its base is Monkey Flip 3. A pin's PRM sub 0 row ends in state 0x0b with a pin hold as the next motion
+    (move ids 1300-1315: count, kick-out 0x100, 0x5500), the victim's own id as its next. matchfix.py gives SvR 7553 the hold 1301 (Sunset Flip
+    Powerbomb 1's); also a frame at +36 that lay past a shorter new motion's end (55215: 400 of 65). 55215 and 56114 are pins on bases that are
+    none too: their hold is not known yet. NOT tested on a device.
+  - 54045 is 54043 again (same motion under a second id, charport made one per superstar): nothing more to test.
+  - Run is LT (L2), not RB: device scripts that held RB made walking attacks only.
 - **test26 (2026-12-28, Flip 2, WWE13_MOD_NEW_MOVES=1): clean.** 54043 starts with both halves at frame 4 and ends (2 of 2); 42062, 40040, 50065, 50484,
   55041, 50602, 40719 fine; Cena against Triple H (the game's own moves) fine; no freeze, no crash, 60 FPS. "move records" comes when Create a
   Moveset opens, as thought. 54045 and 15 other new moves did not come up. So **mode 1 is the default now** (mod_moves.cpp; 0 = off).

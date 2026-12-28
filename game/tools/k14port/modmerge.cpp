@@ -34,6 +34,7 @@
 #include "k14port_io.h"
 
 #include <sys/stat.h>
+#include <zlib.h>
 
 #include <algorithm>
 #include <cmath>
@@ -42,7 +43,7 @@
 
 namespace {
 
-constexpr const char* kVersion = "modmerge 6";
+constexpr const char* kVersion = "modmerge 7";
 int g_conflicts = 0;
 using IdMap = std::map<uint32_t, uint32_t>;
 
@@ -131,7 +132,19 @@ size_t pach_align(const Bytes& d) {
     if ((ds + le32(&d[8 + 12 * i + 4])) % 16) return 4;
   return 16;
 }
+// "ZLIB", the second word of the one it replaces, packed size, size, the stream (a match reads the full motion records so)
+Bytes zlib_wrap(const Bytes& like, const Bytes& data) {
+  uLongf n = compressBound(uLong(data.size()));
+  Bytes out(16 + n);
+  if (compress2(&out[16], &n, data.data(), uLong(data.size()), 9) != Z_OK) fail("zlib");
+  std::copy(like.begin(), like.begin() + 8, out.begin());
+  put_le32(&out[8], uint32_t(n));
+  put_le32(&out[12], uint32_t(data.size()));
+  out.resize(16 + n);
+  return out;
+}
 Bytes wrap_like(const Bytes& like, const Bytes& data) {
+  if (magic(like, "ZLIB") && like.size() >= 16 && !data.empty()) return zlib_wrap(like, data);
   return packed(like) ? (data.empty() ? bpe_store_wrap(data) : bpe_compress_wrap(data)) : data;
 }
 
@@ -244,7 +257,11 @@ Bytes smb_write(Smb s) {
 }
 uint16_t smb_id(const Bytes& r) { return uint16_t(le32(&r[0]) & 0xffff); }
 
-// a mod's move ids renamed in one pac entry (WAZE records, PRM rows and SMB rows, motion banks)
+// the pac groups that hold motions: the editor's and three a match reads
+bool motion_group(const std::string& g) { return g == "ZMVM" || g == "ZMOT" || g == "ZMBS" || g == "CAV"; }
+Bytes script_for(const Bytes& v, uint32_t from, uint32_t to);
+
+// a mod's move ids renamed in one pac entry (WAZE records, PRM rows and SMB rows, motion banks, preview scripts)
 Bytes rename_ids(const std::string& group, const std::string& name, const Bytes& v, const IdMap& m) {
   if (m.empty()) return v;
   if (group == "MOVS" && name == "WAZE") {
@@ -269,6 +286,10 @@ Bytes rename_ids(const std::string& group, const std::string& name, const Bytes&
           for (size_t i = 0; i + rs <= s.size(); i += rs) {
             const uint32_t id = k < 10 ? be16(&s[i]) : le16(&s[i]);
             if (!m.count(id)) continue;
+            if (k % 10 == 0) {  // (the motion that goes on after it: in a pin or a hold the victim's own)
+              const uint32_t next = k < 10 ? be16(&s[i + 20]) : le16(&s[i + 20]);
+              if (m.count(next)) k < 10 ? put_be16(&s[i + 20], uint16_t(m.at(next))) : put_le16(&s[i + 20], uint16_t(m.at(next)));
+            }
             if (k < 10)
               put_be16(&s[i], uint16_t(m.at(id)));
             else
@@ -304,7 +325,20 @@ Bytes rename_ids(const std::string& group, const std::string& name, const Bytes&
     }
     return pach_build(top, pach_align(v));
   }
-  if (group == "ZMVM" && magic(v, "PACH")) {  // bank > phase (x) > move id > record
+  if (group == "MTDA" && name == "WAZA") {  // preview scripts by move id, each names its motion
+    const Bytes u = unpack_any(v);
+    auto ps = pach_parse(u);
+    bool any = false;
+    for (auto& [id, b] : ps)
+      if (m.count(id)) {
+        if (Bytes t = script_for(b, id, m.at(id)); !t.empty()) b = t;
+        id = m.at(id), any = true;
+      }
+    if (!any) return v;
+    std::stable_sort(ps.begin(), ps.end(), [](auto& a, auto& b) { return a.first < b.first; });
+    return wrap_like(v, pach_build(ps, pach_align(u)));
+  }
+  if (motion_group(group) && magic(v, "PACH")) {  // bank > phase (x) > move id > record
     auto banks = pach_parse(v);
     bool any = false;
     for (auto& [bk, bb] : banks) {
@@ -325,7 +359,7 @@ Bytes rename_ids(const std::string& group, const std::string& name, const Bytes&
               for (size_t p = 0x4c; p + from.size() <= 0x70; ++p)
                 if (std::equal(from.begin(), from.end(), u.begin() + long(p)))
                   std::copy(to.begin(), to.end(), u.begin() + long(p));
-              r = bpe_compress_wrap(u);
+              r = wrap_like(r, u);
             }
             id = m.at(id), xany = true;
           }
@@ -1073,15 +1107,17 @@ int merge_main(int argc, char** argv) {
     }
   }
   // the installed DLCs' copies of the move tables
-  std::vector<std::pair<std::string, std::string>> dlc_m3, dlc_misc;  // file name without ".pac", path
+  std::vector<std::pair<std::string, std::string>> dlc_m3, dlc_misc, dlc_mv;  // file name without ".pac", path
   {
     const std::string ud = game.substr(0, game.rfind('/')) + "/userdata";
     std::map<std::string, std::string> fs;
     if (is_dir(ud)) walk(ud, "", &fs);
     for (auto& [lo, rel] : fs) {
       const std::string n = lo.substr(lo.rfind('/') + 1);
-      if (n.size() < 5 || n.substr(n.size() - 4) != ".pac" || lo.find("/pac/" + n) == std::string::npos) continue;
-      auto* to = n.rfind("m3_dlc", 0) == 0 ? &dlc_m3 : n.rfind("misc_dlc", 0) == 0 ? &dlc_misc : nullptr;
+      if (n.size() < 5 || n.substr(n.size() - 4) != ".pac" ||
+          (lo.find("/pac/" + n) == std::string::npos && lo.find("/pac/menu/" + n) == std::string::npos))
+        continue;
+      auto* to = n.rfind("m3_dlc", 0) == 0 ? &dlc_m3 : n.rfind("misc_dlc", 0) == 0 ? &dlc_misc : n.rfind("mvmot_dlc", 0) == 0 ? &dlc_mv : nullptr;
       if (!to) continue;
       to->emplace_back(n.substr(0, n.size() - 4), ud + "/" + rel);
       sig += "dlc " + lo + " " + stamp(ud + "/" + rel) + "\n";
@@ -1249,7 +1285,7 @@ int merge_main(int argc, char** argv) {
       for (auto& m : ms)
         if (!m.empty()) cur = merge3(base.empty() ? nullptr : &base, cur, m, group + "/" + name, 0);
       if (same(cur, own)) continue;
-      const bool unpacked = kind == 1;
+      const bool unpacked = kind != 0;
       write_dlcdata(out + "/dlcdata/" + file + ".bin", kind, unpacked ? unpack_any(own) : own, unpacked ? unpack_any(cur) : cur);
       ++dlc_files;
     }
@@ -1269,6 +1305,8 @@ int merge_main(int argc, char** argv) {
     }
   }
   merge_dlc("pac/misc.pac", "MOVS", "WAZE", 1, dlc_misc);
+  // (the move-set editor's preview scripts: without a new move's, its preview is an empty ring - test28)
+  merge_dlc("pac/menu/mvmot.pac", "MTDA", "WAZA", 2, dlc_mv);
 
   // moves.txt: the renamed moves' lines, and a line for every new move no mod declares
   say("progress 88 move lists");
@@ -1414,7 +1452,6 @@ namespace {
 
 constexpr size_t kEvenSlot = 35840, kOddSlot = 133120;
 
-bool motion_group(const std::string& g) { return g == "ZMVM" || g == "ZMOT" || g == "ZMBS" || g == "CAV"; }
 bool motion_pac(const std::string& lo) {
   return lo.size() == 9 && lo.rfind("mot", 0) == 0 && lo.substr(5) == ".pac" && std::isdigit(uint8_t(lo[3])) &&
          std::isdigit(uint8_t(lo[4]));

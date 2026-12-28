@@ -6,6 +6,8 @@ launcher's UPDATES page or install the new APK over the old one; your game files
 ## Next version (not released yet)
 - **Mods: new moves play in matches.** Moves a mod adds (converted ones, like the Hardys') no longer freeze the match, connect, and are on by
   default. With a DLC installed the game used to ignore them.
+- **Mods: new moves show in the move-set preview** with a DLC installed (it was an empty ring), and two mods whose new moves share a number no longer
+  break each other.
 - **WWE 2K14 superstars get their own moves** that WWE '13 does not have. Port your 2K14 disc once more to add them.
 - **Update notice:** "Update available" now shows on every page of the launcher. Before, only the PLAY page had it, and
   "Check for updates now" on the UPDATES page showed nothing at all when there was an update.
