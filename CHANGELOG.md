@@ -3,6 +3,12 @@
 Every release of WWE '13 Recomp for Android. The APKs are on the [Releases](../../releases) page. To update, use the
 launcher's UPDATES page or install the new APK over the old one; your game files and saves stay.
 
+## Next version (not released yet)
+- **Update notice:** "Update available" now shows on every page of the launcher. Before, only the PLAY page had it, and
+  "Check for updates now" on the UPDATES page showed nothing at all when there was an update.
+- The launcher also checks when you come back to it and when the game starts directly, and once a day in the background
+  with an Android notification (if you allow notifications). It says so when it cannot reach GitHub.
+
 ## v1.0.8 (2026-12-25)
 - **Xbox 360 creations and saves:** import your CAWs, arenas and other creations (.cas / .car / .enc / .pt) and a full
   Xbox 360 save (SAVES → "Import an Xbox 360 save…") in every build. The launcher asks before it replaces anything.

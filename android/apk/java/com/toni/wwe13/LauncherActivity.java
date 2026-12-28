@@ -127,6 +127,12 @@ public class LauncherActivity extends Activity {
         t.setBackground(new XBackground());
         t.setOnClickListener(v -> openSettingsInstead());
         setContentView(t);
+        // The launcher's banner is not seen this way: say it here, and in a notification.
+        final Updater.Release update = Updater.enabled(this) ? Updater.known(this) : null;
+        if (update != null) t.append("\n\nUPDATE " + update.tag + " IS AVAILABLE THERE");
+        Updater.schedule(this);
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> Updater.checkAndNotify(app)).start();
         startPending = true;
         handler.postDelayed(startRunnable, 2000);
     }
@@ -231,9 +237,10 @@ public class LauncherActivity extends Activity {
         // Update banner (filled in when GitHub has a newer release).
         updateBox = new LinearLayout(this);
         updateBox.setOrientation(LinearLayout.VERTICAL);
-        page.addView(updateBox);
-        tag(updateBox);
-        if (prefs.getBoolean("check_updates", true)) Updater.check(this, true, this::showUpdate);
+        page.addView(updateBox);  // (on every page: the launcher opens on the one used last)
+        Updater.schedule(this);
+        Updater.autoCheck(this, this::showUpdate, this::showUpdateFailed);
+        askForNotifications(false);
 
         playButton = button("PLAY", v -> startGame());
         playButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
@@ -390,9 +397,19 @@ public class LauncherActivity extends Activity {
         // ---- UPDATES
         currentTab = "UPDATES";
         LinearLayout upd = section(page, "Updates");
-        upd.addView(checkbox("Check for updates when the launcher opens", prefs.getBoolean("check_updates", true),
-                c -> prefs.edit().putBoolean("check_updates", c).apply()));
-        upd.addView(button("Check for updates now", v -> Updater.check(this, false, this::showUpdate)), wrap(dp(4)));
+        upd.addView(checkbox("Check for updates", prefs.getBoolean("check_updates", true),
+                c -> {
+                    prefs.edit().putBoolean("check_updates", c).apply();
+                    Updater.schedule(this);
+                    if (c) askForNotifications(true);
+                }));
+        upd.addView(text("Also once a day in the background, with a notification when there is a new version (if you allow "
+                + "notifications).", 13, DIM));
+        upd.addView(button("Check for updates now", v -> Updater.checkNow(this, r -> {
+            showUpdate(r);
+            contentScroll.scrollTo(0, 0);
+            if (updateButton != null) updateButton.requestFocus();
+        })), wrap(dp(4)));
 
         // ---- SAVES
         currentTab = "SAVES";
@@ -1476,15 +1493,38 @@ public class LauncherActivity extends Activity {
     }
 
     private LinearLayout updateBox;
+    private Button updateButton;
+
+    /** Android asks the player, once (again when they switch the update check on), and not before the game is set up. */
+    private void askForNotifications(boolean again) {
+        final String p = "android.permission.POST_NOTIFICATIONS";
+        if (!Updater.enabled(this) || checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        if (!again && (prefs.getBoolean("asked_notifications", false) || !gameReady())) return;
+        prefs.edit().putBoolean("asked_notifications", true).apply();
+        requestPermissions(new String[] {p}, 1);
+    }
+
+    private void showUpdateFailed(String why) {
+        if (updateBox == null) return;
+        updateBox.removeAllViews();
+        updateBox.addView(text("Could not check for updates: " + why + " UPDATES → \"Check for updates now\" tries again.", 13, DIM));
+    }
+
+    @Override
+    protected void onRestart() {  // (left with the Home button and opened again: onCreate does not run)
+        super.onRestart();
+        if (updateBox != null) Updater.autoCheck(this, this::showUpdate, why -> {});
+    }
 
     private void showUpdate(Updater.Release r) {
         if (updateBox == null) return;
         updateBox.removeAllViews();
         LinearLayout box = section(updateBox, "Update available: " + r.tag);
         String notes = r.notes.length() > 600 ? r.notes.substring(0, 600) + "…" : r.notes;
-        box.addView(text(notes.replace("**", "").replace("## ", ""), 13, DIM));
-        box.addView(button("Download and install " + r.tag + " (" + (r.apkSize >> 20) + " MB)",
-                v -> Updater.downloadAndInstall(this, r)), wrap(dp(6)));
+        if (!notes.isEmpty()) box.addView(text(notes.replace("**", "").replace("## ", ""), 13, DIM));
+        updateButton = button("Download and install " + r.tag + (r.apkSize > 0 ? " (" + (r.apkSize >> 20) + " MB)" : ""),
+                v -> Updater.downloadAndInstall(this, r));
+        box.addView(updateButton, wrap(dp(6)));
         box.addView(text("Your game files, saves and settings stay.", 13, DIM));
     }
 

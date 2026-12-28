@@ -14,7 +14,11 @@ W=$HERE/out/work
 rm -rf "$W"; mkdir -p "$W/classes" "$W/dex" "$W/res" "$W/apk/lib/arm64-v8a"
 
 "$AAPT2" compile --dir "$HERE/res" -o "$W/res/res.zip"
-"$AAPT2" link -o "$W/base.apk" -I "$ANDROID_JAR" --manifest "$HERE/AndroidManifest.xml" "$W/res/res.zip"
+# VERSION=1.0.9-test27: the name of a test build of the coming 1.0.9. Give every test build one: under the released
+# version's name its launcher would never see that release as an update (Updater.isNewer).
+cp "$HERE/AndroidManifest.xml" "$W/AndroidManifest.xml"
+[ -n "${VERSION:-}" ] && sed -i "s/versionName=\"[^\"]*\"/versionName=\"$VERSION\"/" "$W/AndroidManifest.xml"
+"$AAPT2" link -o "$W/base.apk" -I "$ANDROID_JAR" --manifest "$W/AndroidManifest.xml" "$W/res/res.zip"
 
 # EXTRAS=1: the development build with mods, custom music, save sync and the testing options (Features.java).
 cp -r "$HERE/java" "$W/src"
@@ -61,3 +65,4 @@ mkdir -p "$(dirname "$OUT")"
 java -jar "$APKSIGNER" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \
   --ks-key-alias wwe13 --min-sdk-version 33 --out "$OUT" "$W/aligned.apk"
 ls -la "$OUT"
+grep -o 'version[CN][a-z]*="[^"]*"' "$W/AndroidManifest.xml"
