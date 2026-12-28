@@ -253,13 +253,16 @@ def thin(frames, bones, tol=0.004, tol_pos=0.5):
     return out
 
 
-def build_yanm(frames, bones, keep=None):
+BASE_NODES = (0x1e796cf7, 0x1e796cf4)  # node_hash('base_a'), node_hash('base_b')
+
+
+def build_yanm(frames, bones, keep=None, role=0):
     """YANM chunk + its POF0 (bytes), direct form. Rotations as WWE '13's own motions store them: a coarse and a fine
     byte-Euler key set (flags 0x4000 | 0x1000; 3 s8 + u8 frame step each). keep: {bone: frame indices} (thin()),
     default every frame."""
-    # The game's own motions also carry a still track for node hash 0x1e796cf7 (name unknown, first) and for `vector`
+    # The game's own motions also carry a still track for `base_a` (the victim's part of a move: `base_b`; first) and for `vector`
     # (the model's root node, last: rotation + position): written the same, all zero, over the motion's length.
-    extra_first, extra_last = [0x1e796cf7], ['vector']
+    extra_first, extra_last = [BASE_NODES[role]], ['vector']
     n = len(bones) + len(extra_first) + len(extra_last)
     tbl = 8
     sizes = [16] * len(extra_first) + [48 if b == 'Bip' else 24 for b in bones] + [40] * len(extra_last)

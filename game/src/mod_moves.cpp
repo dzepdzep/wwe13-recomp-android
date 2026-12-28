@@ -13,12 +13,16 @@
 // id's bit is set wherever its base's is. (Set in every category at first, a new id also sat in tables whose groups do
 // not hold it, without a record, and the attacker's part of a grapple did not play - the victim's did.) A line with one
 // id is set everywhere. WWE13_MOD_MOVES=0: off.
+#include <bit>
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <mutex>
 #include <string>
 #include <vector>
 
+#include <fmt/format.h>
 #include <rex/logging.h>
 #include <rex/ppc/context.h>
 #include "rex_compat.h"
@@ -176,52 +180,257 @@ extern "C" PPC_FUNC(sub_8235B488) {
   }
 }
 
-// (diagnostics: the watched entries every 10 s, from the frame hook in roster_mods.cpp - the tables' final state)
-void wwe13_mod_moves_frame(uint8_t* base) {
-  static uint32_t n = 0;
-  if (Diag() && ++n % 600 == 0) DumpWatch(base, "frame");
-}
-
-// How a match plays the mod's own motions, one line each: the start (sub_823824B0: the quick record of the even slot, or the
-// exact one of the odd slot when it is there already) and the change to the exact one (sub_823845D8). Both must be the same
-// motion, equally long (charport/matchfix.py): with the base's motion in the even slot the wrestlers changed moves halfway,
-// and the match stood still (the Hardys, 2026-12-27).
+// How a match plays the mod's own motions: the start (sub_823824B0: the quick record of the even slot, or the exact one of
+// the odd slot when it is there already), the change to the exact one (sub_823845D8) and the end. Both records must be the
+// same motion, equally long (charport/matchfix.py): with the base's motion in the even slot the wrestlers changed moves
+// halfway, and the match stood still (the Hardys, 2026-12-27). With both right, a move for two from its first frame still
+// left the match standing in its last pose (54043, 2026-12-28), so for the mod's moves and the ones they copy:
+// - one line at the start and one at the end: frames, and who (guest return address) asked "is the motion over?"
+//   (sub_823BCC80, the player's vtable [5]) how often, with how many times yes;
+// - the net: a mod move well past its end that still does not count as over (its blend or its position correction is not
+//   used up) is declared over, with what held it (WWE13_MOVE_NET=0: off);
+// - the first few ends of both kinds: the words of the motion player and the wrestler (WWE13_MOVE_WORDS=0: off), again
+//   when a mod move goes on 1.5 s after its end.
+// WWE13_MOD_NEW_MOVES=3 (testing): the movesets keep the WWE '13 moves, but those play the new motion (the id is changed
+// only while the motion's record is looked up): tells a bad motion from a bad id.
+// Player: +16 key (u16 id, phase, role), +56 frame, +60 step, +64 length, +284 / +288 waiting for the exact record / its id,
+// +320 blending, +340 of +344 + 348, +368 hold, +464 / +472 position still to be made up, +592 the wrestler.
 namespace {
+bool Taunt(uint16_t id) { return id >= 37420 && id < 37450; }
 bool Ours(uint16_t id) {
-  if (id >= 37420 && id < 37450) return !ModMoveIds().empty();
+  if (Taunt(id)) return !ModMoveIds().empty();
   for (const ModMove& m : ModMoveIds())
     if (m.id == id) return true;
   return false;
 }
+uint16_t NewOf(uint16_t id) {  // the first new move that copies this one
+  if (!id) return 0;
+  for (const ModMove& m : ModMoveIds())
+    if (m.base == id && m.id != id && !Taunt(m.id)) return m.id;
+  return 0;
+}
+bool EnvOn(const char* name) {
+  const char* e = std::getenv(name);
+  return !e || *e != '0';
+}
 int g_motion_lines = 0;
+constexpr int kMotionLines = 2000;
+constexpr uint32_t kWrestlerPlayer = 0x82012690;  // (its vtable)
+
+struct Play {
+  uint32_t player = 0, key = 0;
+  uint16_t swapped = 0;  // (mode 3: the id whose motion plays)
+  bool ours = false, ended = false, late = false, still = false, idle = false, forced = false;
+  uint32_t asks = 0, yes = 0, same = 0;
+  uint32_t who[4] = {};
+  float frame = 0, length = 0;
+  std::chrono::steady_clock::time_point seen;
+};
+Play g_plays[32];
+std::mutex g_plays_lock;
+
+Play* Find(uint32_t player) {  // (g_plays_lock held)
+  for (Play& p : g_plays)
+    if (p.player == player) return &p;
+  return nullptr;
+}
+float F(uint8_t* base, uint32_t a) { return std::bit_cast<float>(uint32_t(PPC_LOAD_U32(a))); }
+std::string Name(const Play& p) {
+  std::string s = fmt::format("{:08X} {} {:04X}", p.player, p.key >> 16, p.key & 0xFFFF);
+  if (p.swapped) s += fmt::format(" (motion of {})", p.swapped);
+  return s;
+}
+std::string Asked(const Play& p) {
+  std::string s = fmt::format("asked {}x, yes {}x", p.asks, p.yes);
+  for (uint32_t w : p.who)
+    if (w) s += fmt::format(" {:08X}", w);
+  return s;
+}
+std::string Fields(uint8_t* base, uint32_t a) {
+  const uint32_t w = PPC_LOAD_U32(a + 592), act = w ? PPC_LOAD_U32(w + 28) : 0, req = PPC_LOAD_U32(a + 616);
+  return fmt::format("frame {} step {} of {}, blend {} {}+{}/{} hold {}, left {} {}, curve {:08X}/{}, flags {:08X}, act {:08X}, speed {} {} {} {} {}, "
+                     "request {:08X}",
+                     F(base, a + 56), F(base, a + 60), F(base, a + 64), PPC_LOAD_U32(a + 320), F(base, a + 344), F(base, a + 348),
+                     F(base, a + 340), PPC_LOAD_U32(a + 368), F(base, a + 464), F(base, a + 472), PPC_LOAD_U32(a + 580),
+                     PPC_LOAD_U32(a + 584), PPC_LOAD_U32(a + 148), act ? PPC_LOAD_U32(act) : 0, w ? F(base, w + 304) : 0,
+                     w ? F(base, w + 308) : 0, w ? F(base, w + 312) : 0, w ? F(base, w + 316) : 0, w ? F(base, w + 320) : 0,
+                     req);
+}
+void Words(uint8_t* base, const char* what, uint32_t a, uint32_t bytes) {  // (offset:word, zeros left out)
+  if (!a) return;
+  std::string s;
+  for (uint32_t i = 0; i < bytes; i += 4) {
+    if (const uint32_t v = PPC_LOAD_U32(a + i)) s += fmt::format(" {:X}:{:X}", i, v);
+    if (s.size() > 1500 || (i + 4 >= bytes && !s.empty())) {
+      REXLOG_INFO("[wwe13-words] {} {:08X}{}", what, a, s);
+      s.clear();
+    }
+  }
+}
+void AllWords(uint8_t* base, uint32_t player) {
+  static const bool on = EnvOn("WWE13_MOVE_WORDS");
+  if (!on) return;
+  const uint32_t w = PPC_LOAD_U32(player + 592);
+  Words(base, "player", player, 704);
+  if (w) Words(base, "wrestler", w, 3072);
+  if (w) Words(base, "act", PPC_LOAD_U32(w + 28), 256);
+}
+bool InMatch(uint8_t* base, uint32_t player) {
+  const uint32_t w = PPC_LOAD_U32(player + 592);
+  if (w < 0x40000000) return false;
+  if (PPC_LOAD_U32(player) == kWrestlerPlayer) return true;
+  for (uint32_t i = 0; i < 9; ++i)  // (the match's wrestlers)
+    if (PPC_LOAD_U32(0x83408DC0u + i * 4) == w) return true;
+  return false;
+}
+bool Line() { return g_motion_lines < kMotionLines && ++g_motion_lines; }
+int NewMovesMode() {
+  static const int mode = [] { const char* e = std::getenv("WWE13_MOD_NEW_MOVES"); return e ? std::atoi(e) : 0; }();
+  return mode;
+}
 }  // namespace
 
 extern "C" PPC_FUNC(__imp__sub_823824B0);
 extern "C" PPC_FUNC(sub_823824B0) {
   const uint32_t player = ctx.r3.u32, key = ctx.r5.u32;
+  if (!key || ModMoveIds().empty()) {
+    __imp__sub_823824B0(ctx, base);
+    return;
+  }
+  const uint16_t id = PPC_LOAD_U16(key);
+  uint16_t swapped = NewMovesMode() == 3 ? NewOf(id) : 0;
+  const PPCContext saved = ctx;
+  if (swapped) PPC_STORE_U16(key, swapped);
   __imp__sub_823824B0(ctx, base);
-  if (!key || !Ours(PPC_LOAD_U16(key)) || g_motion_lines >= 2000) return;
-  ++g_motion_lines;
-  PPCRegister len;
-  len.u32 = PPC_LOAD_U32(player + 64);
-  REXLOG_INFO("[wwe13-motion] {:08X} starts {} part {:08X}: {} frames{}", player, PPC_LOAD_U16(key), PPC_LOAD_U32(key),
-              len.f32, PPC_LOAD_U32(player + 284) ? ", the exact one follows" : "");
+  if (swapped) {
+    PPC_STORE_U16(key, id);
+    if (!(F(base, player + 64) > 0)) {  // (no such record in this group: the move's own)
+      swapped = 0;
+      ctx = saved;
+      __imp__sub_823824B0(ctx, base);
+    }
+  }
+  const std::lock_guard<std::mutex> hold(g_plays_lock);
+  Play* p = Find(player);
+  if (p) {  // (what this player did before)
+    if (Line())
+      REXLOG_INFO("[wwe13-motion] {} left for {} at frame {} of {}; {}", Name(*p), id, p->frame, p->length, Asked(*p));
+    *p = {};
+  }
+  const bool ours = Ours(id) || swapped;
+  if (!ours && !NewOf(id)) return;
+  // (only a match's wrestlers: the menus' players are other, smaller objects)
+  if (!InMatch(base, player)) return;
+  if (!p) p = Find(0);
+  if (!p) return;
+  p->player = player;
+  p->key = PPC_LOAD_U32(key);
+  p->swapped = swapped;
+  p->ours = ours;
+  p->length = F(base, player + 64);
+  p->seen = std::chrono::steady_clock::now();
+  if (Line())
+    REXLOG_INFO("[wwe13-motion] {} starts: {} frames{}", Name(*p), p->length,
+                PPC_LOAD_U32(player + 284) ? ", the exact one follows" : "");
 }
 
 extern "C" PPC_FUNC(__imp__sub_823845D8);
 extern "C" PPC_FUNC(sub_823845D8) {
   const uint32_t player = ctx.r3.u32;
   const bool waiting = PPC_LOAD_U32(player + 284) != 0;
-  const uint16_t id = waiting ? PPC_LOAD_U16(player + 288) : 0;
-  PPCRegister before, after, at;
-  before.u32 = PPC_LOAD_U32(player + 64);
+  if (!waiting || ModMoveIds().empty()) {
+    __imp__sub_823845D8(ctx, base);
+    return;
+  }
+  const uint16_t id = PPC_LOAD_U16(player + 288), shown = PPC_LOAD_U16(player + 16);
+  const float before = F(base, player + 64);
+  const bool swap = NewMovesMode() == 3 && id != shown && NewOf(shown) == id;
+  if (swap) PPC_STORE_U16(player + 16, id);
   __imp__sub_823845D8(ctx, base);
-  if (!waiting || PPC_LOAD_U32(player + 284) != 0 || !Ours(id) || g_motion_lines >= 2000) return;
-  ++g_motion_lines;
-  after.u32 = PPC_LOAD_U32(player + 64);
-  at.u32 = PPC_LOAD_U32(player + 56);
-  REXLOG_INFO("[wwe13-motion] {:08X} {} goes on with the exact one at frame {}: {} -> {} frames", player, id, at.f32,
-              before.f32, after.f32);
+  if (swap) PPC_STORE_U16(player + 16, shown);
+  if (PPC_LOAD_U32(player + 284) != 0 || !Ours(id)) return;
+  if (Line())
+    REXLOG_INFO("[wwe13-motion] {:08X} {} goes on with the exact one at frame {}: {} -> {} frames", player, id,
+                F(base, player + 56), before, F(base, player + 64));
+}
+
+// Every step of a motion.
+extern "C" PPC_FUNC(__imp__sub_823BDF68);
+extern "C" PPC_FUNC(sub_823BDF68) {
+  const uint32_t player = ctx.r3.u32;
+  __imp__sub_823BDF68(ctx, base);
+  if (ModMoveIds().empty()) return;
+  const std::lock_guard<std::mutex> hold(g_plays_lock);
+  Play* p = Find(player);
+  if (!p || PPC_LOAD_U16(player + 16) != p->key >> 16) return;
+  const float frame = F(base, player + 56);
+  p->same = frame == p->frame ? p->same + 1 : 0;
+  p->frame = frame;
+  p->length = F(base, player + 64);
+  p->seen = std::chrono::steady_clock::now();
+  if (!(p->length > 0) || Taunt(p->key >> 16)) return;
+  static int words[2] = {};
+  if (!p->ended && frame > p->length) {
+    p->ended = true;
+    if (Line()) REXLOG_INFO("[wwe13-motion] {} at its end: {}; {}", Name(*p), Fields(base, player), Asked(*p));
+    if (words[p->ours]++ < 4) AllWords(base, player);
+  }
+  const bool late = !p->late && frame > p->length + 90, still = !p->still && p->same >= 180;
+  if (late || still) {
+    (late ? p->late : p->still) = true;
+    if (Line())
+      REXLOG_WARN("[wwe13-motion] {} {}: {}; {}", Name(*p), late ? "still on 90 frames after its end" : "stands on one frame",
+                  Fields(base, player), Asked(*p));
+    static int more = 0;
+    if (p->ours && more++ < 4) AllWords(base, player);
+  }
+}
+
+// Is the motion over? (the player's vtable [5])
+extern "C" PPC_FUNC(__imp__sub_823BCC80);
+extern "C" PPC_FUNC(sub_823BCC80) {
+  const uint32_t player = ctx.r3.u32, from = uint32_t(ctx.lr);
+  __imp__sub_823BCC80(ctx, base);
+  if (ModMoveIds().empty()) return;
+  const std::lock_guard<std::mutex> hold(g_plays_lock);
+  Play* p = Find(player);
+  if (!p || PPC_LOAD_U16(player + 16) != p->key >> 16) return;
+  ++p->asks;
+  for (uint32_t& w : p->who) {
+    if (w == from) break;
+    if (!w) {
+      w = from;
+      break;
+    }
+  }
+  if (ctx.r3.u32) {
+    ++p->yes;
+    return;
+  }
+  static const bool net = EnvOn("WWE13_MOVE_NET");
+  const float length = F(base, player + 64);
+  if (!net || !p->ours || !(length > 0) || F(base, player + 56) <= length + 30) return;
+  if (!p->forced && Line())
+    REXLOG_WARN("[wwe13-motion] {} does not count as over 30 frames after its end, declared over: {}; {}", Name(*p),
+                Fields(base, player), Asked(*p));
+  p->forced = true;
+  ctx.r3.u64 = 1;
+}
+
+// Every frame shown: a watched motion nobody moves any more (only what was noted here: its player may be gone).
+void wwe13_mod_moves_frame(uint8_t* base) {
+  static uint32_t n = 0;
+  ++n;
+  if (Diag() && n % 600 == 0) DumpWatch(base, "frame");
+  if (n % 60 || ModMoveIds().empty()) return;
+  const std::lock_guard<std::mutex> hold(g_plays_lock);
+  const auto now = std::chrono::steady_clock::now();
+  for (Play& p : g_plays) {
+    if (!p.player || p.idle || now - p.seen < std::chrono::seconds(5)) continue;
+    p.idle = true;
+    if (Line())
+      REXLOG_INFO("[wwe13-motion] {} not moved for 5 s, last at frame {} of {}; {}", Name(p), p.frame, p.length, Asked(p));
+  }
 }
 
 extern "C" PPC_FUNC(__imp__sub_828F3630);

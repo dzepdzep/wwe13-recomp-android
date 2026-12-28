@@ -114,7 +114,7 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   the first loaded one or stayed without a picture (perhaps the grey rectangle below). crowd_signs.cpp gives them general pictures
   ("[wwe13-signs]" in the log; test20: no blank grey signs). Open: the wrestlers' own pictures (SvR 2009 / 2K14 chEtc.pac may hold them under
   the same numbers) added to CHAR/DSBD of the mod's chEtc.pac.
-- New moves and taunts in matches (2026-12-28, found in the game's code and the mod's records; NOT yet seen on the Flip 2). An id has two
+- New moves and taunts in matches (2026-12-28, found in the game's code and the mod's records; test21 on the Flip 2: taunts work, new moves still freeze, see the next point). An id has two
   records a bank: the even slot's (BPE) goes into a 35,840-byte buffer at once and starts the move (sub_8235CD98, no size check), the odd slot's
   (ZLIB, 133,120-byte buffer) is read in the background and the running motion goes on with it at the same frame (sub_823845D8). In the
   game's files both are one motion with the same events, and the two wrestlers' motions are equally long. Ours were not: (1) the even slot
@@ -126,6 +126,22 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   quick ones ~2 (coarse keys only, as WWE '13's), even <= 20 KB, odd <= 48 KB, the game's own records untouched.
   The log now has "[wwe13-motion]" lines (start, change to the exact record, lengths) for mod ids. Still off without WWE13_MOD_NEW_MOVES=1.
   Earlier (2026-12-01) the converted record in BOTH slots stopped in the grapple's start too; the unequal lengths were in it then as well.
+- New moves, test21 (2026-12-28, Flip 2, WWE13_MOD_NEW_MOVES=1): taunts start in all 4 directions for both Hardys (none in test20). 42062 (a strike, then
+  two-person from its second phase) ran through; 54043 (Extreme Neckbreaker Drop on 54004, two-person from its first frame) played to its
+  last pose with both records right, and then nobody left it (97 s, buttons dead, crowd and 60 FPS go on; no match script runs any more).
+  So the two reasons above were real faults, but not this freeze. Cause still OPEN. Ruled out: missing rows (move database, SMB, RTI: all there),
+  the length (81 / 58 = the end events, frames run past them), blend and position correction (used up over half the rest of the motion),
+  id lists in the code (54004 only in a sound list), track order (looked up by name).
+  "Is the motion over?" = sub_823BCC80 (player vtable 0x82012690 [5]): blend done, |+464| and |+472| <= 0.01, frame - step > length.
+  Found on the way: the first track of every motion is `base_a`, in the victim's part `base_b` (node_hash; 0x1e796cf7 / 0x1e796cf4). All of the
+  game's own have it so; ours had base_a in both. Fixed in taunt09 / moves09 / matchfix (one byte a victim part). That 42062 had the
+  same fault and ran through speaks against it being the cause.
+  test22 (NOT yet run): mod_moves.cpp logs start, end and who asks "over?" for the mod's moves and the ones they copy, ends a mod move
+  that does not count as over 30 frames after its end (WWE13_MOVE_NET=0: off), and dumps the player's and wrestler's words at the end
+  ("[wwe13-words]", to compare a game's move with ours). WWE13_MOD_NEW_MOVES=3: the base move's id with the new motion: runs through -> the id
+  is at fault; freezes -> the motion's data is.
+- Select screen, test21: name and picture right after the Divas box and after RT / LT. Left: leaving the Divas list with its "Superstar" box puts
+  the cursor on a cell without a move (Natalya '14 under CM Punk's name). roster_mods.cpp WatchCells looks such a cell up (test22, not yet seen).
 - Select header stuck on "AJ LEE '14" after the Divas box: sub_82794F90 gives 5 (the cell's superstar is not in the cursor's list) and the caller
   shows the entry last found. roster_mods.cpp now takes the cell's superstar itself then, and logs each move ("[wwe13-select]"). If the log shows
   mode 1-3 there, the cursor is still in a list box (see test17's note on the Divas list) and it is another case. Not yet seen.

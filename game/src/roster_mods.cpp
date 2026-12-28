@@ -984,6 +984,7 @@ extern "C" PPC_FUNC(sub_82773FD8) {
 }
 ROW_WATCHED(sub_82777400)
 static void PatchScreenRows(uint8_t* base, uint32_t screen);
+static int g_reselect = 0;  // (> 0: updates of the select screen until ReselectCells)
 // Makes the grid's cells from the rows (r3 = the grid, +16 = its screen; returns at once when they are made).
 extern "C" PPC_FUNC(__imp__sub_82776610);
 extern "C" PPC_FUNC(sub_82776610) {
@@ -1040,6 +1041,9 @@ static void PatchScreenRows(uint8_t* base, uint32_t screen) {
   const uint32_t row1 = PPC_LOAD_U32(rows), row2 = PPC_LOAD_U32(rows + 4);
   static uint32_t logged = 0;
   if (row1 != logged) {
+    static uint32_t on = 0;  // (another grid on the same screen: the Divas list and back)
+    if (on == screen && logged && row1) g_reselect = 5;
+    on = screen;
     logged = row1;
     REXLOG_INFO("[wwe13-roster] select screen {:08x}: rows at {:08x} and {:08x} (heap {}, first {})", screen, row1, row2,
                 row1 ? PPC_LOAD_U32(row1 - 4) : 0, row1 ? PPC_LOAD_U32(row1) : 0);
@@ -1051,7 +1055,6 @@ static void PatchScreenRows(uint8_t* base, uint32_t screen) {
 // takes the superstar of the cursor's cell (3 / 4 = found; mode +36292: 0 = on the grid), sub_827983B0 shows him. Only for a
 // player who is still choosing (session player: +60 taking part, +80 has chosen). Cursors: screen + 44, one per player.
 extern "C" PPC_FUNC(sub_827983B0);
-static int g_reselect = 0;
 
 // Moving to a cell: sub_82794F90(cursor, 1) looks the cell's superstar up in the cursor's current list and gives 3 (found, a
 // new cell), 4 (the same cell), 5 / 6 (not in that list). The caller (sub_82799200) then shows the entry last found: after
@@ -1063,6 +1066,7 @@ extern "C" PPC_FUNC(sub_828349C8);
 extern "C" PPC_FUNC(sub_82797A00);
 extern "C" PPC_FUNC(__imp__sub_82794F90);
 static bool g_cell_direct = false;  // the last call chose the cell's superstar itself
+static uint32_t g_cell_seen[6][2] = {};  // each player's cursor and the cell (col << 16 | row) it was last looked up in
 extern "C" PPC_FUNC(sub_82794F90) {
   static const bool on = [] { const char* e = std::getenv("WWE13_SELECT_CELL"); return !e || *e != '0'; }();
   const uint32_t cursor = ctx.r3.u32;
@@ -1071,11 +1075,17 @@ extern "C" PPC_FUNC(sub_82794F90) {
   g_cell_direct = false;
   __imp__sub_82794F90(ctx, base);
   const uint32_t found = ctx.r3.u32;
-  if (!moved || found == 4) return;
+  if (!moved) return;
+  if (found == 4) {
+    if (const uint32_t who = PPC_LOAD_U32(cursor + 276); who < 6)
+      g_cell_seen[who][0] = cursor, g_cell_seen[who][1] = PPC_LOAD_U32(cursor + 80) << 16 | PPC_LOAD_U32(cursor + 64);
+    return;
+  }
   const uint32_t screen = PPC_LOAD_U32(cursor + 264), mode = PPC_LOAD_U32(cursor + 36292);
   const uint32_t col = PPC_LOAD_U32(cursor + 80), row = PPC_LOAD_U32(cursor + 64), who = PPC_LOAD_U32(cursor + 276);
   const uint32_t grid = screen ? PPC_LOAD_U32(screen + 56772) : 0, session = PPC_LOAD_U32(0x835AE830);
   uint32_t id = 512;
+  if (who < 6) g_cell_seen[who][0] = cursor, g_cell_seen[who][1] = col << 16 | row;
   if (mode == 0 && grid) {
     const PPCContext after = ctx;
     ctx = saved;
@@ -1129,15 +1139,38 @@ static void ReselectCells(PPCContext& ctx, uint8_t* base, uint32_t screen) {
       ctx.r4.u64 = 0;
       sub_827983B0(ctx, base);
     }
-    REXLOG_INFO("[wwe13-roster] page switch: player {} was on {}, now {} ({})", who, before, PPC_LOAD_U32(player), found);
+    REXLOG_INFO("[wwe13-roster] new cell without a move: player {} was on {}, now {} ({})", who, before, PPC_LOAD_U32(player), found);
   }
   ctx = saved;
+}
+
+// The "Superstar" box of the Divas list puts the cursor on a cell without a move (Natalya '14 with CM Punk's name and
+// picture, 2026-12-28): a cursor that stands for 5 updates in a cell nobody looked up is looked up like after a page switch.
+static void WatchCells(uint8_t* base, uint32_t screen) {
+  static uint32_t strange[6] = {};
+  if (PPC_LOAD_U32(screen + 48432) != 0 || g_reselect > 0) return;
+  for (uint32_t i = 0; i < 6; ++i) {
+    const uint32_t cursor = PPC_LOAD_U32(screen + 44 + i * 4);
+    if (!cursor || PPC_LOAD_U32(cursor + 264) != screen || PPC_LOAD_U32(cursor + 36292) != 0) continue;
+    const uint32_t who = PPC_LOAD_U32(cursor + 276), cell = PPC_LOAD_U32(cursor + 80) << 16 | PPC_LOAD_U32(cursor + 64);
+    if (who >= 6) continue;
+    uint32_t(&seen)[2] = g_cell_seen[who];
+    if (seen[0] != cursor) seen[0] = cursor, seen[1] = cell;  // (a new screen shows its first cell itself)
+    if (seen[1] == cell) {
+      strange[who] = 0;
+    } else if (++strange[who] >= 5) {
+      strange[who] = 0;
+      seen[1] = cell;  // (once a cell)
+      g_reselect = 1;
+    }
+  }
 }
 
 void wwe13_select_refresh(PPCContext& ctx, uint8_t* base, const char* from) {
   if (!g_new_records.empty() && g_select_screen.load() && ctx.r3.u32 == g_select_screen.load()) wwe13_announce_load(ctx, base);
   const uint32_t screen = g_select_screen.load();
   if (screen && ctx.r3.u32 == screen && !g_refresh_pending.load()) PatchScreenRows(base, screen);  // (also: "the grid is up")
+  if (screen && ctx.r3.u32 == screen && !g_refresh_pending.load()) WatchCells(base, screen);
   if (screen && ctx.r3.u32 == screen && g_reselect > 0 && --g_reselect == 0) ReselectCells(ctx, base, screen);
   if (!screen || ctx.r3.u32 != screen || !g_refresh_pending.exchange(false)) return;
   const uint32_t grid = PPC_LOAD_U32(screen + 56776);

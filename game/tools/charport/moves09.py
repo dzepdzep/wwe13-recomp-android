@@ -233,7 +233,7 @@ def build_parts(base_parts, conv, tol=0.004):
         n0, n1 = yanm_len(ch[0][1]), frames[-1][0] + 1
         lens[nm] = (n0, n1)
         rest = b''.join(yat2_rescale(c, n0, n1) if t == b'YAT2' else c for t, c in ch[2:])
-        out.append((nm, T.build_yanm(frames, T.BONES, T.thin(frames, T.BONES, tol, tol * 125)) + rest))
+        out.append((nm, T.build_yanm(frames, T.BONES, T.thin(frames, T.BONES, tol, tol * 125), key[1]) + rest))
     return out, lens
 
 

@@ -20,7 +20,8 @@ So both have to be the same motion with the same events; in the game's files the
    event left at the base's frame 151.
 Now: one length per phase (the shorter motion holds its last pose), the events of the base scaled to it, in the records, the
 move database (PRM sub 4) and the grapple windows (SMB); the even slot = the same motion with coarse keys only (what
-WWE '13's own even records are), a few KB; taunts wherever their base (Christian 1, 37120) is.
+WWE '13's own even records are), a few KB; taunts wherever their base (Christian 1, 37120) is;
+the victim's part has the node `base_b` like all of the game's own (it had the attacker's, `base_a`).
 """
 import os
 import shutil
@@ -206,6 +207,10 @@ def fix_pair(odd, base, base_even, pairs):
             got[nm] = (None, ch, 0)
         else:
             tr = read_yanm(ch[0][1])
+            if pairs and nm[4:] == '0001':  # (before 2026-12-28 the victim's part had the attacker's base node)
+                for t in tr:
+                    if t['hash'] == T.BASE_NODES[0]:
+                        t['hash'] = T.BASE_NODES[1]
             got[nm] = (tr, ch, length(tr))
         if pairs and got[nm][0]:
             phase[nm[:4]] = max(phase.get(nm[:4], 0), got[nm][2])
