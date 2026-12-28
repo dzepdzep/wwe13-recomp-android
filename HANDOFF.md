@@ -163,6 +163,20 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   merges the mods into each installed DLC's copy (mods_merged/dlcdata/*.bin), game/src/mod_dlc.cpp puts that in place when the game loads
   exactly the data it was made from (size + hash; log "[wwe13-dlc]"; WWE13_MOD_DLC_DATA=0: off). A new id the DLC uses itself is renumbered.
   test24 (mode 4) has no rows for the converted moves' events either ("NOT FOUND"): test25 replaces it.
+- **test26 (2026-12-28, Flip 2, WWE13_MOD_NEW_MOVES=1): clean.** 54043 starts with both halves at frame 4 and ends (2 of 2); 42062, 40040, 50065, 50484,
+  55041, 50602, 40719 fine; Cena against Triple H (the game's own moves) fine; no freeze, no crash, 60 FPS. "move records" comes when Create a
+  Moveset opens, as thought. 54045 and 15 other new moves did not come up. So **mode 1 is the default now** (mod_moves.cpp; 0 = off).
+- **WWE 2K14's own moves in the importer (test28, NOT yet run on a real disc or a device).** modmerge.cpp port_k14_moves, called by k14port.cpp:
+  the moves the ported superstars' 2K14 movesets name and no WWE '13 superstar does. In WWE '13 anyway: just allowed. Else taken over: motion pair
+  (every pac / group / bank its base is in; base = nearest WWE '13 move of its hundred), PRM subs 0 1 4 6 with events and lists, SMB, RTI, move
+  record, preview script, moves.txt. Left out: motions larger than a match's buffers, track templates (0x82014470) not proven the same by
+  a move both games have, hundreds WWE '13 has no move in. <mod>/moves_report.txt says what happened; any error: port without the moves.
+  Checked on a stand-in disc (the Hardys' files as "2K14"): 0 of the game's rows and motions changed, 124 new rows and 222 motions right,
+  also merged with the Hardys and a DLC. Missing: commentators' calls for these moves (charport/commentary.py does it for the Hardys).
+- The move database is read into a 0x120000-byte buffer (DLC + Hardys: 1139488, so ~250 more moves do not fit). mod_dlc.cpp hands a larger one over
+  from memory of ours; without a DLC the merge leaves the game's own database in m3.pac then and puts the merged one in dlcdata/m3.bin.
+- Build: with the app's v1.0.x tags fetched, CMake stopped ("floor version is behind tag version"): the SDK took them for its own. Fixed in
+  sdk/cmake/rex_version.cmake.
 - **"No update notice for v1.0.8" (2026-12-28):** v1.0.4 to v1.0.8 show the banner only on the launcher's PLAY page; the launcher opens on the
   page used last, and "Check for updates now" put its find on the hidden page too (seen by running v1.0.7.2's launcher under Robolectric).
   "Start the game directly" never checked. Now: banner on every page, checks in onCreate / onRestart / the direct start (10 minutes apart), a

@@ -4,7 +4,7 @@
 // models + select pictures + names, titantrons (Bink 2 KB2f -> KB2d), entrance music (Wwise), entrances (EVP/EVZ),
 // movesets and ratings (roster.txt fields read by roster_mods.cpp).
 //
-//   k14port --w13 <WWE '13 folder> --iso <WWE 2K14 .iso> --out <mods/k14 folder> [--no-titantrons] [--ids 360,361]
+//   k14port --w13 <WWE '13 folder> --iso <WWE 2K14 .iso> --out <mods/k14 folder> [--no-titantrons] [--no-moves] [--ids 360,361]
 // Progress lines on stdout: "progress <0-100> <text>"; the last line "done <n>" or "error <text>".
 #include <algorithm>
 #include <cmath>
@@ -15,11 +15,15 @@
 #include "k14port_io.h"
 
 extern "C" int kb2d_main(int argc, char** argv);
+// modmerge.cpp: the moves WWE '13 does not have
+std::set<uint32_t> port_k14_moves(const std::string& game, Iso& iso, const std::string& out, const std::set<uint32_t>& wanted,
+                                  std::vector<std::string>* pacs, const std::function<void(int, const std::string&)>& progress);
 
 namespace {
 // The 2K14 superstars WWE '13 lacks (the disc's own ids; 374 has no ch pac on the disc).
 const int kIds[] = {109, 119, 130, 136, 138, 144, 160, 172, 193, 196, 197, 198, 215, 228, 229, 230, 249, 250, 253,
                     278, 290, 298, 334, 336, 353, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371};
+constexpr int kMovesEnd = 0x238;  // the profile's move fields end here
 constexpr int kCopy = 322;  // the WWE '13 superstar whose records the new ones start from
 // Parts taken from the WWE '13 template attire: the shared table (the same in every attire) and a PACH 2K14 lacks.
 const uint32_t kKeepW13[] = {0x32, 0x64};
@@ -592,7 +596,7 @@ std::string hexs(int v) {
 
 int run(int argc, char** argv) {
   std::string iso;
-  bool trons = true;
+  bool trons = true, moves = true;
   std::vector<int> ids(std::begin(kIds), std::end(kIds));
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
@@ -600,6 +604,7 @@ int run(int argc, char** argv) {
     else if (a == "--iso" && i + 1 < argc) iso = argv[++i];
     else if (a == "--out" && i + 1 < argc) g_out = argv[++i];
     else if (a == "--no-titantrons") trons = false;
+    else if (a == "--no-moves") moves = false;
     else if (a == "--ids" && i + 1 < argc) {
       ids.clear();
       for (const char* p = argv[++i]; *p;) {
@@ -651,6 +656,34 @@ int run(int argc, char** argv) {
   music_of = port_music(pro14, done);
   std::vector<std::string> evt_pacs;
   ent_of = port_entrances(pro14, done, &evt_pacs);
+  // movesets: the fields, and the moves WWE '13 has or can take over from the disc
+  progress(82, "movesets");
+  std::set<uint16_t> known;
+  const auto fmap = learn_move_map(pro13, pro14, &known);
+  std::set<uint32_t> wanted, usable;
+  for (int cid : done)
+    if (const auto it = pro14.find(uint32_t(cid)); it != pro14.end())
+      if (const Bytes u = unpack_any(it->second); u.size() >= 1276) {
+        const auto K = u16s(u, 638);
+        for (auto& [wi, ki] : fmap)
+          if (wi * 2 < kMovesEnd && K[size_t(ki)] && !known.count(K[size_t(ki)])) wanted.insert(K[size_t(ki)]);
+      }
+  if (moves) {
+    std::vector<std::string> move_pacs;
+    try {
+      usable = port_k14_moves(g_w13, *g_iso, g_out, wanted, &move_pacs,
+                              [](int p, const std::string& t) { progress(82 + 11 * p / 100, t); });
+      evt_pacs.insert(evt_pacs.end(), move_pacs.begin(), move_pacs.end());
+    } catch (const std::exception& e) {  // (the superstars without the disc's own moves, as before)
+      say("  the disc's own moves were left out: %s", e.what());
+      for (auto& n : list_dir(g_out + "/pac"))
+        if (n.rfind("mot", 0) == 0 || n.rfind("m3.pac", 0) == 0 || n.rfind("misc.pac", 0) == 0) std::remove((g_out + "/pac/" + n).c_str());
+      for (const char* n : {"/pac/menu/mvMot.pac", "/pac/menu/mvMot.pac.part", "/moves.txt"}) std::remove((g_out + n).c_str());
+      const std::string why = std::string("left out: ") + e.what() + "\n";
+      write_file(g_out + "/moves_report.txt", Bytes(why.begin(), why.end()));
+      usable.clear();
+    }
+  }
   // plist360 (+ 4x3): chEtc patched, new pacs added, menuHD and the entrance pacs regenerated
   progress(93, "pac lists");
   for (const char* suffix : {"", "_4x3"}) {
@@ -678,8 +711,6 @@ int run(int argc, char** argv) {
   }
   // movesets and ratings
   progress(96, "movesets and ratings");
-  std::set<uint16_t> known;
-  const auto fmap = learn_move_map(pro13, pro14, &known);
   std::map<int, std::set<uint8_t>> seen;  // ratings: the values WWE '13 uses per byte
   std::vector<std::pair<int, int>> stat_bytes;
   for (int wo = 0x04; wo < 0x20; ++wo) stat_bytes.emplace_back(wo, 0x24 + (wo - 0x04) % 14);
@@ -701,18 +732,18 @@ int run(int argc, char** argv) {
     line += "|";
     if (ent_of.count(cid)) line += std::to_string(ent_of[cid]);
     line += "|";
-    std::string moves;
+    std::string moveset;
     if (pro14.count(uint32_t(cid))) {
       const Bytes u = unpack_any(pro14.at(uint32_t(cid)));
       if (u.size() >= 1276) {
         const auto K = u16s(u, 638);
         for (auto& [wi, ki] : fmap) {
           const uint16_t v = K[size_t(ki)];
-          if (v == 0 || known.count(v)) moves += (moves.empty() ? "" : ",") + hexs(wi * 2) + ":" + hexs(v);
+          if (v == 0 || known.count(v) || (wi * 2 < kMovesEnd && usable.count(v))) moveset += (moveset.empty() ? "" : ",") + hexs(wi * 2) + ":" + hexs(v);
         }
       }
     }
-    line += moves + "|";
+    line += moveset + "|";
     std::string stats;
     if (dat14.count(uint32_t(cid))) {
       const Bytes d = unpack_any(dat14.at(uint32_t(cid)));

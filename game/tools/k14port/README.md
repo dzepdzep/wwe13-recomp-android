@@ -5,11 +5,12 @@ discs (their installed WWE '13 files and their WWE 2K14 disc image). The launche
 its native library folder ("Port from my WWE 2K14 disc"). Nothing from either game is in this tool or its output
 until it runs on the player's discs.
 
-    k14port --w13 <WWE '13 folder> --iso <WWE 2K14 .iso> --out <mod folder> [--no-titantrons] [--ids 360,361]
+    k14port --w13 <WWE '13 folder> --iso <WWE 2K14 .iso> --out <mod folder> [--no-titantrons] [--no-moves] [--ids 360,361]
 
 Steps (the same as the PC tools in tools/pac, tools/sound, tools/video): models and select pictures, names
 (string.pac), titantrons (Bink 2 KB2f -> KB2d, kb2d_enc), entrance music (Wwise carrier numbers), entrances
-(EVP/EVZ with the motion names cut to 5 characters), movesets and ratings (roster.txt fields 9 and 10).
+(EVP/EVZ with the motion names cut to 5 characters), the superstars' moves WWE '13 does not have (`port_k14_moves` in modmerge.cpp; what was taken over and what not:
+`moves_report.txt` in the mod folder), movesets and ratings (roster.txt fields 9 and 10).
 
 The same program merges the enabled mods' shared game files for the launcher (`modmerge.cpp`, run at PLAY):
 

@@ -8,7 +8,7 @@
 //
 // The launcher's merge (k14port --merge, modmerge.cpp) therefore merges the mods into the DLC's copies as well and leaves
 // the result in mods_merged/dlcdata/*.bin. When the game loads exactly the data such a file was made from (same size and
-// hash), the merged data takes its place. The DLC's own files stay as they are (their sizes are also kept in the DLC's
+// hash), the merged data takes its place. The same for the game's own database when the merged one is too large for its buffer. The DLC's own files stay as they are (their sizes are also kept in the DLC's
 // catalogs, which would have to match). WWE13_MOD_DLC_DATA=0: off.
 #include <cstdint>
 #include <cstdio>
@@ -21,6 +21,7 @@
 #include <fmt/format.h>
 #include <rex/logging.h>
 #include <rex/ppc/context.h>
+#include <rex/system/kernel_state.h>
 #include "rex_compat.h"
 
 namespace {
@@ -93,17 +94,28 @@ std::vector<uint8_t> MergedFor(uint8_t* base, uint32_t kind, uint32_t data, uint
 }  // namespace
 
 // The move database (sub_821FA640, hooked in heap_diag.cpp: obj, data, size) is read into a buffer of 0x120000 bytes
-// (sub_821FAB58, obj + 52) and unpacked from there. Returns the size of what is in the buffer now.
-uint32_t wwe13_mod_prm(uint8_t* base, uint32_t obj, uint32_t data, uint32_t size) {
-  const std::vector<uint8_t> m = MergedFor(base, kPrm, data, size);
+// (sub_821FAB58, obj + 52) and unpacked from there; it frees that buffer at its end and keeps nothing of the data. So a
+// database with many mod moves (WWE 2K14's), larger than the buffer, is read from memory of our own instead: *data is
+// changed to it, the buffer stays the game's. Returns the size.
+uint32_t wwe13_mod_prm(uint8_t* base, uint32_t obj, uint32_t* data, uint32_t size) {
+  const std::vector<uint8_t> m = MergedFor(base, kPrm, *data, size);
   if (m.empty()) return size;
-  if (PPC_LOAD_U32(obj + 52) != data || m.size() > 0x120000) {
-    REXLOG_WARN("[wwe13-dlc] move database: no room for the mods' ({} bytes at {:08X}, buffer {:08X})", m.size(), data,
-                PPC_LOAD_U32(obj + 52));
-    return size;
+  if (PPC_LOAD_U32(obj + 52) != *data || m.size() > 0x120000) {
+    static uint32_t own = 0, own_size = 0;  // (kept for the next time: the game loads it before every match)
+    if (own_size < m.size()) {
+      if (own) REX_KERNEL_MEMORY()->SystemHeapFree(own);
+      own_size = (uint32_t(m.size()) + 0xFFFFu) & ~0xFFFFu;
+      own = REX_KERNEL_MEMORY()->SystemHeapAlloc(own_size);
+      if (!own) own_size = 0;
+    }
+    if (!own) {
+      REXLOG_WARN("[wwe13-dlc] move database: no room for the mods' ({} bytes)", m.size());
+      return size;
+    }
+    *data = own;
   }
-  std::memcpy(base + data, m.data(), m.size());
-  REXLOG_INFO("[wwe13-dlc] move database: the DLC's with the mods' moves ({} -> {} bytes)", size, m.size());
+  std::memcpy(base + *data, m.data(), m.size());
+  REXLOG_INFO("[wwe13-dlc] move database: the game's or DLC's with the mods' moves ({} -> {} bytes at {:08X})", size, m.size(), *data);
   return uint32_t(m.size());
 }
 

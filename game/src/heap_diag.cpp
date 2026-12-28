@@ -622,10 +622,11 @@ extern "C" PPC_FUNC(sub_82B18630) {
 
 // sub_821FA640(obj, pach, size): reads a move database container (m3.pac MDAT/PRM: parts 0-9). Logs its part table.
 extern "C" PPC_FUNC(__imp__sub_821FA640);
-uint32_t wwe13_mod_prm(uint8_t* base, uint32_t obj, uint32_t data, uint32_t size);  // mod_dlc.cpp
+uint32_t wwe13_mod_prm(uint8_t* base, uint32_t obj, uint32_t* data, uint32_t size);  // mod_dlc.cpp
 extern "C" PPC_FUNC(sub_821FA640) {
-  const uint32_t data = ctx.r4.u32;
-  ctx.r5.u64 = wwe13_mod_prm(base, ctx.r3.u32, data, ctx.r5.u32);
+  uint32_t data = ctx.r4.u32;
+  ctx.r5.u64 = wwe13_mod_prm(base, ctx.r3.u32, &data, ctx.r5.u32);
+  ctx.r4.u64 = data;
   const uint32_t size = ctx.r5.u32;
   const uint64_t lr = ctx.lr;
   if (data) {

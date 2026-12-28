@@ -42,7 +42,7 @@
 
 namespace {
 
-constexpr const char* kVersion = "modmerge 5";
+constexpr const char* kVersion = "modmerge 6";
 int g_conflicts = 0;
 using IdMap = std::map<uint32_t, uint32_t>;
 
@@ -288,6 +288,18 @@ Bytes rename_ids(const std::string& group, const std::string& name, const Bytes&
         }
         std::stable_sort(s.rows.begin() + 1, s.rows.end(), [](const Bytes& a, const Bytes& b) { return smb_id(a) < smb_id(b); });
         pb = wrap_like(pb, smb_write(s));
+      } else if (pid == 8) {
+        Bytes u8 = unpack_any(pb);
+        if (u8.size() < 8 || std::memcmp(u8.data(), "RTI", 4)) continue;
+        std::vector<Bytes> rows;
+        for (size_t i = 0; i < le32(&u8[4]) && 40 + 32 * i <= u8.size(); ++i) {
+          rows.push_back(sub(u8, 8 + 32 * i, 32));
+          if (m.count(le16(&rows.back()[0]))) put_le16(&rows.back()[0], uint16_t(m.at(le16(&rows.back()[0]))));
+        }
+        std::stable_sort(rows.begin(), rows.end(), [](const Bytes& a, const Bytes& b) { return le16(&a[0]) < le16(&b[0]); });
+        u8.resize(8);
+        for (auto& r : rows) app(u8, r);
+        pb = wrap_like(pb, u8);
       }
     }
     return pach_build(top, pach_align(v));
@@ -427,6 +439,28 @@ Bytes merge_smb(const Bytes* base, const Bytes& cur, const Bytes& mod) {
   for (auto& [id, rows] : R)
     for (auto& r : rows) out.rows.push_back(r);
   return wrap_like(cur, smb_write(out));
+}
+
+// MDAT/PRM part 8 ("RTI", u32 count, 32-byte rows by move id): rows the mod adds or changes. (As a whole part a mod's copy of
+// the game's rows would push out the ones a DLC or another mod adds.)
+Bytes merge_rti(const Bytes* base, const Bytes& cur, const Bytes& mod) {
+  auto rows = [](const Bytes& u) {
+    std::map<uint32_t, Bytes> r;  // (id << 16 | variant: the order of the rows)
+    for (size_t i = 0; u.size() >= 8 && i < le32(&u[4]) && 40 + 32 * i <= u.size(); ++i) {
+      const uint32_t key = le32(&u[8 + 32 * i]);
+      r[key << 16 | key >> 16] = sub(u, 8 + 32 * i, 32);
+    }
+    return r;
+  };
+  const Bytes uc = unpack_any(cur);
+  auto c = rows(uc);
+  const auto m = rows(unpack_any(mod)), b = base ? rows(unpack_any(*base)) : std::map<uint32_t, Bytes>();
+  for (auto& [k, r] : m)
+    if (const auto o = b.find(k); o == b.end() || o->second != r) c[k] = r;
+  Bytes out = sub(uc, 0, 4);
+  app_le32(out, uint32_t(c.size()));
+  for (auto& [k, r] : c) app(out, r);
+  return wrap_like(cur, out);
 }
 
 // MDAT/PRM part 0: a PACH of tables (big-endian subs 0-7, little-endian copies 10-17). Subs 0 (40-byte records), 1 (28),
@@ -643,6 +677,7 @@ Bytes merge3(const Bytes* base, const Bytes& cur, const Bytes& mod, const std::s
   if (!base && cur.empty()) return mod;
   if (ctx == "MOVS/WAZE") return merge_waze(base, cur, mod);
   if (ctx == "MDAT/PRM/5") return merge_smb(base, cur, mod);
+  if (ctx == "MDAT/PRM/8") return merge_rti(base, cur, mod);
   if (depth < 8) {
     if (magic(cur, "PACH") && magic(mod, "PACH") && (!base || magic(*base, "PACH")))
       return merge_pach(base, cur, mod, ctx, depth);
@@ -699,6 +734,16 @@ Bytes merge_pac(const Bytes& base, const std::vector<Bytes>& mods, const std::ve
     for (auto& n : g.names)
       if (cur.count({g.tag, n})) pg.ents.emplace_back(n, cur[{g.tag, n}]);
     out.push_back(std::move(pg));
+  }
+  return epk8_write(out);
+}
+
+// a pac's one entry replaced, everything else as it is
+Bytes with_entry(const Bytes& pac, const std::string& g, const std::string& n, const Bytes& blob) {
+  std::vector<PacGroup> out;
+  for (const auto& e : epk8_entries(pac)) {
+    if (out.empty() || out.back().tag != e.group) out.push_back({e.group, e.kind, {}});
+    out.back().ents.emplace_back(e.name, e.group == g && e.name == n ? blob : sub(pac, e.off, e.size));
   }
   return epk8_write(out);
 }
@@ -1210,6 +1255,19 @@ int merge_main(int argc, char** argv) {
     }
   };
   merge_dlc("pac/m3.pac", "MDAT", "PRM", 0, dlc_m3);
+  // Without a DLC the game reads m3.pac itself, into a buffer of 0x120000 bytes. A larger move database goes the DLC's way:
+  // the game reads its own and mod_dlc.cpp puts the merged one in its place.
+  if (who.count("pac/m3.pac")) {
+    const std::string rel = files[who["pac/m3.pac"].back()].at("pac/m3.pac"), gp = game_path(game, "pac/m3.pac");
+    const Bytes d = load_pac(read_file(effective.at(rel))), p = pac_get(d, epk8_entries(d), "MDAT", "PRM");
+    if (p.size() > 0x120000 && file_exists(gp)) {
+      const Bytes g = load_pac(read_file(gp)), own = pac_get(g, epk8_entries(g), "MDAT", "PRM");
+      write_dlcdata(out + "/dlcdata/m3.bin", 0, own, p);
+      write_file(out + "/" + rel, with_entry(d, "MDAT", "PRM", own));
+      say("  move database of %zu bytes: handed over in the game", p.size());
+      ++dlc_files;
+    }
+  }
   merge_dlc("pac/misc.pac", "MOVS", "WAZE", 1, dlc_misc);
 
   // moves.txt: the renamed moves' lines, and a line for every new move no mod declares
@@ -1337,4 +1395,444 @@ int merge_main(int argc, char** argv) {
   if (dlc_files) say("%d DLC move table(s) merged", dlc_files);
   say("done %d", merged + generated + roster_lines + dlc_files);
   return 0;
+}
+
+// ------------------------------------------------------------------------------------------------ WWE 2K14's own moves
+// The importer's superstars use moves WWE '13 does not have. Both games keep moves in the same formats under the same ids
+// (tools/pac/newmoves.py), so such a move is taken over whole: its motion pair, its rows in the move database (PRM
+// subs 0 1 4 6 with their events and lists, SMB, RTI), its move record, and a preview script made from its base's.
+//
+// The base is the WWE '13 move of the same hundred nearest to it. The motion goes exactly where the base's is (every pac, group and
+// bank: one move's motion lies in several, each read in another situation), which is what let the converted SvR moves play
+// in matches (test25 / 26), and moves.txt names the base for the game (mod_moves.cpp).
+//
+// Taken only when it is sure to fit, or the superstar keeps the copied one's move in that field:
+// - both records of the pair are there and fit a match's buffers (35,840 / 133,120 bytes, unpacked there without a check);
+// - the small record's track templates (tables in the game's code, by number) are proven the same: a move both games have,
+//   with that number, has the same record in both.
+namespace {
+
+constexpr size_t kEvenSlot = 35840, kOddSlot = 133120;
+
+bool motion_group(const std::string& g) { return g == "ZMVM" || g == "ZMOT" || g == "ZMBS" || g == "CAV"; }
+bool motion_pac(const std::string& lo) {
+  return lo.size() == 9 && lo.rfind("mot", 0) == 0 && lo.substr(5) == ".pac" && std::isdigit(uint8_t(lo[3])) &&
+         std::isdigit(uint8_t(lo[4]));
+}
+// every motion record of a pac: fn(place, slot, id, packed record)
+template <class F>
+void each_motion(const Bytes& pac, const std::string& tag, F fn) {
+  for (const auto& e : epk8_entries(pac)) {
+    if (!motion_group(e.group)) continue;
+    const Bytes v = sub(pac, e.off, e.size);
+    if (!magic(v, "PACH")) continue;
+    for (auto& [bk, bb] : pach_parse(v)) {
+      if (!magic(bb, "PACH")) continue;
+      const std::string place = tag + "/" + e.group + "/" + e.name + "/" + std::to_string(bk);
+      for (auto& [x, xb] : pach_parse(bb)) {
+        if (!magic(xb, "PACH")) continue;
+        for (auto& [id, r] : pach_parse(xb)) fn(place, x, id, r);
+      }
+    }
+  }
+}
+// The numbers of the track templates an unpacked record uses (parts in the "indirect" form: byte 1 bit 1, u16 number at
+// 2 of the motion); false: not a motion record as we know them.
+bool motion_templates(const Bytes& u, std::set<uint32_t>* t) {
+  if (u.size() < 0x98) return false;
+  const uint32_t first = be32(&u[12]), n = be32(&u[0x48]);
+  if (!n || n > 64 || 0x70 + 40 * size_t(n) > u.size() || first > u.size()) return false;
+  for (uint32_t k = 0; k < n; ++k) {
+    const size_t at = size_t(first) + be32(&u[0x70 + 40 * k + 36]);
+    if (at + 16 > u.size() || std::memcmp(&u[at], "YANM", 4) != 0) return false;
+    if (u[at + 9] & 2) t->insert(be16(&u[at + 10]));
+  }
+  return true;
+}
+std::map<uint32_t, Bytes> prm_open(const Bytes& part0) {
+  std::map<uint32_t, Bytes> s;
+  for (auto& [k, v] : pach_parse(unpack_any(part0))) s[k] = unpack_any(v);
+  return s;
+}
+const Bytes* part_of(const std::vector<std::pair<uint32_t, Bytes>>& top, uint32_t id) {
+  for (auto& [k, v] : top)
+    if (k == id) return &v;
+  return nullptr;
+}
+std::map<uint32_t, std::vector<Bytes>> smb_rows(const Smb& s) {
+  std::map<uint32_t, std::vector<Bytes>> r;
+  for (size_t i = 1; i < s.rows.size(); ++i) r[smb_id(s.rows[i])].push_back(s.rows[i]);
+  return r;
+}
+// a preview script (packed PACH {0: packed text}, lines "frame,actor,command,args") with one motion id for another
+Bytes script_for(const Bytes& v, uint32_t from, uint32_t to) {
+  auto ps = pach_parse(unpack_any(v));
+  if (ps.empty()) return {};
+  const Bytes u = unpack_any(ps[0].second);
+  std::string text(u.begin(), u.end()), out;
+  size_t a = 0;
+  while (a <= text.size()) {
+    size_t b = text.find('\r', a);
+    if (b == std::string::npos) b = text.size();
+    auto f = split(text.substr(a, b - a), ',');
+    if (f.size() > 3 && (f[2] == "motn" || f[2] == "motd") && f[3] == std::to_string(from)) f[3] = std::to_string(to);
+    for (size_t i = 0; i < f.size(); ++i) out += (i ? "," : "") + f[i];
+    if (b < text.size()) out += '\r';
+    a = b + 1;
+  }
+  ps[0].second = bpe_compress_wrap(Bytes(out.begin(), out.end()));
+  return bpe_compress_wrap(pach_build(ps, 4));
+}
+
+}  // namespace
+
+// wanted: the move ids the superstars' 2K14 movesets name. Returns those the ported superstars may use: WWE '13's own
+// and the ones taken over (the changed pacs, moves.txt and moves_report.txt are written to out; pacs: their names).
+std::set<uint32_t> port_k14_moves(const std::string& game, Iso& iso, const std::string& out, const std::set<uint32_t>& wanted,
+                                  std::vector<std::string>* pacs, const std::function<void(int, const std::string&)>& progress) {
+  std::set<uint32_t> usable;
+  std::string report = "# moves of the ported superstars' WWE 2K14 movesets (k14port)\n";
+  auto note = [&](const std::string& s) { report += s + "\n", say("  %s", s.c_str()); };
+  auto k14 = [&](const std::string& rel) {
+    const Bytes raw = iso.file(rel);
+    return raw.empty() ? raw : load_pac(raw);
+  };
+  auto w13 = [&](const std::string& rel) { return load_pac(read_file(game_path(game, rel))); };
+
+  // ---- the move tables of both games
+  progress(0, "move tables");
+  const Bytes misc = w13("pac/misc.pac"), m3 = w13("pac/m3.pac");
+  const Bytes waze = pac_get(misc, epk8_entries(misc), "MOVS", "WAZE"), prm = pac_get(m3, epk8_entries(m3), "MDAT", "PRM");
+  std::map<uint32_t, Bytes> names13, names14;
+  std::vector<Bytes> recs = waze_recs(unpack_any(waze));
+  for (auto& r : recs) names13.emplace(waze_id(r), r);
+  for (const char* rel : {"pac/createmode.pac", "pac/misc.pac"}) {
+    if (!names14.empty()) break;
+    const Bytes d = k14(rel);
+    if (d.empty()) continue;
+    for (auto& r : waze_recs(unpack_any(pac_get(d, epk8_entries(d), "MOVS", "WAZE")))) names14.emplace(waze_id(r), r);
+  }
+  const Bytes m314 = k14("pac/m3.pac");
+  if (names14.empty() || m314.empty()) fail("the disc's move tables were not found");
+  auto top = pach_parse(prm);
+  const auto top14 = pach_parse(pac_get(m314, epk8_entries(m314), "MDAT", "PRM"));
+  if (!part_of(top, 0) || !part_of(top14, 0)) fail("no move database");
+  auto A = prm_open(*part_of(top, 0));
+  auto B = prm_open(*part_of(top14, 0));
+  const std::pair<int, size_t> RS[] = {{0, 40}, {1, 28}, {4, 12}, {6, 32}};
+  std::map<int, PrmRows> a, b;
+  bool own_lists = true;
+  for (auto [k, rs] : RS) {
+    const Bytes &t = B[uint32_t(k)], &tl = B[uint32_t(k + 10)];
+    if (t.empty() || t.size() % rs || t.size() != tl.size()) fail("the disc's move table " + std::to_string(k) + " has another form");
+    for (size_t i = 0; i < t.size(); i += rs)
+      if (be16(&t[i]) != le16(&tl[i]) || (i && be32(&t[i]) <= be32(&t[i - rs])))
+        fail("the disc's move table " + std::to_string(k) + " has another form");
+    a[k] = prm_rows(A, k, rs);
+    if (k == 6) {
+      size_t n = 0;
+      for (size_t i = 0; i < t.size(); i += rs) n += prm_entries(sub(t, i, rs));
+      own_lists = n * 4 == B[7].size() && B[7].size() == B[17].size();
+      if (!own_lists) {  // (then the bases' lists, as for the converted moves)
+        note("the disc's move lists do not match their records");
+        const PrmRows none;
+        for (size_t i = 0; i < t.size(); i += rs) b[k].emplace(be32(&t[i]), PrmRow{sub(t, i, rs), sub(tl, i, rs), {}, {}, true});
+        continue;
+      }
+    }
+    b[k] = prm_rows(B, k, rs);
+    size_t both = 0, equal = 0;
+    for (auto& [key, r] : b[k])
+      if (const auto o = a[k].find(key); o != a[k].end())
+        ++both, equal += k == 4 ? r.ev == o->second.ev : r.be == o->second.be && r.ev == o->second.ev;
+    note("table " + std::to_string(k) + ": " + std::to_string(b[k].size()) + " records, " + std::to_string(both) + " in both games, " +
+         std::to_string(equal) + " of them equal");
+  }
+  std::set<uint32_t> rows13, rows14;
+  for (auto& [key, r] : a[0]) rows13.insert(key >> 16);
+  for (auto& [key, r] : b[0]) rows14.insert(key >> 16);
+
+  // ---- WWE '13's motions: where each move is, and its small record
+  std::vector<std::string> mots;
+  for (const auto& n : list_dir(game_path(game, "pac")))
+    if (motion_pac(lower(n))) mots.push_back(lower(n));
+  std::sort(mots.begin(), mots.end());
+  Places places;
+  std::map<uint32_t, Bytes> small13;
+  for (size_t i = 0; i < mots.size(); ++i) {
+    progress(int(5 + 25 * i / mots.size()), "WWE '13 motions " + mots[i]);
+    each_motion(w13("pac/" + mots[i]), mots[i], [&](const std::string& pl, uint32_t, uint32_t id, const Bytes& r) {
+      places[id].insert(pl);
+      if (magic(r, "BPE ") && !small13.count(id)) small13.emplace(id, r);
+    });
+  }
+  std::set<uint32_t> todo;
+  size_t other = 0;
+  for (uint32_t id : wanted) {
+    if (rows13.count(id) && places.count(id) && names13.count(id))
+      usable.insert(id);  // (WWE '13 has it, only none of its own superstars does it)
+    else if (rows13.count(id) || places.count(id) || names13.count(id))
+      ++other;  // (half there: a number WWE '13 uses for something else)
+    else
+      todo.insert(id);
+  }
+  note(std::to_string(wanted.size()) + " moves no WWE '13 superstar does: " + std::to_string(usable.size()) + " are in WWE '13, " +
+       std::to_string(todo.size()) + " are not, " + std::to_string(other) + " only in part");
+
+  // ---- 2K14's motions
+  struct Pair { Bytes small, full; };
+  std::map<uint32_t, Pair> motion;
+  std::map<uint32_t, std::pair<size_t, size_t>> proof;  // template number -> records in both games: all, equal
+  std::vector<std::string> mots14;
+  for (const auto& n : iso.list("pac"))
+    if (motion_pac(lower(n))) mots14.push_back(n);
+  std::sort(mots14.begin(), mots14.end());
+  std::set<uint32_t> compared;
+  for (size_t i = 0; i < mots14.size() && !todo.empty(); ++i) {
+    progress(int(30 + 25 * i / mots14.size()), "WWE 2K14 motions " + mots14[i]);
+    each_motion(k14("pac/" + mots14[i]), lower(mots14[i]), [&](const std::string&, uint32_t, uint32_t id, const Bytes& r) {
+      const bool small = magic(r, "BPE ");
+      if (!small && !magic(r, "ZLIB")) return;
+      if (todo.count(id)) {
+        Bytes& to = small ? motion[id].small : motion[id].full;
+        if (to.empty()) to = r;
+      } else if (small && small13.count(id) && compared.insert(id).second) {
+        const Bytes u = unpack_any(r), v = unpack_any(small13[id]);
+        std::set<uint32_t> t;
+        if (!motion_templates(u, &t)) return;
+        for (uint32_t n : t) ++proof[n].first, proof[n].second += same(u, v);
+      }
+    });
+  }
+  small13.clear();
+  for (auto& [n, p] : proof)
+    note("track template " + std::to_string(n) + ": " + std::to_string(p.second) + " of " + std::to_string(p.first) + " records equal");
+
+  // ---- which moves can be taken over, and their bases
+  std::map<uint32_t, uint32_t> base_of;
+  std::map<std::string, size_t> skipped;
+  auto name_of = [&](uint32_t id) {
+    const Bytes& r = names14.at(id);
+    std::string s;
+    for (size_t i = 24; i < 88 && r[i]; ++i) s += r[i] >= 32 && r[i] < 127 ? char(r[i]) : '?';
+    return s;
+  };
+  auto roles = [](const PrmRows& t, uint32_t id) {  // the (phase, role) keys of a move
+    std::set<uint32_t> s;
+    for (auto i = t.lower_bound(id << 16); i != t.end() && i->first >> 16 == id; ++i) s.insert(i->first & 0xffff);
+    return s;
+  };
+  for (uint32_t id : todo) {
+    std::string why;
+    const auto m = motion.find(id);
+    std::set<uint32_t> t, t2;
+    if (!names14.count(id) || !rows14.count(id)) {
+      why = "not a move of its own in the disc's tables";
+    } else if (m == motion.end() || m->second.small.empty() || m->second.full.empty()) {
+      why = "no motion pair on the disc";
+    } else {
+      const Bytes s = unpack_any(m->second.small), f = unpack_any(m->second.full);
+      if (s.size() > kEvenSlot || f.size() > kOddSlot) why = "motion too large for a match";
+      else if (!motion_templates(s, &t) || !motion_templates(f, &t2)) why = "motion in another form";
+      t.insert(t2.begin(), t2.end());
+      for (uint32_t n : t)
+        if (why.empty() && (!proof.count(n) || !proof[n].second)) why = "track template " + std::to_string(n) + " not proven";
+    }
+    if (why.empty()) {
+      // (of the hundred's moves in the most places: the nearest, one with the same phases and roles first)
+      size_t most = 0;
+      for (uint32_t c = id / 100 * 100; c < id / 100 * 100 + 100; ++c)
+        if (rows13.count(c) && names13.count(c) && places.count(c)) most = std::max(most, places[c].size());
+      const auto want = roles(b[6], id);
+      std::pair<int, uint32_t> best{2, ~0u};
+      for (uint32_t c = id / 100 * 100; most && c < id / 100 * 100 + 100; ++c) {
+        if (!rows13.count(c) || !names13.count(c) || !places.count(c) || places[c].size() != most) continue;
+        const std::pair<int, uint32_t> d{roles(a[6], c) == want ? 0 : 1, c > id ? c - id : id - c};
+        if (d < best) best = d, base_of[id] = c;
+      }
+      if (!most) why = "WWE '13 has no move of its hundred";
+    }
+    if (!why.empty()) ++skipped[why];
+    report += std::to_string(id) + " " + (names14.count(id) ? name_of(id) : std::string("-")) +
+              (why.empty() ? ": like " + std::to_string(base_of[id]) : ": left out, " + why) + "\n";
+  }
+  for (auto& [why, n] : skipped) note(std::to_string(n) + " left out: " + why);
+  note(std::to_string(base_of.size()) + " moves taken over");
+  auto finish = [&] { write_file(out + "/moves_report.txt", Bytes(report.begin(), report.end())); };
+  if (base_of.empty()) {
+    finish();
+    return usable;
+  }
+
+  // ---- motions
+  std::map<uint32_t, std::vector<uint32_t>> on;  // base -> its new moves
+  for (auto& [id, from] : base_of) on[from].push_back(id);
+  std::set<uint32_t> placed;
+  for (size_t i = 0; i < mots.size(); ++i) {
+    const std::string rel = "pac/" + mots[i];
+    progress(int(55 + 30 * i / mots.size()), "adding motions to " + mots[i]);
+    const Bytes d = w13(rel);
+    std::vector<PacGroup> groups;
+    bool changed = false;
+    for (const auto& e : epk8_entries(d)) {
+      if (groups.empty() || groups.back().tag != e.group) groups.push_back({e.group, e.kind, {}});
+      Bytes v = sub(d, e.off, e.size);
+      if (motion_group(e.group) && magic(v, "PACH")) {
+        auto banks = pach_parse(v);
+        bool any = false;
+        for (auto& [bk, bb] : banks) {
+          if (!magic(bb, "PACH")) continue;
+          auto xs = pach_parse(bb);
+          bool bany = false;
+          for (auto& [x, xb] : xs) {
+            if (!magic(xb, "PACH")) continue;
+            auto ids = pach_parse(xb);
+            std::vector<std::pair<uint32_t, Bytes>> add;
+            for (auto& [id, r] : ids)
+              if (const auto it = on.find(id); it != on.end())
+                for (uint32_t n : it->second) add.emplace_back(n, magic(r, "BPE ") ? motion[n].small : motion[n].full), placed.insert(n);
+            if (add.empty()) continue;
+            ids.insert(ids.end(), add.begin(), add.end());
+            std::stable_sort(ids.begin(), ids.end(), [](auto& p, auto& q) { return p.first < q.first; });
+            xb = pach_build(ids, pach_align(xb));
+            bany = true;
+          }
+          if (bany) bb = pach_build(xs, pach_align(bb)), any = true;
+        }
+        if (any) v = pach_build(banks, pach_align(v)), changed = true;
+      }
+      groups.back().ents.emplace_back(e.name, std::move(v));
+    }
+    if (!changed) continue;
+    write_file(out + "/" + rel, epk8_write(groups));
+    pacs->push_back(rel);
+  }
+
+  // ---- the move database
+  progress(86, "move database");
+  g_new_moves = base_of;
+  PrmRows mine6;  // (the new moves' sub 6 records only: the disc's others stay out of prm_find_lists)
+  for (auto& [key, r] : b[6])
+    if (base_of.count(key >> 16)) mine6.emplace(key, r);
+  if (!own_lists) prm_find_lists(mine6, a[6], b[4], a[4]);
+  b[6] = mine6;
+  const PrmRows events13 = a[4];
+  for (auto [k, rs] : RS) {
+    for (auto& [key, r] : b[k])
+      if (base_of.count(key >> 16)) a[k].emplace(key, r);
+    prm_store(A, k, a[k]);
+  }
+  std::map<uint32_t, Bytes> was;
+  for (auto& [k, v] : pach_parse(unpack_any(*part_of(top, 0)))) was[k] = v;
+  std::vector<std::pair<uint32_t, Bytes>> subs;
+  for (auto& [k, v] : was)
+    subs.emplace_back(k, unpack_any(v) == A[k] ? v : A[k].empty() ? bpe_store_wrap(Bytes()) : bpe_compress_wrap(A[k]));
+  size_t smb_own = 0, smb_base = 0, rti_added = 0;
+  for (auto& [pid, pb] : top) {
+    if (pid == 0) pb = wrap_like(pb, pach_build(subs, 16));
+    if (pid == 5) {  // frame windows of grapples: reversals (a move id), buttons
+      const Bytes u = unpack_any(pb), v = part_of(top14, 5) ? unpack_any(*part_of(top14, 5)) : Bytes();
+      if (!magic(u, std::string("SMB\0", 4).c_str())) continue;
+      Smb s = smb_parse(u);
+      const auto have = smb_rows(s);
+      std::map<uint32_t, std::vector<Bytes>> disc;
+      if (magic(v, std::string("SMB\0", 4).c_str()) && (v.size() - 8) / 20 >= le16(&v[6])) disc = smb_rows(smb_parse(v));
+      std::set<std::pair<uint16_t, uint32_t>> known;  // (kind and sub, value) in use in WWE '13
+      std::set<uint16_t> kinds;
+      for (auto& [id, rs] : have)
+        for (auto& r : rs) known.insert({le16(&r[10]), le32(&r[12])}), kinds.insert(le16(&r[10]));
+      auto fits = [&](const Bytes& r) {
+        const uint32_t val = le32(&r[12]);
+        return r[11] == 1 ? kinds.count(le16(&r[10])) && (rows13.count(val) || base_of.count(val)) : known.count({le16(&r[10]), val}) > 0;
+      };
+      for (auto& [id, from] : base_of) {
+        const auto o = disc.find(id);
+        if (o != disc.end() && std::all_of(o->second.begin(), o->second.end(), fits)) {
+          s.rows.insert(s.rows.end(), o->second.begin(), o->second.end()), ++smb_own;
+          continue;
+        }
+        const auto h = have.find(from);
+        if (h == have.end()) continue;
+        auto end = [](const PrmRows& t, uint32_t m) {  // the last timed event of a move's first phase
+          uint32_t f = 0;
+          for (uint32_t role : {0u, 1u})
+            if (const auto e = t.find(m << 16 | role); e != t.end())
+              for (size_t i = 0; i + 4 <= e->second.ev.size(); i += 4)
+                if (const uint32_t x = be16(&e->second.ev[i + 2]); x != 0xffff) f = std::max(f, x);
+          return f;
+        };
+        const double x = end(b[4], id), y = end(events13, from), by = x && y ? x / y : 1.0;
+        for (Bytes r : h->second) {
+          put_le32(&r[0], (le32(&r[0]) & 0xffff0000u) | id);
+          for (size_t at : {size_t(4), size_t(6)}) put_le16(&r[at], uint16_t(std::min(65535.0, std::floor(le16(&r[at]) * by + 0.5))));
+          s.rows.push_back(r);
+        }
+        ++smb_base;
+      }
+      std::stable_sort(s.rows.begin() + 1, s.rows.end(), [](const Bytes& p, const Bytes& q) { return smb_id(p) < smb_id(q); });
+      pb = wrap_like(pb, smb_write(s));
+    }
+    if (pid == 8 && part_of(top14, 8)) {  // "RTI": u32 count, 32-byte rows (u32 variant << 16 | id), by id
+      const Bytes u = unpack_any(pb), v = unpack_any(*part_of(top14, 8));
+      const char* tag = "RTI";
+      if (u.size() < 8 || v.size() < 8 || std::memcmp(&u[0], tag, 4) || std::memcmp(&v[0], tag, 4)) continue;
+      const size_t nu = le32(&u[4]), nv = le32(&v[4]);
+      if (8 + 32 * nu > u.size() || 8 + 32 * nv > v.size()) continue;
+      std::vector<Bytes> rows;
+      for (size_t i = 0; i < nu; ++i) rows.push_back(sub(u, 8 + 32 * i, 32));
+      for (size_t i = 0; i < nv; ++i)
+        if (base_of.count(le32(&v[8 + 32 * i]) & 0xffff)) rows.push_back(sub(v, 8 + 32 * i, 32)), ++rti_added;
+      std::stable_sort(rows.begin(), rows.end(), [](const Bytes& p, const Bytes& q) { return le16(&p[0]) < le16(&q[0]); });
+      Bytes o = sub(u, 0, 4);
+      app_le32(o, uint32_t(rows.size()));
+      for (auto& r : rows) app(o, r);
+      pb = wrap_like(pb, o);
+    }
+  }
+  const Bytes prm_new = pach_build(top, 4);
+  write_file(out + "/pac/m3.pac", with_entry(m3, "MDAT", "PRM", prm_new));
+  pacs->push_back("pac/m3.pac");
+  note("move database " + std::to_string(prm.size()) + " -> " + std::to_string(prm_new.size()) + " bytes; windows: " +
+       std::to_string(smb_own) + " own, " + std::to_string(smb_base) + " their base's; " + std::to_string(rti_added) + " RTI rows");
+
+  // ---- the move records (the category masks are the lists of Create a Moveset: the disc's only if its lists are the same)
+  progress(92, "move records");
+  size_t both = 0, equal = 0;
+  for (auto& [id, r] : names14)
+    if (const auto o = names13.find(id); o != names13.end() && r[24]) ++both, equal += std::equal(r.begin(), r.begin() + 24, o->second.begin());
+  const bool own_masks = both && equal * 10 >= both * 9;
+  note("move lists: " + std::to_string(equal) + " of " + std::to_string(both) + " moves in the same ones in both games");
+  for (auto& [id, from] : base_of) {
+    Bytes r = names14.at(id);
+    if (!own_masks) std::copy(names13.at(from).begin(), names13.at(from).begin() + 24, r.begin());
+    recs.push_back(r);
+  }
+  write_file(out + "/pac/misc.pac", with_entry(misc, "MOVS", "WAZE", wrap_like(waze, waze_build(unpack_any(waze), recs))));
+  pacs->push_back("pac/misc.pac");
+
+  // ---- the editor's preview scripts
+  if (const std::string mv = game_path(game, "pac/menu/mvMot.pac"); file_exists(mv)) {
+    const Bytes d = load_pac(read_file(mv)), raw = pac_get(d, epk8_entries(d), "MTDA", "WAZA");
+    if (!raw.empty()) {
+      const Bytes u = unpack_any(raw);
+      auto ps = pach_parse(u);
+      std::map<uint32_t, Bytes> all(ps.begin(), ps.end());
+      size_t n = 0;
+      for (auto& [id, from] : base_of)
+        if (all.count(from) && !all.count(id))
+          if (Bytes s = script_for(all[from], from, id); !s.empty()) all[id] = s, ++n;
+      ps.assign(all.begin(), all.end());
+      write_file(out + "/pac/menu/mvMot.pac", with_entry(d, "MTDA", "WAZA", wrap_like(raw, pach_build(ps, pach_align(u)))));
+      pacs->push_back("pac/menu/mvMot.pac");
+      note(std::to_string(n) + " preview scripts");
+    }
+  }
+  std::string txt = "# <new move id> <base move id> (k14port: WWE 2K14 moves)\n";
+  for (auto& [id, from] : base_of) {
+    txt += std::to_string(id) + " " + std::to_string(from) + "  # " + name_of(id) + "\n";
+    if (placed.count(id)) usable.insert(id);
+  }
+  write_file(out + "/moves.txt", Bytes(txt.begin(), txt.end()));
+  finish();
+  return usable;
 }

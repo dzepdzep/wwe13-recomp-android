@@ -379,6 +379,8 @@ public class LauncherActivity extends Activity {
                     + "entrances, movesets and ratings. Nothing is downloaded: everything comes from your disc. It takes "
                     + "a few minutes and about 1 GB of space. In the game, press R3 on the superstar select screen to "
                     + "see them.", 13, DIM));
+            k14.addView(text("New: they also get their own WWE 2K14 moves that WWE '13 does not have. Ported them before? "
+                    + "Port once more to add the moves (about 300 MB more space).", 13, DIM));
             k14.addView(button("Port from my WWE 2K14 disc (.iso)…", v -> pick(REQ_K14, false)), wrap(dp(8)));
 
             // Game file mods

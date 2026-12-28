@@ -114,7 +114,22 @@ function(rex_resolve_version out_var)
     endif()
 
     find_program(GIT_EXECUTABLE git)
-    if(NOT GIT_EXECUTABLE)
+    # The SDK inside another project's repository (wwe13-recomp-android's sdk/): the v* tags are that project's
+    # (v1.0.8), not the SDK's, and would stop the build as "floor version is behind tag version".
+    set(own_repository TRUE)
+    if(GIT_EXECUTABLE)
+        execute_process(
+            COMMAND ${GIT_EXECUTABLE} rev-parse --show-toplevel
+            WORKING_DIRECTORY "${CMAKE_CURRENT_FUNCTION_LIST_DIR}"
+            OUTPUT_VARIABLE git_top
+            ERROR_QUIET
+            OUTPUT_STRIP_TRAILING_WHITESPACE)
+        get_filename_component(sdk_dir "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/.." REALPATH)
+        if(git_top AND NOT git_top STREQUAL sdk_dir)
+            set(own_repository FALSE)
+        endif()
+    endif()
+    if(NOT GIT_EXECUTABLE OR NOT own_repository)
         rex_compute_version(result
             FLOOR_MAJOR ${ARG_FLOOR_MAJOR}
             FLOOR_MINOR ${ARG_FLOOR_MINOR}
