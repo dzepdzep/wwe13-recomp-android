@@ -9,23 +9,29 @@
 //  - wwe13_k14_shader_alias: a TSV file, one "<hash hex><TAB><variant name>" per line ('#' starts a comment). A hash 2K14's table does
 //    not know is looked up here; the name must be one of fx_registry.h kVariants (e.g. yCh_skin_skinned_vertex). Empty (the default):
 //    the table built into the game (tools/k14port/w13_shader_alias.tsv, as a string by CMakeLists.txt: WWE13_K14_ALIAS_BUILTIN). "-": none.
+// A wrestler pixel program in neither table is matched while the game runs (LearnPixel; wwe13_k14_shader_match, on by default).
 #pragma once
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include <rex/cvar.h>
 #include <rex/logging.h>
 
 #include "../renderer/shaders/spv/fx_registry.h"
+#include "w13_shader_match.h"
 
 REXCVAR_DECLARE(std::string, wwe13_k14_shader_alias);
+REXCVAR_DECLARE(bool, wwe13_k14_shader_match);
 
 namespace rdr_adapter::w13_shader_alias {
 
@@ -112,12 +118,47 @@ inline const Tables& AllTables() {
 }
 inline const std::unordered_map<uint64_t, int>& Table() { return AllTables().variant; }
 
-// The variant for a hash 2K14's table does not know, or -1.
+inline w13_shader_match::Found& Matched() {
+  static w13_shader_match::Found found;
+  return found;
+}
+
+// The variant for a hash 2K14's table does not know, or -1: the alias table first, then what LearnPixel matched in this run.
 inline int Lookup(uint64_t hash) {
   const auto& t = Table();
-  if (t.empty()) return -1;
-  const auto it = t.find(hash);
-  return it != t.end() ? it->second : -1;
+  if (const auto it = t.find(hash); it != t.end()) return it->second;
+  const int matched = Matched().Lookup(hash);
+  return matched >= 0 ? matched : -1;
+}
+
+// The reader's first look at a pixel program (it calls this before any draw with it is handed to the binder, so the binder never sees the
+// hash unmatched): a wrestler program nobody knows gets the closest 2K14 variant (w13_shader_match.h). One log line per program, also when
+// nothing fits: that line is what a report of an invisible wrestler needs.
+inline void LearnPixel(uint64_t hash, const uint8_t* bytes, uint32_t size) {
+  const auto* last = std::end(rdr::fx::kHashes);
+  const auto* it = std::lower_bound(std::begin(rdr::fx::kHashes), last, hash, [](const rdr::fx::HashEntry& e, uint64_t v) { return e.hash < v; });
+  if (it != last && it->hash == hash) return;
+  static const bool on = REXCVAR_GET(wwe13_k14_shader_match);
+  if (!on || Table().count(hash)) return;
+  static std::mutex mu;
+  std::lock_guard lock(mu);
+  if (Matched().Lookup(hash) != -2) return;
+  static const w13_shader_match::Matcher matcher;
+  const w13_shader_match::Match m = matcher.Find(bytes, size);
+  if (!Matched().Add(hash, m.variant)) return;
+  const char* name = m.nearest >= 0 ? rdr::fx::kVariants[m.nearest].name : "none";
+  if (m.variant >= 0) REXLOG_INFO("[rdr][w13-alias] pixel program {:016X} is in no table: drawn with {} (match {:.3f})", hash, name, m.score);
+  else REXLOG_WARN("[rdr][w13-alias] pixel program {:016X} is in no table and has no match: its draws are left out (nearest {} {:.3f})", hash, name, m.score);
+}
+
+// The texture slots a variant samples that WWE '13 never fills for it (w13_shader_match.h AbsentSlots), one bit per slot.
+inline uint32_t AbsentSlotsOf(int variant) {
+  static const std::vector<uint32_t> slots = [] {
+    std::vector<uint32_t> s;
+    for (const rdr::fx::Variant& v : rdr::fx::kVariants) s.push_back(v.name ? w13_shader_match::AbsentSlots(v.name) : 0u);
+    return s;
+  }();
+  return variant >= 0 && size_t(variant) < slots.size() ? slots[size_t(variant)] : 0u;
 }
 
 // The vertex float registers that read as 0 for this program (zero= column), or null.

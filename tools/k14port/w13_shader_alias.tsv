@@ -34,6 +34,8 @@ D4DE0671C6F891DE	yRect_vertex_color_vertex	hand	zero=28-32
 DC82CAC8C2CBDD23	yCh_skin_flex_muscle_shadow_bss_sweat_fragment	0.967	yCh_skin_flex_muscle_shadow_bss_blood_tint_sweat_blood_fragment 0.922
 # (2026-11-30, The Rock '98 vs Undertaker, Hell in a Cell theme)
 ACD7C8A4A9A2C955	yCh_gear_blood_blood_bump_fragment	0.977	yCh_gear_blood_fragment 0.955
+# (2026-12-28, from a phone's own shader cache: gear lit with the cube specular but no shadow map)
+A51C5F21635B6A12	yCh_gear_cube_specular_blood_blood_bump_fragment	0.972	yCh_cloth_cube_specular_pl_fragment 0.896
 # Tie with the _trans_ variants (same constants and samplers; 2K14's two SPIR-V differ by 10 words): the opaque one, the common case.
 4974F68A9FCAB1B3	yCh_cloth_base_fragment	1.000	yCh_cloth_trans_base_fragment 1.000
 60066F33D490C64D	yCh_cloth_cube_specular_fragment	1.000	yCh_cloth_trans_cube_specular_fragment 1.000

@@ -1707,6 +1707,7 @@ inline const PixelShaderInfo* GetPixelShader(uint8_t* base, uint32_t ps) {
   info.hash = code;
   info.writes_depth = info.hash == kDepthExportPs;
   rdr_adapter::w13_shader_alias::Dump(info.hash, true, source, bytes);   // WWE '13 port: wwe13_k14_shader_dump_dir
+  rdr_adapter::w13_shader_alias::LearnPixel(info.hash, source, bytes);   // WWE '13 port: a wrestler program no table knows
   ParseMicrocode(source, bytes / 4, false, info.facts);
   auto [it, inserted] = g_ps.emplace(key, std::move(info));
   return remember(&it->second, memo_on && cap::Xxh3(source, bytes) == code);   // S102 T14 F5 (see GetVertexShader)

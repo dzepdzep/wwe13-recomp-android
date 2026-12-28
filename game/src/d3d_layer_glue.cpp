@@ -38,6 +38,9 @@ REXCVAR_DEFINE_STRING(wwe13_k14_shader_dump_dir, "", "wwe2k14",
 REXCVAR_DEFINE_STRING(wwe13_k14_shader_alias, "", "wwe2k14",
                       "WWE '13 port: a TSV of <hash hex><TAB><2K14 variant name> rows (tools/k14port/shader_match.py) for the "
                       "programs 2K14's shader table does not know. Empty = off");
+REXCVAR_DEFINE_BOOL(wwe13_k14_shader_match, true, "wwe2k14",
+                    "WWE '13 port: a wrestler pixel program that neither 2K14's shader table nor the alias table knows is drawn with the "
+                    "closest 2K14 variant (w13_shader_match.h); false: its draws are left out, the wrestler part is invisible");
 #if defined(__ANDROID__)
 #define WWE13_K14_READER_TIMES_DEFAULT false
 #else

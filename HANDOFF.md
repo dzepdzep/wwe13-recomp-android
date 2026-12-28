@@ -235,6 +235,19 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
      layout is ported. WWE '13 has no twin of 2K14's glyph / gradation / gradient-sprite leaves or its attire compositor.
    - Not found (never match, 0xFFFFFFFF): texture wrapper vtables, the Threads editor callbacks, the walk range table, the CAW
      portrait untile LR, the page-clock update fn.
+     (2026-12-28: WWE '13's Threads callback is sub_830F0038, with another layout: model +304 callback, +308 argument, +588 switch, +376
+     the recolour effects; editor +20 == 4, 12 colours from +76 (R, G, B bytes) to c16.., masks 1-3 at slots 7 / 4 / 14. change_colour.h
+     stays inactive: nothing in this port calls NoteDrawAsked; wrestlers are drawn from the game's own draws by the reader. The attire
+     compositor also exists, CEditExSSCompositTexture::Create = sub_8315B9D8: "no twin" above is wrong for it, not ported.)
+   - **Invisible wrestler in Superstar Threads (GitHub issue 24, 2026-12-28).** With the switch on, the game draws the body with the
+     effects of edit.pac EDIT/STS. Their pixel programs were in no table, and a draw without a known program is left out: nobody there.
+     Now w13_shader_match.h (shader_match.py's rule in C++) gives a wrestler pixel program no table knows the closest 2K14 variant, once,
+     when the reader first meets it; slot 2 (2K14's Mask4) stays empty on change-colour programs. This also covers any other skin / attire
+     not seen before. Off: wwe13_k14_shader_match=false. Log: "[rdr][w13-alias] pixel program <hash> is in no table: drawn with ...".
+     Checked on a PC with the 136 pixel programs of a phone's shader cache (tools/k14port/shader_match_check.cpp: 26 of 26 wrestler
+     programs right, no other program taken) and with made-up Threads programs (288 of 288). The real Threads programs were NOT seen and
+     it is NOT tested on a device. If a vertex program is missing too, the "missing a shader" line names it: dump and alias it.
+     A51C5F21635B6A12 (gear, cube specular, no shadow map) was missing as well: alias row added.
 
 ## STATUS AT THE END OF 2026-11-30 (read this first; details in the dated notes further down)
 

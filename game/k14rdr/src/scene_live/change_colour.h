@@ -29,7 +29,7 @@
 
 namespace rdr_scene::live::change_colour {
 
-constexpr uint32_t kCallbackThreads = 0xFFFFFFFFu;   // sub_8339F0E0: the Threads editor's draw callback (installed by sub_8339F4C0 only)  // WWE '13: never matches (0xFFFFFFFF): k14 8339F0E0 not found in WWE '13
+constexpr uint32_t kCallbackThreads = 0xFFFFFFFFu;   // sub_8339F0E0: the Threads editor's draw callback (installed by sub_8339F4C0 only)  // WWE '13: never matches (0xFFFFFFFF): its callback is sub_830F0038 with another layout (HANDOFF.md, "Threads"); inactive, NoteDrawAsked has no caller in this port
 // S108 THR2: sub_822E6CC8 = the Create a Superstar editor's logo callback (q addr: 2 code refs, both in sub_822E6DE8, which stores it at model+324 / +328). Its draw is A5c's
 // (the logo table, char_effects.cpp): with the switch on it is NOT a change-colour shortfall (counted `caw_logo`, never reported), so the CAW editor raises no false alarm.
 constexpr uint32_t kCallbackCawLogo = 0x822AEFD8u;  // WWE '13: k14 822E6CC8->822AEFD8

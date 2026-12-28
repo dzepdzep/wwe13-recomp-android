@@ -3951,6 +3951,7 @@ class Binder {
     dynamic.system[9] = float(fixed.alpha_test && !velocity_mode_ ? fixed.alpha_func : 7);
 
     rdr::TextureSet textures{};
+    const uint32_t absent_slots = rdr_adapter::w13_shader_alias::AbsentSlotsOf(ps);   // WWE '13 port: the Threads editor's Mask4, which WWE '13 does not have
     const auto declare = [&](const rdr::fx::Variant& variant, bool in_vertex) {
       for (uint32_t s = 0; s < variant.sampler_count; ++s) {
         const rdr::fx::Sampler& sampler = variant.samplers[s];
@@ -3969,6 +3970,7 @@ class Binder {
     for (uint32_t t = 0; t < draw.texture_count; ++t) {
       const TextureSlot& slot = frame.texture_slots[draw.texture_first + t];
       if (slot.slot >= rdr::kMaxTextures || wanted_[slot.slot] != stamp_) continue;  // not read by this program
+      if (slot.slot < 32 && (absent_slots >> slot.slot & 1)) continue;   // WWE '13 port: stays empty (transparent black)
       rdr::TextureSlot& out = textures.slots[slot.slot];
       out.image = Map(slot.image);
       if (pb_on_ && pb_ok_ && pb_past_chain_ && !pb_composited_ && !pb_dyn_on_ && slot.image == pb_final_id_) ++pb_.early_reads;   // F6: a read of the game's map before this frame's composite: must stay 0
