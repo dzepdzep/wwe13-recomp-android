@@ -402,7 +402,10 @@ def main(argv):
                         struct.pack_into('<HH', u, q + 4, *w)
                         changed += 1
         parts[i] = (p, bytes(u))
-    if changed:
+    moved = N.lay_events(A)  # (files made before 2026-12-28 had the new moves' events where the game does not look)
+    if moved:
+        print('move database: the timed events put in the order the game reads them in')
+    if changed or moved:
         parts[0] = (0, pach_build([(p, bpe_wrap_c(bytes(A[p])) if len(A[p]) else bpe_wrap(b'')) for p in sorted(A)], align=16))
         m3 = N.replace_entry(m3, pe, pach_build(parts, align=4))
         open(os.path.join(out, 'pac', 'm3.pac'), 'wb').write(N.compact(m3))

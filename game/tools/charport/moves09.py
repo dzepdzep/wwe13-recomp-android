@@ -459,6 +459,7 @@ def main(argv):
                     struct.pack_into('<IH', recl, 4, seglen, n)
                 a[pos * rs:pos * rs] = rec
                 al[pos * rs:pos * rs] = recl
+    N.lay_events(A)  # (the events above went in at the end of their hundred)
     p0 = pach_build([(p, bpe_wrap_c(bytes(A[p])) if len(A[p]) else bpe_wrap(b'')) for p in sorted(A)], align=16)
     parts = list(ptop)
     parts[0] = (0, p0)

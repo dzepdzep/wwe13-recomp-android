@@ -24,6 +24,11 @@
 //    carrier (519-578, k14port's range).
 //  - roster.txt: the lines of superstars whose music carrier or move ids changed (roster_mods.cpp: a later line wins).
 //  - plist360*.def/.arc: the game's, with a record for every pac the mods provide (merged or not).
+//  - downloadable content: a DLC brings whole copies of the move tables (pac/m3_dlc03.pac, misc_dlc03.pac) and the game
+//    reads those instead of its own, so the mods' new moves had no rows at all with a DLC installed (a grapple under a
+//    new id never ended, 2026-12-28). The mods are merged into each DLC's copies too, as dlcdata/<pac>.bin: mod_dlc.cpp
+//    puts them in place when the game loads that copy (the DLC's own files and catalogs stay as they are). A mod's new
+//    move under an id the DLC uses for a move of its own gets a free id, like one of an earlier mod.
 // Other files two mods both have: the later mod's (the overlay order), as before.
 // for.txt lists the mods merged (the game uses this folder for exactly that list); sig.txt skips an unchanged merge.
 #include "k14port_io.h"
@@ -36,7 +41,7 @@
 
 namespace {
 
-constexpr const char* kVersion = "modmerge 3";
+constexpr const char* kVersion = "modmerge 4";
 int g_conflicts = 0;
 using IdMap = std::map<uint32_t, uint32_t>;
 
@@ -130,21 +135,87 @@ Bytes wrap_like(const Bytes& like, const Bytes& data) {
 }
 
 // ------------------------------------------------------------------------------------------------ move tables
-// MOVS/WAZE: u32 count at 4, 160-byte move records from 40 (move id u16 at 0x80), the original tail after them
+// MOVS/WAZE (tools/pac/newmoves.py): a 336-byte header (u32 count at 4, u16 list lengths of the 163 categories from 8),
+// then 160-byte records: 3 x u64 category masks, name at 24, owner superstar u16 at 128, move id u16 at 152; the named
+// records first, by name (the game lists only the first N, N = the records with a name), and a tail. (Records were once
+// cut at 40, 24 bytes off, here too: an added move carried its neighbour's masks and sat after the unnamed ones.)
+constexpr size_t kWazeHead = 336, kWazeRec = 160, kWazeId = 152, kWazeCats = 163;
 std::vector<Bytes> waze_recs(const Bytes& u) {
   std::vector<Bytes> r;
-  if (u.size() < 40) return r;
+  if (u.size() < kWazeHead) return r;
   const uint32_t n = le32(&u[4]);
-  for (uint32_t i = 0; i < n && 40 + 160 * size_t(i + 1) <= u.size(); ++i) r.push_back(sub(u, 40 + 160 * size_t(i), 160));
+  for (uint32_t i = 0; i < n && kWazeHead + kWazeRec * size_t(i + 1) <= u.size(); ++i)
+    r.push_back(sub(u, kWazeHead + kWazeRec * size_t(i), kWazeRec));
   return r;
 }
-uint16_t waze_id(const Bytes& r) { return le16(&r[0x80]); }
+uint16_t waze_id(const Bytes& r) { return le16(&r[kWazeId]); }
+// sort key of a move's name: words as they are, numbers by value ("Clothesline 10" after "Clothesline 9")
+std::string waze_key(const Bytes& r) {
+  std::string k, num;
+  auto flush = [&] {
+    if (!num.empty()) k += std::string(num.size() < 10 ? 10 - num.size() : 0, '0') + num;
+    num.clear();
+  };
+  for (size_t i = 24; i < 88 && r[i]; ++i) {
+    const char c = char(std::toupper(r[i]));
+    if (c >= '0' && c <= '9') { num += c; continue; }
+    if (!((c >= 'A' && c <= 'Z') || c == ' ')) continue;
+    flush(), k += c;
+  }
+  flush();
+  return k;
+}
+// u's records replaced by recs (u's own ones in their order, then added ones): the added ones that have a name go among
+// the named ones; a category list that would be longer than the header allows gets its new length (the game makes the
+// lists with that many places)
+Bytes waze_build(const Bytes& u, const std::vector<Bytes>& recs) {
+  size_t first_blank = 0;
+  while (first_blank < recs.size() && recs[first_blank][24]) ++first_blank;
+  std::vector<Bytes> named(recs.begin(), recs.begin() + long(first_blank)), blank;
+  for (size_t i = first_blank; i < recs.size(); ++i) {
+    if (!recs[i][24]) {
+      blank.push_back(recs[i]);
+      continue;
+    }
+    const std::string k = waze_key(recs[i]);
+    size_t at = named.size();
+    while (at > 0 && waze_key(named[at - 1]) > k) --at;
+    named.insert(named.begin() + long(at), recs[i]);
+  }
+  Bytes out = sub(u, 0, kWazeHead);
+  put_le32(&out[4], uint32_t(recs.size()));
+  for (size_t c = 0; c < kWazeCats; ++c) {
+    size_t n = 0;
+    auto count = [&](const std::vector<Bytes>& rs) {
+      for (auto& r : rs) n += (r[8 * (c / 64) + (c % 64) / 8] >> (c % 8)) & 1;
+    };
+    count(named);
+    if (c >= 119 && c <= 121) count(blank);  // (sub_828D6160: these three list the unnamed ones too)
+    if (n > le16(&out[8 + 2 * c]) && n < 65535) put_le16(&out[8 + 2 * c], uint16_t(n));
+  }
+  for (auto& r : named) app(out, r);
+  for (auto& r : blank) app(out, r);
+  const size_t tail = kWazeHead + kWazeRec * waze_recs(u).size();
+  if (tail < u.size()) app(out, u.data() + tail, u.size() - tail);
+  return out;
+}
 std::set<uint32_t> waze_ids(const Bytes& misc_pac) {
   std::set<uint32_t> s;
   if (misc_pac.empty()) return s;
   const auto es = epk8_entries(misc_pac);
   const Bytes w = pac_get(misc_pac, es, "MOVS", "WAZE");
   for (auto& r : waze_recs(unpack_any(w))) s.insert(waze_id(r));
+  return s;
+}
+std::set<uint32_t> prm_ids(const Bytes& m3_pac) {  // the move ids of the move database (part 0, sub 0)
+  std::set<uint32_t> s;
+  for (auto& [part, b] : pach_parse(pac_get(m3_pac, epk8_entries(m3_pac), "MDAT", "PRM")))
+    if (part == 0)
+      for (auto& [k, v] : pach_parse(unpack_any(b)))
+        if (k == 0) {
+          const Bytes rows = unpack_any(v);
+          for (size_t i = 0; i + 40 <= rows.size(); i += 40) s.insert(be16(&rows[i]));
+        }
   return s;
 }
 // PRM part 5 ("SMB", little-endian): u16 1 + u16 count after the tag, then 20-byte rows (u32 variant << 16 | move id,
@@ -177,9 +248,9 @@ Bytes rename_ids(const std::string& group, const std::string& name, const Bytes&
   if (m.empty()) return v;
   if (group == "MOVS" && name == "WAZE") {
     Bytes u = unpack_any(v);
-    const uint32_t n = le32(&u[4]);
-    for (uint32_t i = 0; i < n; ++i) {
-      uint8_t* p = &u[40 + 160 * size_t(i) + 0x80];
+    const size_t n = waze_recs(u).size();
+    for (size_t i = 0; i < n; ++i) {
+      uint8_t* p = &u[kWazeHead + kWazeRec * i + kWazeId];
       if (m.count(le16(p))) put_le16(p, uint16_t(m.at(le16(p))));
     }
     return wrap_like(v, u);
@@ -303,9 +374,11 @@ Bytes merge_waze(const Bytes* base, const Bytes& cur, const Bytes& mod) {
   const Bytes uc = unpack_any(cur), um = unpack_any(mod), ub = base ? unpack_any(*base) : Bytes();
   std::vector<Bytes> rc = waze_recs(uc);
   std::map<uint16_t, Bytes> rb;
-  for (auto& r : waze_recs(ub)) rb.emplace(waze_id(r), r);
+  std::set<Bytes> own;  // (the game has two records under 40019: Dropkick 10, Middle Kick 2)
+  for (auto& r : waze_recs(ub)) rb.emplace(waze_id(r), r), own.insert(r);
   int added = 0;
   for (auto& r : waze_recs(um)) {
+    if (own.count(r)) continue;
     const uint16_t id = waze_id(r);
     auto ci = std::find_if(rc.begin(), rc.end(), [&](const Bytes& x) { return waze_id(x) == id; });
     auto bi = rb.find(id);
@@ -318,12 +391,7 @@ Bytes merge_waze(const Bytes* base, const Bytes& cur, const Bytes& mod) {
       *ci = r;
     }
   }
-  Bytes out = sub(uc, 0, 4);
-  app_le32(out, uint32_t(rc.size()));
-  app(out, uc.data() + 8, 32);
-  for (auto& r : rc) app(out, r);
-  const size_t tail = 40 + 160 * size_t(le32(&uc[4]));
-  if (tail < uc.size()) app(out, uc.data() + tail, uc.size() - tail);
+  const Bytes out = waze_build(uc, rc);
   if (added) say("  WAZE: %d move records added", added);
   return wrap_like(cur, out);
 }
@@ -361,100 +429,120 @@ Bytes merge_smb(const Bytes* base, const Bytes& cur, const Bytes& mod) {
 }
 
 // MDAT/PRM part 0: a PACH of tables (big-endian subs 0-7, little-endian copies 10-17). Subs 0 (40-byte records), 1 (28),
-// 4 (12) and 6 (32) are sorted by (move id, x); sub 4 is (id, x, u32 start, u16 count, u16) into sub 5 (4-byte timed
-// events), its start counted from the first event of the id's hundred (one segment per id / 100). Records the mod added
-// (keys the base lacks) go in, their events appended to their hundred's segment (mvwork/newmoves.py's merge_prm).
+// 4 (12) and 6 (32) are sorted by their first 4 bytes (move id u16, phase, role); sub 4's records point into sub 5, the
+// timed events (4 bytes each): u32 start at 4, u16 count at 8. The starts count from the first event of the id's hundred,
+// and the events lie in the order of the records, without gaps: the game (sub_821F86E0) takes a start of 0 as "where the
+// record before this one ended". So a new move's events must go in at its record's place, and every later start of the
+// hundred moves on. (newmoves.py and its copies appended them at the end of the hundred: with the Hardys' m3.pac the
+// game read 5102 of its 12934 records' events from the wrong place, 1800 moves of everyone's from id 37420 up.
+// 2026-12-28.) Such a table is read as it was meant (by hundreds) and always written without gaps.
+struct PrmRow {
+  Bytes be, le, ev, evl;  // the record's two copies; sub 4: its events' two copies
+};
+using PrmRows = std::map<uint32_t, PrmRow>;
+PrmRows prm_rows(std::map<uint32_t, Bytes>& s, int k, size_t rs) {
+  const Bytes &a = s[uint32_t(k)], &al = s[uint32_t(k + 10)], &e = s[5], &el = s[15];
+  if (a.size() != al.size() || e.size() != el.size()) fail("PRM: table copies differ in size");
+  PrmRows out;
+  size_t cum = 0, segment = 0;
+  uint32_t hundred = ~0u;
+  for (size_t i = 0; i + rs <= a.size(); i += rs) {
+    PrmRow r{sub(a, i, rs), sub(al, i, rs), {}, {}};
+    if (k == 4) {
+      const uint32_t h = be16(&a[i]) / 100u;
+      if (h != hundred) hundred = h, segment = cum;
+      const size_t at = segment + be32(&a[i + 4]), n = be16(&a[i + 8]);
+      if ((at + n) * 4 > e.size()) fail("PRM: event table out of range");
+      r.ev = sub(e, at * 4, n * 4), r.evl = sub(el, at * 4, n * 4);
+      cum += n;
+    }
+    out.emplace(be32(&a[i]), std::move(r));
+  }
+  return out;
+}
+void prm_store(std::map<uint32_t, Bytes>& s, int k, PrmRows& rows) {
+  Bytes a, al, e, el;
+  uint32_t hundred = ~0u, start = 0;
+  for (auto& [key, r] : rows) {
+    if (k == 4) {
+      const uint32_t h = (key >> 16) / 100u, n = uint32_t(r.ev.size() / 4);
+      if (h != hundred) hundred = h, start = 0;
+      put_be32(&r.be[4], start), put_be16(&r.be[8], uint16_t(n));
+      put_le32(&r.le[4], start), put_le16(&r.le[8], uint16_t(n));
+      start += n;
+      app(e, r.ev), app(el, r.evl);
+    }
+    app(a, r.be), app(al, r.le);
+  }
+  s[uint32_t(k)] = a, s[uint32_t(k + 10)] = al;
+  if (k == 4) s[5] = e, s[15] = el;
+}
+// cur with the mod's new records, and those of the game's it changed; the other subs as whole parts
 Bytes merge_prm0(const Bytes* base, const Bytes& cur, const Bytes& mod) {
-  auto subs_of = [](const Bytes& p0) {
+  auto parts_of = [](const Bytes& p0) {
     std::map<uint32_t, Bytes> s;
-    for (auto& [k, v] : pach_parse(unpack_any(p0))) s[k] = unpack_any(v);
+    for (auto& [k, v] : pach_parse(unpack_any(p0))) s[k] = v;
     return s;
   };
-  std::map<uint32_t, Bytes> raw;  // cur's stored subs (kept as they are when untouched)
-  for (auto& [k, v] : pach_parse(unpack_any(cur))) raw[k] = v;
-  auto A = subs_of(cur), B = subs_of(mod);
-  std::map<uint32_t, Bytes> Z;
-  if (base) Z = subs_of(*base);
-  std::set<uint32_t> touched;
-  auto key = [](const Bytes& s, size_t i) { return be32(&s[i]); };
+  auto open = [](const std::map<uint32_t, Bytes>& raw) {
+    std::map<uint32_t, Bytes> s;
+    for (auto& [k, v] : raw) s[k] = unpack_any(v);
+    return s;
+  };
+  std::map<uint32_t, Bytes> raw = parts_of(cur), rawm = parts_of(mod), rawz;
+  if (base) rawz = parts_of(*base);
+  auto A = open(raw), B = open(rawm), Z = open(rawz);
+  const auto before = A;
+  auto equal = [](const PrmRow& x, const PrmRow& y, int k) {
+    if (k != 4) return x.be == y.be;
+    return x.ev == y.ev && std::equal(x.be.begin() + 10, x.be.end(), y.be.begin() + 10);
+  };
   const std::pair<int, size_t> RS[] = {{0, 40}, {1, 28}, {4, 12}, {6, 32}};
-  int added = 0;
+  int added = 0, changed = 0;
+  std::set<uint32_t> done;
   for (auto [k, rs] : RS) {
-    Bytes& a = A[k];
-    Bytes& al = A[k + 10];
-    const Bytes& b = B[k];
-    const Bytes& bl = B[k + 10];
-    if (a.size() != al.size() || b.size() != bl.size()) fail("PRM: table copies differ in size");
-    std::set<uint32_t> zkeys;
-    for (size_t i = 0; i + rs <= Z[k].size(); i += rs) zkeys.insert(key(Z[k], i));
-    // sub 4: the mod's absolute event positions
-    std::map<uint32_t, std::pair<uint32_t, uint32_t>> ab;
-    if (k == 4) {
-      uint32_t cum = 0, segbase = 0;
-      for (size_t i = 0; i + 12 <= b.size(); i += 12) {
-        const uint32_t st = be32(&b[i + 4]), n = be16(&b[i + 8]);
-        if (st == 0 && i) segbase = cum;
-        ab[key(b, i)] = {segbase + st, n};
-        cum += n;
+    PrmRows a = prm_rows(A, k, rs), b = prm_rows(B, k, rs), z;
+    if (base) z = prm_rows(Z, k, rs);
+    for (auto& [key, r] : b) {
+      auto zi = z.find(key);
+      if (zi != z.end() && equal(zi->second, r, k)) continue;
+      auto ai = a.find(key);
+      if (ai == a.end()) {
+        if (zi != z.end()) continue;  // (removed by an earlier mod)
+        a.emplace(key, r), added += k == 0;
+      } else if (!equal(ai->second, r, k)) {
+        if (zi == z.end() || !equal(ai->second, zi->second, k))
+          ++g_conflicts, say("  conflict MDAT/PRM table %d move %u (the later mod's kept)", k, key >> 16);
+        ai->second = r, ++changed;
       }
     }
-    for (size_t i = 0; i + rs <= b.size(); i += rs) {
-      const uint32_t kk = key(b, i);
-      if (zkeys.count(kk)) continue;
-      size_t pos = 0;
-      bool have = false;
-      for (; pos * rs < a.size(); ++pos) {
-        const uint32_t ka = key(a, pos * rs);
-        if (ka == kk) have = true;
-        if (ka >= kk) break;
-      }
-      if (have) continue;
-      Bytes rec = sub(b, i, rs), recl = sub(bl, i, rs);
-      if (k == 4) {
-        // the id's hundred: its segment's place (events before it) and length; a new hundred starts at the record's place
-        const uint32_t h = (kk >> 16) / 100;
-        uint32_t cum = 0, seglen = 0;
-        long first = -1;
-        for (size_t j = 0; j * 12 < a.size(); ++j)
-          if (be16(&a[j * 12]) / 100 == h) {
-            if (first < 0) first = long(j);
-            seglen += be16(&a[j * 12 + 8]);
-          }
-        const size_t upto = first >= 0 ? size_t(first) : pos;
-        for (size_t j = 0; j < upto; ++j) cum += be16(&a[j * 12 + 8]);
-        auto [st, n] = ab[kk];
-        const size_t ins = size_t(cum + seglen) * 4;
-        Bytes& s5 = A[5];
-        Bytes& s5l = A[15];
-        if (size_t(st + n) * 4 > B[5].size() || ins > s5.size()) fail("PRM: event table out of range");
-        s5.insert(s5.begin() + long(ins), B[5].begin() + long(st) * 4, B[5].begin() + long(st + n) * 4);
-        s5l.insert(s5l.begin() + long(ins), B[15].begin() + long(st) * 4, B[15].begin() + long(st + n) * 4);
-        put_be32(&rec[4], seglen);
-        put_be16(&rec[8], uint16_t(n));
-        put_le32(&recl[4], seglen);
-        put_le16(&recl[8], uint16_t(n));
-        touched.insert(5), touched.insert(15);
-      }
-      a.insert(a.begin() + long(pos * rs), rec.begin(), rec.end());
-      al.insert(al.begin() + long(pos * rs), recl.begin(), recl.end());
-      touched.insert(uint32_t(k)), touched.insert(uint32_t(k + 10));
-      if (k == 0) ++added;
-    }
+    prm_store(A, k, a);
+    done.insert(uint32_t(k)), done.insert(uint32_t(k + 10));
   }
-  if (added) say("  PRM: %d move rows added", added);
+  done.insert(5), done.insert(15);
+  if (added || changed) say("  PRM: %d move rows added, %d changed", added, changed);
   std::vector<std::pair<uint32_t, Bytes>> ps;
-  for (auto& [k, v] : raw)
-    ps.emplace_back(k, !touched.count(k) ? v : (A[k].empty() ? bpe_store_wrap(Bytes()) : bpe_compress_wrap(A[k])));
+  for (auto& [k, v] : raw) {
+    if (!done.count(k)) {
+      const auto z = rawz.find(k);
+      ps.emplace_back(k, rawm.count(k) ? merge3(z == rawz.end() ? nullptr : &z->second, v, rawm[k],
+                                                "MDAT/PRM table " + std::to_string(k), 8) : v);
+      continue;
+    }
+    const auto was = before.find(k);
+    ps.emplace_back(k, was != before.end() && was->second == A[k] ? v
+                       : A[k].empty() ? bpe_store_wrap(Bytes()) : bpe_compress_wrap(A[k]));
+  }
   return wrap_like(cur, pach_build(ps, 16));
 }
 
 Bytes merge3(const Bytes* base, const Bytes& cur, const Bytes& mod, const std::string& ctx, int depth) {
   if (base && same(mod, *base)) return cur;
   if (same(cur, mod)) return cur;
-  if (base && same(cur, *base)) return mod;
+  if (ctx == "MDAT/PRM/0") return merge_prm0(base, cur, mod);  // (also a first mod's: see its events)
+  if (base && ctx != "MDAT/PRM" && same(cur, *base)) return mod;
   if (!base && cur.empty()) return mod;
   if (ctx == "MOVS/WAZE") return merge_waze(base, cur, mod);
-  if (ctx == "MDAT/PRM/0") return merge_prm0(base, cur, mod);
   if (ctx == "MDAT/PRM/5") return merge_smb(base, cur, mod);
   if (depth < 8) {
     if (magic(cur, "PACH") && magic(mod, "PACH") && (!base || magic(*base, "PACH")))
@@ -803,6 +891,21 @@ void merge_pck(const std::string& base_path, const std::vector<std::string>& mod
 
 }  // namespace
 
+// dlcdata/<pac>.bin (read by game/src/mod_dlc.cpp): "W13D", u32 kind (0: MDAT/PRM as stored, 1: MOVS/WAZE unpacked), u32
+// size of the DLC's own data, u32 size of the merged data, u64 FNV-1a of the DLC's own data, the merged data
+void write_dlcdata(const std::string& path, uint32_t kind, const Bytes& own, const Bytes& merged) {
+  uint64_t h = 0xcbf29ce484222325ull;
+  for (uint8_t c : own) h = (h ^ c) * 0x100000001b3ull;
+  Bytes b = {'W', '1', '3', 'D'};
+  app_le32(b, kind);
+  app_le32(b, uint32_t(own.size()));
+  app_le32(b, uint32_t(merged.size()));
+  app_le32(b, uint32_t(h));
+  app_le32(b, uint32_t(h >> 32));
+  app(b, merged);
+  write_file(path, b);
+}
+
 int merge_main(int argc, char** argv) {
   std::string game, out;
   std::vector<std::string> mods;
@@ -823,6 +926,21 @@ int merge_main(int argc, char** argv) {
     for (auto& [lo, rel] : files[i]) {
       who[lo].push_back(i);
       sig += "  " + lo + " " + stamp(mods[i] + "/" + rel) + "\n";
+    }
+  }
+  // the installed DLCs' copies of the move tables
+  std::vector<std::pair<std::string, std::string>> dlc_m3, dlc_misc;  // file name without ".pac", path
+  {
+    const std::string ud = game.substr(0, game.rfind('/')) + "/userdata";
+    std::map<std::string, std::string> fs;
+    if (is_dir(ud)) walk(ud, "", &fs);
+    for (auto& [lo, rel] : fs) {
+      const std::string n = lo.substr(lo.rfind('/') + 1);
+      if (n.size() < 5 || n.substr(n.size() - 4) != ".pac" || lo.find("/pac/" + n) == std::string::npos) continue;
+      auto* to = n.rfind("m3_dlc", 0) == 0 ? &dlc_m3 : n.rfind("misc_dlc", 0) == 0 ? &dlc_misc : nullptr;
+      if (!to) continue;
+      to->emplace_back(n.substr(0, n.size() - 4), ud + "/" + rel);
+      sig += "dlc " + lo + " " + stamp(ud + "/" + rel) + "\n";
     }
   }
   std::string for_list;
@@ -852,10 +970,26 @@ int merge_main(int argc, char** argv) {
     if (files[i].count("pac/misc.pac"))
       for (uint32_t id : waze_ids(load_pac(read_file(mod_file(i, "pac/misc.pac")))))
         if (!base_moves.count(id)) new_moves[i].insert(id), used.insert(id);
+  std::set<uint32_t> dlc_moves;  // the DLCs' own new moves
+  for (auto& [name, path] : dlc_misc)
+    for (uint32_t id : waze_ids(load_pac(read_file(path))))
+      if (!base_moves.empty() && !base_moves.count(id)) dlc_moves.insert(id), used.insert(id);
+  // (3284 of the game's moves have rows in the move database but no record: their ids are not free either)
+  if (std::any_of(mods.begin(), mods.end(), [&](const auto& m) { return !new_moves[size_t(&m - &mods[0])].empty(); })) {
+    std::vector<std::string> m3s = {game_path(game, "pac/m3.pac")};
+    for (auto& [name, path] : dlc_m3) m3s.push_back(path);
+    for (size_t i = 0; i < mods.size(); ++i)
+      if (files[i].count("pac/m3.pac")) m3s.push_back(mod_file(i, "pac/m3.pac"));
+    for (auto& p : m3s)
+      if (file_exists(p)) {
+        const auto ids = prm_ids(load_pac(read_file(p)));
+        used.insert(ids.begin(), ids.end());
+      }
+  }
   std::vector<IdMap> renames(mods.size());
-  for (size_t i = 1; i < mods.size(); ++i)
+  for (size_t i = 0; i < mods.size(); ++i)
     for (uint32_t id : new_moves[i]) {
-      bool earlier = false;
+      bool earlier = dlc_moves.count(id) > 0;
       for (size_t j = 0; j < i; ++j) earlier |= new_moves[j].count(id) > 0;
       if (!earlier) continue;
       uint32_t to = 0;
@@ -863,12 +997,12 @@ int merge_main(int argc, char** argv) {
         if (!used.count(c)) to = c;
       if (!to) {
         ++g_conflicts;
-        say("  conflict: move id %u is another mod's new move and its hundred is full (the later mod's kept)", id);
+        say("  conflict: move id %u is another mod's or a DLC's new move and its hundred is full (the later mod's kept)", id);
         continue;
       }
       used.insert(to);
       renames[i][id] = to;
-      say("  %s: new move %u is an earlier mod's id, now %u", mods[i].substr(mods[i].rfind('/') + 1).c_str(), id, to);
+      say("  %s: new move %u is an earlier mod's or a DLC's id, now %u", mods[i].substr(mods[i].rfind('/') + 1).c_str(), id, to);
     }
 
   // merging: files two mods have, and the move pacs of a mod whose ids changed
@@ -886,7 +1020,8 @@ int merge_main(int argc, char** argv) {
     for (size_t i : idx) renamed |= !renames[i].empty();
     ++step;
     if (lo.rfind("plist360", 0) == 0 || lo == "roster.txt" || lo == "moves.txt") continue;
-    if (is_pac && (idx.size() > 1 || (renamed && is_move_pac(lo)))) {
+    // (one mod's m3.pac too: its events may lie where the game does not look, merge_prm0)
+    if (is_pac && (idx.size() > 1 || (renamed && is_move_pac(lo)) || lo == "pac/m3.pac")) {
       say("progress %d %s", int(5 + 50 * step / std::max<size_t>(1, who.size())), rel.c_str());
       say("merging %s (%zu mod(s))", rel.c_str(), idx.size());
       const std::string gp = game_path(game, rel);
@@ -941,6 +1076,37 @@ int merge_main(int argc, char** argv) {
       say("both have %s: the later mod's is used", rel.c_str());
     }
   }
+
+  // the DLCs' copies of the move tables with the mods' changes
+  int dlc_files = 0;
+  auto merge_dlc = [&](const std::string& lo, const std::string& group, const std::string& name, uint32_t kind,
+                       const std::vector<std::pair<std::string, std::string>>& dlcs) {
+    if (dlcs.empty() || !who.count(lo)) return;
+    const std::string gp = game_path(game, lo);
+    if (!file_exists(gp)) return;
+    auto entry = [&](const std::string& path) {
+      const Bytes d = load_pac(read_file(path));
+      return pac_get(d, epk8_entries(d), group, name);
+    };
+    const Bytes base = entry(gp);
+    std::vector<Bytes> ms;
+    for (size_t i : who[lo]) ms.push_back(rename_ids(group, name, entry(mod_file(i, lo)), renames[i]));
+    for (auto& [file, path] : dlcs) {
+      say("progress 85 %s", file.c_str());
+      say("merging the mods into the DLC's %s.pac", file.c_str());
+      const Bytes own = entry(path);
+      if (own.empty()) continue;
+      Bytes cur = own;
+      for (auto& m : ms)
+        if (!m.empty()) cur = merge3(base.empty() ? nullptr : &base, cur, m, group + "/" + name, 0);
+      if (same(cur, own)) continue;
+      const bool unpacked = kind == 1;
+      write_dlcdata(out + "/dlcdata/" + file + ".bin", kind, unpacked ? unpack_any(own) : own, unpacked ? unpack_any(cur) : cur);
+      ++dlc_files;
+    }
+  };
+  merge_dlc("pac/m3.pac", "MDAT", "PRM", 0, dlc_m3);
+  merge_dlc("pac/misc.pac", "MOVS", "WAZE", 1, dlc_misc);
 
   // moves.txt: the renamed moves' lines, and a line for every new move no mod declares
   say("progress 88 move lists");
@@ -1064,6 +1230,7 @@ int merge_main(int argc, char** argv) {
   say("merged %d file(s), %d move id(s) renumbered, %d moves.txt line(s) generated, %d conflict(s)", merged,
       int(std::accumulate(renames.begin(), renames.end(), size_t(0), [](size_t a, const IdMap& m) { return a + m.size(); })),
       generated, g_conflicts);
-  say("done %d", merged + generated + roster_lines);
+  if (dlc_files) say("%d DLC move table(s) merged", dlc_files);
+  say("done %d", merged + generated + roster_lines + dlc_files);
   return 0;
 }

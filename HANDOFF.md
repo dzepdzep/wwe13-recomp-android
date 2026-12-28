@@ -156,6 +156,20 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   Jeff's roster line names only the WWE '13 moves, so he gets the first converted move made from each (log "superstar 111: 54004 looks like
   54043"). Also fixed for every mode: the moveset has 22 more move fields at 0x20c-0x237 where Matt's 50603 / 54045 stayed under their new
   ids with the switch off (a freeze waiting to happen); they are replaced by their bases now, in an existing save too.
+- **New moves, the likely cause of the freeze (2026-12-28, found in the test23 logs; the fix is NOT yet run on a device, test25):**
+  With a DLC installed the game loads the DLC's whole copy of the move database and move records (dlc1:\pac\m3_dlc03.pac,
+  misc_dlc03.pac), never the mod's m3.pac / misc.pac ("PRM container ... size 1116928"; the Hardys' is 1120768). The new ids had no rows:
+  in the frozen pair the player's copied row (+628..) and +672 were 0, in every clean run they were filled. Fix: k14port --merge also
+  merges the mods into each installed DLC's copy (mods_merged/dlcdata/*.bin), game/src/mod_dlc.cpp puts that in place when the game loads
+  exactly the data it was made from (size + hash; log "[wwe13-dlc]"; WWE13_MOD_DLC_DATA=0: off). A new id the DLC uses itself is renumbered.
+  test24 (mode 4) has no rows for the converted moves' events either ("NOT FOUND"): test25 replaces it.
+- **Timed events in the mods' m3.pac were wrong (never seen: the DLC's copy hid the file).** sub_821F86E0 takes an event start of 0 as "where the
+  record before ended", so the events must lie in record order without gaps. newmoves.py / moves09.py / taunt09.py / modmerge added them at the
+  end of the hundred: 5102 of 12934 records in the Hardys' m3.pac read the wrong events, for everybody's moves from id 37420 up (without a DLC).
+  Now: newmoves.lay_events (used by the tools; matchfix.py repairs old files), modmerge's prm_store; the launcher's merge repairs a single
+  mod's m3.pac too. Also in modmerge: move records were cut 24 bytes off (kWazeHead 336, as in newmoves.py), named ones go among the named
+  ones, full category lists get their new length, free ids also avoid ids that only the database has.
+  Checked against stand-ins made from the Hardys' own files (no DLC file here): all rows, events and records right, by the game's own rules.
 - Select screen, test23: leaving the Divas list is right now. "Divas mode" on the grid (up / down step through the Divas, B leaves) is the
   game's own: A on the Divas box while a player still counts as "has chosen" (session player +80, or session +140) makes sub_827770D0 refuse the
   Divas grid, and sub_82798270 goes to mode 1 instead. Left as it is.

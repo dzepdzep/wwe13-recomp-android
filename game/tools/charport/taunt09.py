@@ -392,6 +392,7 @@ def add_taunts(src, out, items, base_id=37120, base_len=151, ptools=None):
     sys.path.insert(0, ptools or os.path.join(HERE, '..', 'pac'))
     import bisect
     from newmoves import pach, zmvm_index, replace_entry, compact, prm_subs, RS, entry, waze_records, waze_id, waze_build
+    import newmoves as N
     from menuicons import pach_build, unpack_any
     from pactool import load
     from bpec import bpe_wrap_c
@@ -468,6 +469,7 @@ def add_taunts(src, out, items, base_id=37120, base_len=151, ptools=None):
                     struct.pack_into('<IH', recl, 4, seglen, n)
                 a[pos * rs:pos * rs] = rec
                 al[pos * rs:pos * rs] = recl
+    N.lay_events(A)  # (the events above went in at the end of their hundred)
     p0 = pach_build([(p, bpe_wrap_c(bytes(A[p])) if len(A[p]) else bpe_wrap(b'')) for p in sorted(A)], align=16)
     parts = list(top)
     parts[0] = (0, p0)

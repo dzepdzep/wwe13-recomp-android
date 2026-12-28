@@ -58,6 +58,21 @@ RS={0:40,1:28,4:12,6:32}
 def prm_subs(d):
   x,e=entry(d,'MDAT','PRM'); top=pach(x); p0=pach(top[0][1])
   return x,e,top,{p:unz(b) for p,b in p0}
+def lay_events(A):
+  """Sub 5's events in the order of sub 4's records, without gaps (as in the game's own table), sub 4's starts to match;
+  A read by hundreds (a start counts from the first event of its hundred). The game takes a start of 0 as "where the
+  record before ended" (sub_821F86E0), so events added at the end of a hundred, for a record that is not its last, made
+  it read the wrong events for that hundred's first records and for every move after it. True when something moved."""
+  a,al=bytearray(A[4]),bytearray(A[14]); e,el=bytearray(),bytearray(); cum=seg=start=0; hundred=None
+  for i in range(0,len(a),12):
+    mid,_,st,n,_=struct.unpack_from('>HHIHH',a,i)
+    if mid//100!=hundred: hundred=mid//100; seg=cum; start=0
+    e+=A[5][4*(seg+st):4*(seg+st+n)]; el+=A[15][4*(seg+st):4*(seg+st+n)]
+    struct.pack_into('>I',a,i+4,start); struct.pack_into('<I',al,i+4,start); start+=n; cum+=n
+  assert len(e)==len(A[5])==len(el),'events no record names'
+  moved=bytes(a)!=bytes(A[4]) or bytes(e)!=bytes(A[5])
+  A[4],A[14],A[5],A[15]=a,al,e,el
+  return moved
 def keys(b,rs): return [b[i:i+4] for i in range(0,len(b),rs)]
 def merge_prm(d13,d14,ids):
   x,e,top,A=prm_subs(d13); _,_,_,B=prm_subs(d14)
@@ -69,10 +84,10 @@ def merge_prm(d13,d14,ids):
       s5,s5l=bytearray(A[5]),bytearray(A[15])
       # 2K14 absolute sub5 positions
       def absmap(b4):
-        out={};cum=0;base=0
+        out={};cum=0;base=0;h=None
         for i in range(0,len(b4),12):
           mid,xx,st,n,_=struct.unpack('>HHIHH',b4[i:i+12])
-          if st==0 and i: base=cum
+          if mid//100!=h: h=mid//100; base=cum
           out[b4[i:i+4]]=(base+st,n); cum+=n
         return out
       ab14=absmap(b)
@@ -99,6 +114,7 @@ def merge_prm(d13,d14,ids):
       a[pos*rs:pos*rs]=rec; al[pos*rs:pos*rs]=recl; added[k]+=1
     A[k],A[k+10]=bytes(a),bytes(al)
     if k==4: A[5],A[15]=bytes(s5),bytes(s5l)
+  lay_events(A); A={k:bytes(v) for k,v in A.items()}
   print('PRM records added',dict(added))
   p0=pach_build([(p,bpe_wrap_c(A[p]) if len(A[p]) else bpe_wrap(b'')) for p in sorted(A)],align=16)  # (compressed: the file is read into the match's memory)
   parts=[(p,b) for p,b in top]; parts[0]=(0,p0)

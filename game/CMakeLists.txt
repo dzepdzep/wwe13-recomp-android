@@ -78,6 +78,7 @@ set(WWE13_SOURCES
   src/unlock_all.cpp
   src/roster_mods.cpp
   src/mod_moves.cpp
+  src/mod_dlc.cpp
   src/mods_hint.cpp
   src/cloth_handshake.cpp
   src/scene_resolution.cpp
