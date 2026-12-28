@@ -3,7 +3,7 @@
 
 Collects what is needed to find out why a mod's new moves (moves09.py, moves.txt) do not start in a match, out of the
 mod's own pacs (hundreds of MB): for every "<new id> <base id>" of moves.txt both ids' motion records from every group they are
-in, their preview scripts, the move database (m3 PRM), the move records (misc WAZE) and the file index. A few MB; only for the mod's
+in, the same for the new taunts (taunt09.py) and their base, their preview scripts, the move database (m3 PRM), the move records (misc WAZE) and the file index. A few MB; only for the mod's
 owner, never for the repo. Reads the folder, changes nothing. Needs only Python 3 and this file.
 """
 import mmap
@@ -15,12 +15,13 @@ import zipfile
 import zlib
 
 MOTION = ('ZMVM', 'ZMOT', 'ZMBS', 'CAV')
+TAUNTS = {37120} | set(range(37420, 37500))  # taunt09.py: Christian 1, and the free ids the new taunts get
 
 
 def entries(d):
-    """(group, name, offset, size) of an EPK8 file."""
-    if d[:4] != b'EPK8':
-        raise ValueError('not an unpacked EPK8 file')
+    """(group, name, offset, size) of an EPK8 / EPAC file."""
+    if d[:4] not in (b'EPK8', b'EPAC'):  # (m3.pac is an EPAC, with the same directory)
+        raise ValueError('not an unpacked EPK8 / EPAC file (starts with %r)' % bytes(d[:4]))
     p = 0x800
     while p + 12 <= 0x4000 and d[p:p + 4].strip(b'\0'):
         group = d[p:p + 4].decode('latin1').strip()
@@ -87,7 +88,8 @@ def find(folder, rel):
 def main(folder, out):
     text = open(os.path.join(folder, 'moves.txt')).read()
     pairs = [tuple(map(int, m)) for m in re.findall(r'^\s*(\d+)\s+(\d+)', text, re.M)]
-    ids = {i for p in pairs for i in p}
+    moves = {i for p in pairs for i in p}
+    ids = moves | TAUNTS
     print('%d moves in moves.txt' % len(pairs))
     seen, log = {}, []
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
@@ -98,6 +100,9 @@ def main(folder, out):
                 continue
             with open(f, 'rb') as h, mmap.mmap(h.fileno(), 0, access=mmap.ACCESS_READ) as d:
                 n = 0
+                if d[:4] not in (b'EPK8', b'EPAC'):
+                    print('mot%02d.pac: skipped, starts with %r' % (i, bytes(d[:4])))
+                    continue
                 for g, e, off, size in entries(d):
                     if g not in MOTION:
                         continue
@@ -122,6 +127,9 @@ def main(folder, out):
                 print('missing: ' + rel)
                 continue
             d = open(f, 'rb').read()
+            if d[:4] not in (b'EPK8', b'EPAC'):
+                print('%s: skipped, starts with %r' % (rel, d[:4]))
+                continue
             for gg, ee, off, size in entries(d):
                 if (gg, ee) == (g, e):
                     z.writestr('%s_%s.bin' % (g, e), d[off:off + size])
@@ -141,9 +149,13 @@ def main(folder, out):
             if fn.lower().startswith('plist360') or fn == 'roster.txt':
                 z.write(os.path.join(folder, fn), fn)
         z.writestr('records.txt', '\n'.join(log) + '\n')
-    missing = sorted(i for i in ids if not any(k[0] == i for k in seen))
+    missing = sorted(i for i in moves if not any(k[0] == i for k in seen))
     if missing:
         print('no motion record found for: ' + ' '.join(map(str, missing)))
+    for t in sorted(TAUNTS):
+        at = sorted({' '.join(l.split()[:5]) for l in log if ' id %d ' % t in l})
+        if at:
+            print('taunt %d: %d places: %s' % (t, len(at), ', '.join(at)))
     print('%s: %.1f MB' % (out, os.path.getsize(out) / 1e6))
 
 

@@ -106,14 +106,18 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
 - Converted skin (2026-12-27): the shader draws highlight = gloss (normal map alpha) * (g_fSpecLev * lobe * vertex grey + g_fSpecLvBase *
   lobe 2); the vertex alpha is the share of the wrinkle map. The game's skin vertices are (A 0, grey 50), a conversion's were white: five
   times the first highlight, and our flat wrinkle map at full. Matt's gloss was 0.157 (Triple H '99 0.08). game/tools/charport/skin.py
-  sets both (also in convert09.py / build09.py). ch111 md5 7f35d77f, ch112 746d4d37 (with hair and rim fix): NOT seen yet.
+  sets both (also in convert09.py / build09.py). ch111 md5 7f35d77f, ch112 746d4d37 (with hair and rim fix). Seen in test20 (2026-12-28): less shiny, not too dull; a thin light edge stays on top of the hair.
 - test20: after a page switch the select screen shows the name / picture of the superstar now under the cursor (roster_mods.cpp
-  ReselectCells: the game's own two steps of a cursor move, sub_82794F90 + sub_827983B0). NOT tested.
+  ReselectCells: the game's own two steps of a cursor move, sub_82794F90 + sub_827983B0). Works in test20 (picture blank ~0.15 s). Open: after leaving the Divas box the name stays on
+  "AJ LEE '14" (steps not known yet; whether it does so without mods / before test20 neither).
 - Crowd signs: a superstar's record 0xfe-0x105 are his 4 sign pictures (id*10+1..4) in chEtc.pac CHAR/DSBD; 16 signs a match, table of
   (picture, superstar) at 0x8347C578, general ones 6001-6151 / 7001-7151. Mod wrestlers have the numbers, no pictures: those signs copied
   the first loaded one or stayed without a picture (perhaps the grey rectangle below). crowd_signs.cpp gives them general pictures
-  ("[wwe13-signs]" in the log; test20, NOT seen yet). Open: the wrestlers' own pictures (SvR 2009 / 2K14 chEtc.pac may hold them under
+  ("[wwe13-signs]" in the log; test20: no blank grey signs). Open: the wrestlers' own pictures (SvR 2009 / 2K14 chEtc.pac may hold them under
   the same numbers) added to CHAR/DSBD of the mod's chEtc.pac.
+- Taunts (open): neither Hardy taunts in a match (test20), a base-game wrestler does. Likely cause: taunt09.py writes the new taunts only to
+  mot06 ZMVM BASE bank 45 (what the move-set editor reads); moves09.py puts a move in every motion group its base is in. movedump.py
+  now lists the places of the taunts and of their base 37120; if 37120 is in more groups, the new ones have to go there too.
 - Converted moves that freeze (open): the wrestlers stand in the lock-up acts (2005x / 2015x), the move itself never starts. Suspect, not
   shown: the even slot holds the base's shorter record while the database's event times follow the longer SvR motion of the odd slot.
   Next: movedump.py on the mod folder (both ids' records, PRM, WAZE, scripts in one zip) + a log with WWE13_MOD_NEW_MOVES=1.
