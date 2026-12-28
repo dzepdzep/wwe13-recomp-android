@@ -108,19 +108,27 @@ C. 2K14's renderer in a Yuke's game (UFC Undisputed 3)
   times the first highlight, and our flat wrinkle map at full. Matt's gloss was 0.157 (Triple H '99 0.08). game/tools/charport/skin.py
   sets both (also in convert09.py / build09.py). ch111 md5 7f35d77f, ch112 746d4d37 (with hair and rim fix). Seen in test20 (2026-12-28): less shiny, not too dull; a thin light edge stays on top of the hair.
 - test20: after a page switch the select screen shows the name / picture of the superstar now under the cursor (roster_mods.cpp
-  ReselectCells: the game's own two steps of a cursor move, sub_82794F90 + sub_827983B0). Works in test20 (picture blank ~0.15 s). Open: after leaving the Divas box the name stays on
-  "AJ LEE '14" (steps not known yet; whether it does so without mods / before test20 neither).
+  ReselectCells: the game's own two steps of a cursor move, sub_82794F90 + sub_827983B0). Works in test20 (picture blank ~0.15 s). After the Divas box: see below.
 - Crowd signs: a superstar's record 0xfe-0x105 are his 4 sign pictures (id*10+1..4) in chEtc.pac CHAR/DSBD; 16 signs a match, table of
   (picture, superstar) at 0x8347C578, general ones 6001-6151 / 7001-7151. Mod wrestlers have the numbers, no pictures: those signs copied
   the first loaded one or stayed without a picture (perhaps the grey rectangle below). crowd_signs.cpp gives them general pictures
   ("[wwe13-signs]" in the log; test20: no blank grey signs). Open: the wrestlers' own pictures (SvR 2009 / 2K14 chEtc.pac may hold them under
   the same numbers) added to CHAR/DSBD of the mod's chEtc.pac.
-- Taunts (open): neither Hardy taunts in a match (test20), a base-game wrestler does. Likely cause: taunt09.py writes the new taunts only to
-  mot06 ZMVM BASE bank 45 (what the move-set editor reads); moves09.py puts a move in every motion group its base is in. movedump.py
-  now lists the places of the taunts and of their base 37120; if 37120 is in more groups, the new ones have to go there too.
-- Converted moves that freeze (open): the wrestlers stand in the lock-up acts (2005x / 2015x), the move itself never starts. Suspect, not
-  shown: the even slot holds the base's shorter record while the database's event times follow the longer SvR motion of the odd slot.
-  Next: movedump.py on the mod folder (both ids' records, PRM, WAZE, scripts in one zip) + a log with WWE13_MOD_NEW_MOVES=1.
+- New moves and taunts in matches (2026-12-28, found in the game's code and the mod's records; NOT yet seen on the Flip 2). An id has two
+  records a bank: the even slot's (BPE) goes into a 35,840-byte buffer at once and starts the move (sub_8235CD98, no size check), the odd slot's
+  (ZLIB, 133,120-byte buffer) is read in the background and the running motion goes on with it at the same frame (sub_823845D8). In the
+  game's files both are one motion with the same events, and the two wrestlers' motions are equally long. Ours were not: (1) the even slot
+  held the base's motion -> a move began as one and jumped into another, of another length; (2) the two wrestlers' lengths differed (e.g.
+  287 / 255) and each one's events were scaled to its own; (3) taunts 37420-37425 were only in mot06 (the editor's), not in mot00 CA03 / mot03 CA03 /
+  mot05 MOT1 b0 where matches read them, 23-96 KB in both slots, their end event left at frame 151 of up to 513. That (1) / (2) are the freeze is
+  the likely reading, not shown yet. game/tools/charport/matchfix.py repairs all of it in a finished mod (<mod> <out>, no SvR files;
+  a second run changes nothing) and charport.py runs it for new ones. Checked here on the mod's own records: exact records within 0-0.4 degrees,
+  quick ones ~2 (coarse keys only, as WWE '13's), even <= 20 KB, odd <= 48 KB, the game's own records untouched.
+  The log now has "[wwe13-motion]" lines (start, change to the exact record, lengths) for mod ids. Still off without WWE13_MOD_NEW_MOVES=1.
+  Earlier (2026-12-01) the converted record in BOTH slots stopped in the grapple's start too; the unequal lengths were in it then as well.
+- Select header stuck on "AJ LEE '14" after the Divas box: sub_82794F90 gives 5 (the cell's superstar is not in the cursor's list) and the caller
+  shows the entry last found. roster_mods.cpp now takes the cell's superstar itself then, and logs each move ("[wwe13-select]"). If the log shows
+  mode 1-3 there, the cursor is still in a list box (see test17's note on the Divas list) and it is another case. Not yet seen.
 - test19 / the new v1.0.8 on the Flip 2 (2026-12-27): 20 of 20 starts fine, no heap message; match with entrances 58-62 FPS. The test18 crash
   log has two threads in the heap set-up within the same millisecond. The grey rectangle in the Rumble / Elimination Chamber pictures is the
   blank back of a sign a front-row fan holds up: not a fault of ours as far as the pictures show.

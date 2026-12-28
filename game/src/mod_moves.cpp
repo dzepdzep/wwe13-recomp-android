@@ -182,6 +182,48 @@ void wwe13_mod_moves_frame(uint8_t* base) {
   if (Diag() && ++n % 600 == 0) DumpWatch(base, "frame");
 }
 
+// How a match plays the mod's own motions, one line each: the start (sub_823824B0: the quick record of the even slot, or the
+// exact one of the odd slot when it is there already) and the change to the exact one (sub_823845D8). Both must be the same
+// motion, equally long (charport/matchfix.py): with the base's motion in the even slot the wrestlers changed moves halfway,
+// and the match stood still (the Hardys, 2026-12-27).
+namespace {
+bool Ours(uint16_t id) {
+  if (id >= 37420 && id < 37450) return !ModMoveIds().empty();
+  for (const ModMove& m : ModMoveIds())
+    if (m.id == id) return true;
+  return false;
+}
+int g_motion_lines = 0;
+}  // namespace
+
+extern "C" PPC_FUNC(__imp__sub_823824B0);
+extern "C" PPC_FUNC(sub_823824B0) {
+  const uint32_t player = ctx.r3.u32, key = ctx.r5.u32;
+  __imp__sub_823824B0(ctx, base);
+  if (!key || !Ours(PPC_LOAD_U16(key)) || g_motion_lines >= 2000) return;
+  ++g_motion_lines;
+  PPCRegister len;
+  len.u32 = PPC_LOAD_U32(player + 64);
+  REXLOG_INFO("[wwe13-motion] {:08X} starts {} part {:08X}: {} frames{}", player, PPC_LOAD_U16(key), PPC_LOAD_U32(key),
+              len.f32, PPC_LOAD_U32(player + 284) ? ", the exact one follows" : "");
+}
+
+extern "C" PPC_FUNC(__imp__sub_823845D8);
+extern "C" PPC_FUNC(sub_823845D8) {
+  const uint32_t player = ctx.r3.u32;
+  const bool waiting = PPC_LOAD_U32(player + 284) != 0;
+  const uint16_t id = waiting ? PPC_LOAD_U16(player + 288) : 0;
+  PPCRegister before, after, at;
+  before.u32 = PPC_LOAD_U32(player + 64);
+  __imp__sub_823845D8(ctx, base);
+  if (!waiting || PPC_LOAD_U32(player + 284) != 0 || !Ours(id) || g_motion_lines >= 2000) return;
+  ++g_motion_lines;
+  after.u32 = PPC_LOAD_U32(player + 64);
+  at.u32 = PPC_LOAD_U32(player + 56);
+  REXLOG_INFO("[wwe13-motion] {:08X} {} goes on with the exact one at frame {}: {} -> {} frames", player, id, at.f32,
+              before.f32, after.f32);
+}
+
 extern "C" PPC_FUNC(__imp__sub_828F3630);
 extern "C" PPC_FUNC(sub_828F3630) {
   const uint32_t bitset = ctx.r3.u32, category = ctx.r4.u32;

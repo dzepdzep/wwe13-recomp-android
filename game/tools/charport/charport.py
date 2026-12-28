@@ -328,6 +328,15 @@ def main():
             if 'pac/sound.pac' not in shared:
                 shared.append('pac/sound.pac')
 
+    # ---- matches: both records of a new move / taunt the same motion, small enough for a match's buffers, the two wrestlers'
+    # equally long, taunts in the groups a match reads too (matchfix.py; writes the changed pacs into the mod)
+    if any(f.startswith('pac/mot') for f in shared):
+        say('motions for matches')
+        dirs = [os.path.join(b, 'pac') for b in (g13.tu, g13.folder) if b]
+        for ln in py('matchfix.py', mod, mod, '--base', ','.join(dirs)).split('\n'):
+            if ln.startswith('wrote pac/') and ln[6:].strip() not in shared:
+                shared.append(ln[6:].strip())
+
     # ---- shared files: menuHD, plist360, music package, roster
     say('select screen pictures (menuHD)')
     mw = os.path.join(o, 'menu_work')

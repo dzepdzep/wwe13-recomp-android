@@ -5,7 +5,8 @@ Leg Drop) under a new id in the base's hundred, with SvR's motions in place of t
 - motion record (mot06/07/08 ZMVM, every group and bank the base is in, the id's slot pair): the odd ("direct") slot:
   the base's record with each (phase, role) motion SvR has replaced (SvR variant = WWE '13 phase, SvR part = role:
   0 attacker, 1 victim; a (phase, role) SvR lacks keeps the base's motion); the even slot: the base's own record there,
-  retitled (a different, shorter record; with the converted one in it, matches froze in the grapple's start).
+  retitled. matchfix.py then replaces it by a small copy of the converted motion and makes both roles equally long: without
+  that step matches change from the base's motion to SvR's halfway.
 - move database (m3 PRM part 0, subs 0 1 4 6 + LE copies): the base's rows (all phases, roles) under the new id, the
   timed events (sub 5) scaled to the new motion's length.
 - move record (misc WAZE): the base's, with the name and id. Preview script (menu/mvMot.pac MTDA/WAZA): the base's.

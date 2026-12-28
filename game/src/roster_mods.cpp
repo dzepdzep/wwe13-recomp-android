@@ -1050,9 +1050,62 @@ static void PatchScreenRows(uint8_t* base, uint32_t screen) {
 // until the next move (Flip 2, 2026-12-27). What its move handler (sub_82799200) does then is done here: sub_82794F90(cursor, 1)
 // takes the superstar of the cursor's cell (3 / 4 = found; mode +36292: 0 = on the grid), sub_827983B0 shows him. Only for a
 // player who is still choosing (session player: +60 taking part, +80 has chosen). Cursors: screen + 44, one per player.
-extern "C" PPC_FUNC(sub_82794F90);
 extern "C" PPC_FUNC(sub_827983B0);
 static int g_reselect = 0;
+
+// Moving to a cell: sub_82794F90(cursor, 1) looks the cell's superstar up in the cursor's current list and gives 3 (found, a
+// new cell), 4 (the same cell), 5 / 6 (not in that list). The caller (sub_82799200) then shows the entry last found: after
+// the Divas box the header and the picture stayed on AJ Lee '14 with the cursor on Road Warrior Animal (2026-12-28). Not in
+// the list: the cell's superstar is taken as it is (sub_828349C8 + sub_82797A00, as sub_8279A0C0 does).
+// WWE13_SELECT_CELL=0: off.
+extern "C" PPC_FUNC(sub_8284A8A0);
+extern "C" PPC_FUNC(sub_828349C8);
+extern "C" PPC_FUNC(sub_82797A00);
+extern "C" PPC_FUNC(__imp__sub_82794F90);
+static bool g_cell_direct = false;  // the last call chose the cell's superstar itself
+extern "C" PPC_FUNC(sub_82794F90) {
+  static const bool on = [] { const char* e = std::getenv("WWE13_SELECT_CELL"); return !e || *e != '0'; }();
+  const uint32_t cursor = ctx.r3.u32;
+  const bool moved = ctx.r4.u32 == 1;
+  PPCContext saved = ctx;
+  g_cell_direct = false;
+  __imp__sub_82794F90(ctx, base);
+  const uint32_t found = ctx.r3.u32;
+  if (!moved || found == 4) return;
+  const uint32_t screen = PPC_LOAD_U32(cursor + 264), mode = PPC_LOAD_U32(cursor + 36292);
+  const uint32_t col = PPC_LOAD_U32(cursor + 80), row = PPC_LOAD_U32(cursor + 64), who = PPC_LOAD_U32(cursor + 276);
+  const uint32_t grid = screen ? PPC_LOAD_U32(screen + 56772) : 0, session = PPC_LOAD_U32(0x835AE830);
+  uint32_t id = 512;
+  if (mode == 0 && grid) {
+    const PPCContext after = ctx;
+    ctx = saved;
+    ctx.r3.u64 = grid;
+    ctx.r4.u64 = col;
+    ctx.r5.u64 = row;
+    sub_8284A8A0(ctx, base);
+    id = ctx.r3.u32;
+    if (on && found == 5 && id < 512 && who < 6 && session) {
+      ctx = saved;
+      ctx.r3.u64 = session;
+      ctx.r4.u64 = who;
+      ctx.r5.u64 = id;
+      sub_828349C8(ctx, base);
+      PPC_STORE_U32(cursor + 38240, 1);
+      PPC_STORE_U32(cursor + 38244, 0);
+      ctx = saved;
+      ctx.r3.u64 = cursor;
+      sub_82797A00(ctx, base);
+      PPC_STORE_U32(cursor + 38252, col);
+      PPC_STORE_U32(cursor + 38248, row);
+      g_cell_direct = true;
+    }
+    ctx = after;
+    if (g_cell_direct) ctx.r3.u64 = 4;  // (nothing left to do for the caller)
+  }
+  REXLOG_INFO("[wwe13-select] player {} mode {} cell {},{} superstar {} list {} ({} long) entry {}: {}{}", who, mode, col, row, id,
+              PPC_LOAD_U32(cursor + 7204), PPC_LOAD_U32(cursor + PPC_LOAD_U32(cursor + 7204) * 4004 + 12028),
+              PPC_LOAD_U32(cursor + 36288), found, g_cell_direct ? " - taken from the cell" : "");
+}
 static void ReselectCells(PPCContext& ctx, uint8_t* base, uint32_t screen) {
   const uint32_t session = PPC_LOAD_U32(0x835AE830);
   if (!session || PPC_LOAD_U32(screen + 48432) != 0) return;
@@ -1070,7 +1123,7 @@ static void ReselectCells(PPCContext& ctx, uint8_t* base, uint32_t screen) {
     ctx.r4.u64 = 1;
     sub_82794F90(ctx, base);
     const uint32_t found = ctx.r3.u32;
-    if (found == 3 || found == 4) {
+    if (!g_cell_direct && (found == 3 || found == 4)) {
       ctx = saved;
       ctx.r3.u64 = cursor;
       ctx.r4.u64 = 0;

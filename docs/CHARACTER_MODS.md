@@ -417,6 +417,17 @@ free id, with SvR's motions in it. Learned:
 - Several "missing" moves exist in WWE '13 under the same name in other categories: Lucha DDT (56054, corner), Leg
   Breaker (55211).
 
+**What a match needs of the two records (2026-12-28, `matchfix.py`).** Read in the game's code: the even slot's record starts the move at
+once (35,840-byte buffer, unpacked without a size check), the odd slot's comes from the background and takes over at the same frame
+(133,120 bytes). So:
+- both slots: the same motion, the same events (YAT2). In all of WWE '13's own pairs looked at they are byte for byte the same;
+- the even one small. WWE '13's own are the "indirect" form (byte 1 bit 1 set, the count = one of 7 track templates in the code, table at
+  0x82014470) or the direct form with coarse tracks only (flags 0x4000 / 0x4100, e.g. 40708, 42007): matchfix writes the second kind;
+- a two-person phase equally long for both roles (the shorter motion holds its last pose), one time scale for both roles' events;
+- taunts in every bank their base is in: mot00 ZMOT CA03, mot03 ZMBS CA03 (bank 45), mot05 CAV MOT1 (bank 0), mot06 ZMVM BASE (bank 45);
+- a taunt's end event (0xfe) at its own length - 2, not the base's.
+`python3 matchfix.py <mod folder> <out folder>` does this to a finished mod; charport.py runs it by itself.
+
 **All of a superstar's moves (2026-12-01, charport).** moveset09.py now also lists the superstar's own SvR moves that did
 not get into the moveset (not his taunts):
 - WWE '13 has the move by name (Suicide Dive, Lucha DDT, Northern Lights Suplex 2, Leg Breaker, Reverse Atomic Drop 1,
